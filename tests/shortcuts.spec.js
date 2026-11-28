@@ -22,9 +22,8 @@ test("Enter on the map starts the next chapter", async ({ page }) => {
 test("number keys open the tiles in screen order", async ({ page }) => {
   await openApp(page, player({ lessons: done(3) }));
   const tiles = page.locator("#home .modes .mode:not([hidden]):not(#mWarm)");   // the warm-up has no number (UX-31)
-  await expect(page.locator("#mWarm .hk")).toBeHidden();
-  await expect(page.locator("#mContinue .hk")).toHaveText("1");
-  await expect(tiles.nth(0).locator(".hk")).toHaveText("1");
+  await expect(page.locator("#home .modes .hk")).toHaveCount(0);   // no number labels on the tiles, keys only
+  await expect(tiles.nth(0)).toHaveId("mContinue");   // Continue = 1
   const ids = await tiles.evaluateAll((b) => b.map((x) => x.id));
   const race = ids.indexOf("mRace") + 1;
   await page.keyboard.press(String(race));
