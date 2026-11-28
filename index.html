@@ -259,11 +259,13 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 button.runlogo{background:none;border:0;padding:0;font-family:inherit;color:inherit;cursor:pointer;line-height:inherit;border-radius:8px}
 button.runlogo:hover{filter:brightness(1.15)}
 button.runlogo:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
-.screen.leaving{display:block;position:fixed;z-index:45;margin:0;pointer-events:none}
+.screen.leaving{display:block;position:absolute;z-index:45;margin:0;pointer-events:none}
 #result.screen.leaving{display:flex;flex-direction:column;justify-content:center;padding:16px 20px;overflow:hidden}
 .hud .bot.hudbot{width:40px;height:40px}
 /* Shared move home -> run: ghost copies of the home logo, KPIs and Keebo fly to their new place (transform + opacity only). */
-.sharedghost{position:fixed;left:0;top:0;margin:0;z-index:50;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
+.sharedghost{position:absolute;left:0;top:0;margin:0;z-index:50;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
+/* The tile that opens to the full screen (and closes back into the tile). */
+.vtcard{position:absolute;left:0;top:0;z-index:48;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .textbox{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px 22px;font-family:var(--mono);font-size:26px;line-height:1.55;
   height:calc(4.65em + 28px);overflow:hidden;white-space:pre-wrap;word-break:normal;margin:10px 0}
 .textbox span{border-radius:4px;transition:background .1s}
@@ -2191,59 +2193,142 @@ function chime(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.15,"
 let screen="";
 /* The result shows over the run or game it belongs to: that screen stays behind it, blurred, with no clicks. */
 const RUN_SCREENS=["type","meteor","lingo"];
-/* View change home <-> chapter/game (transform + opacity only, off with reduced motion and in tests: window.TYPOO_SHARED=false).
-   1. Shared: logo, KPIs and Keebo stay on screen and move to their new place (FLIP: a ghost copy fades out, the new element fades in).
-   2. Out: the old screen stays on top for a moment (.leaving) and fades out; its shared elements are hidden there.
-   3. In: the parts of the new screen come in one by one from a little lower. */
+/* View change (transform + opacity only, off with reduced motion and in tests: window.TYPOO_SHARED=false).
+   One timeline in 3 phases (all times x VT_K, the test menu speed):
+   1. Out (0 .. T2): the old screen stays on top (.leaving); its parts go one by one. Shared parts and the picked tile stay.
+   2. Move (T2 .. T2+DM): home <-> chapter/game only. Logo, KPIs and Keebo move and reshape to their new place (ghost copies).
+      The picked tile opens to the full screen (a card), its title slides to the header. Back: the screen closes into the tile.
+   3. In (from T3): the parts of the new screen come in one by one. Keys are blocked until T3 (body.vt-busy). */
 const SHARED=[["#home .top .logo",".runlogo"],["#home .stats3",".kbar"],["#home .profile .bot",".bot"]];
 const VT_E="cubic-bezier(.45,0,.2,1)";
 let VT_K=1;   // speed factor from the test menu: 1 normal, 3 slow, 8 super slow
+let VT_SRC=null, VT_BACK=null, VT_STOP=null, VT_BUSY=false;
+// The tile or mode button the player clicks on home: remember its place before the click handler changes the screen.
+document.addEventListener("click", e=>{
+  const b=e.target.closest && e.target.closest("#home .lesson, #home .mode"); if(!b) return;
+  const tt=b.querySelector(".t, b")||b;
+  VT_SRC={el:b, r:b.getBoundingClientRect(), tr:tt.getBoundingClientRect(), at:performance.now(),
+    sel: b.dataset.i!=null ? `#map .lesson[data-i="${b.dataset.i}"]` : b.id ? "#"+b.id : null};
+}, true);
+// Keys wait until the new screen is there (no key gets lost in a run that is not visible yet).
+window.addEventListener("keydown", e=>{ if(VT_BUSY && !/^F\d+$/.test(e.key)){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 function viewMove(prev, id){
   if(window.TYPOO_SHARED===false || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   // All screen switches except "to result" (the result card has its own staged reveal).
   if(!prev || prev===id || id==="result") return null;
-  const toRun=prev==="home" && RUN_SCREENS.includes(id), toHome=id==="home" && RUN_SCREENS.includes(prev);
+  if(VT_STOP) VT_STOP();   // a new switch ends the one that still runs
+  const K=VT_K, toRun=prev==="home" && RUN_SCREENS.includes(id), toHome=id==="home" && RUN_SCREENS.includes(prev);
   const inView=e=>{ const r=e&&e.getBoundingClientRect(); return r&&r.width&&r.bottom>0&&r.top<innerHeight ? r : null; };
   const pairs = !toRun && !toHome ? [] : SHARED.map(([h,r])=> toRun ? [$(h), "#"+id+" "+r] : [$("#"+prev+" "+r), h]);
   const from=pairs.map(([e,sel])=>{ const r=inView(e); return r ? {e,r,sel} : null; }).filter(Boolean);
+  // The picked tile (to a run) or the run title (back to home).
+  const src = toRun && VT_SRC && performance.now()-VT_SRC.at<2000 && VT_SRC.r.width ? VT_SRC : null;
+  VT_SRC=null;
+  if(toRun) VT_BACK = src && src.sel; 
+  const runT = toRun||toHome ? $("#"+(toRun?id:prev)+" h2") : null;
+  const backR = toHome ? inView(runT) : null, backTxt = toHome && runT ? runT.cloneNode(true) : null;
   // Leaving: the old screen; from the result also the blurred run behind it (unless that run comes back, as with Retry).
   const bh=prev==="result" ? $(".screen.behind") : null;
   const olds=[$("#"+prev), bh && bh.id!==id ? bh : null].filter(Boolean).map(e=>({e, r:e.getBoundingClientRect(), behind:e===bh}));
+  const oldR=olds[0] && olds[0].r;
+  const move = from.length>0, T2=(move?380:240)*K, DM=560*K, T3=move ? T2+440*K : 300*K;
   return ()=>{
-    // 2. Out
+    const anims=[], nodes=[], timers=[];
+    const A=(el,kf,o)=>{ const a=el.animate(kf,Object.assign({easing:VT_E,fill:"both"},o)); anims.push(a); return a; };
+    const ghost=(el,r,z)=>{ const g=el.cloneNode(true); g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+      g.classList.add("sharedghost"); g.setAttribute("aria-hidden","true"); g.style.visibility="visible"; g.inert=true;
+      g.style.width=r.width+"px"; g.style.height=r.height+"px"; if(z) g.style.zIndex=z; document.body.appendChild(g); nodes.push(g); return g; };
+    // Ghosts are in page coordinates (position absolute): if the page scrolls a little after the switch, they move with it.
+    const SX=scrollX, SY=scrollY;
+    const textGhost=(el,src,r)=>{ const g=ghost(el,r,50), cs=getComputedStyle(src);
+      Object.assign(g.style,{font:cs.font,color:cs.color,letterSpacing:cs.letterSpacing,whiteSpace:"nowrap",margin:"0",width:"auto",height:"auto"}); return g; };
+    const tr=(r,k=1,ky=k)=>`translate(${r.left+SX}px,${r.top+SY}px) scale(${k},${ky})`;
+    let done=false;
+    const end=()=>{ if(done) return; done=true; VT_STOP=null; VT_BUSY=false; document.body.classList.remove("vt-busy");
+      timers.forEach(clearTimeout); anims.forEach(a=>{ try{ a.cancel(); }catch(_){ } }); nodes.forEach(n=>n.remove());
+      olds.forEach(({e,behind})=>{ e.classList.remove("leaving"); if(behind) e.classList.remove("behind"); e.inert=false; e.style.left=e.style.top=e.style.width=e.style.height=e.style.zIndex=""; });
+      from.forEach(f=>f.e.style.visibility=""); if(src) src.el.style.visibility=""; if(runT) runT.style.visibility=""; };
+    VT_STOP=end; VT_BUSY=true; document.body.classList.add("vt-busy");
+    const unbusy=setTimeout(()=>{ VT_BUSY=false; document.body.classList.remove("vt-busy"); }, T3); timers.push(unbusy);
+
+    // 1. Out: the old screen stays (fixed, on top) and its parts go one by one.
+    const ae=document.activeElement; if(ae && ae!==document.body && olds.some(o=>o.e.contains(ae))) ae.blur();   // no focus fix-up scroll
+    const keep=[...from.map(f=>f.e), src && src.el, backR && runT].filter(Boolean);
     olds.forEach(({e,r,behind},n)=>{
       e.classList.add("leaving"); if(behind) e.classList.add("behind"); e.inert=true; if(n===0) e.style.zIndex=46;
-      Object.assign(e.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:e.id==="result"?r.height+"px":""});
-      const out=e.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-10px) scale(.985)"}],{duration:260*VT_K,easing:"ease-in",fill:"forwards"});
-      out.onfinish=out.oncancel=()=>{ out.cancel(); e.classList.remove("leaving"); if(behind) e.classList.remove("behind"); e.inert=false; e.style.left=e.style.top=e.style.width=e.style.height=e.style.zIndex=""; if(n===0) from.forEach(f=>f.e.style.visibility=""); };
+      Object.assign(e.style,{left:r.left+SX+"px",top:r.top+SY+"px",width:r.width+"px",height:e.id==="result"?r.height+"px":""});
+      if(e.id==="result" || behind){   // the result card goes as one (its own reveal is in another place)
+        A(e,[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-10px) scale(.985)"}],{duration:260*K,easing:"ease-in"}); return; }
+      const parts=vtParts(e, keep);
+      const step=Math.min(32, 220/Math.max(1,parts.length))*K;
+      parts.forEach((c,i)=>A(c,[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px) scale(.98)"}],{duration:200*K,delay:i*step,easing:"ease-in"}));
+      A(e,[{opacity:1},{opacity:0}],{duration:120*K,delay:Math.max(0,T2-120*K),easing:"linear"});   // what is left (panel backgrounds) goes last
     });
     from.forEach(f=>f.e.style.visibility="hidden");
-    // 1. Shared
+    if(src) src.el.style.visibility="hidden";
+    if(backR) runT.style.visibility="hidden";   // back: the title ghost takes its place
+
+    // 2. Move: shared parts (ghost copies) go to their new place.
     const shared=[];
     from.forEach(f=>{
       const to=$(f.sel), r=inView(to); if(!r) return; shared.push(to);
-      const g=f.e.cloneNode(true); g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
-      g.classList.add("sharedghost"); g.setAttribute("aria-hidden","true"); g.style.visibility="visible";
-      g.style.width=f.r.width+"px"; g.style.height=f.r.height+"px"; document.body.appendChild(g);
+      const g=ghost(f.e, f.r);
       // One scale (no stretch): the centres meet. Same size (the logo) = only a move.
-      const k=Math.min(r.width/f.r.width, r.height/f.r.height) || 1, D=620*VT_K;
+      const k=Math.min(r.width/f.r.width, r.height/f.r.height) || 1, same=Math.abs(k-1)<.04;
       const fx=f.r.left+f.r.width/2, fy=f.r.top+f.r.height/2, tx=r.left+r.width/2, ty=r.top+r.height/2;
-      const same=Math.abs(k-1)<.04;
-      const ga=g.animate([{transform:`translate(${f.r.left}px,${f.r.top}px)`,opacity:1},{opacity:1,offset:same?.9:.45},
-        {transform:`translate(${tx-f.r.width*k/2}px,${ty-f.r.height*k/2}px) scale(${k})`,opacity:same?1:0}],{duration:D,easing:VT_E,fill:"forwards"});
-      ga.onfinish=ga.oncancel=()=>g.remove(); setTimeout(()=>g.remove(), D+3000);   // safety: a ghost never stays
-      to.animate(same ? [{opacity:0},{opacity:0,offset:.99},{opacity:1}]
-        : [{transform:`translate(${fx-tx}px,${fy-ty}px) scale(${1/k})`,opacity:0},{opacity:0,offset:.4},{transform:"none",opacity:1}],{duration:D,easing:VT_E});
+      const ga=A(g,[{transform:tr(f.r),opacity:1},{opacity:1,offset:same?.9:.45},
+        {transform:`translate(${tx-f.r.width*k/2+SX}px,${ty-f.r.height*k/2+SY}px) scale(${k})`,opacity:same?1:0}],{duration:DM,delay:T2});
+      ga.onfinish=()=>g.remove();
+      A(to, same ? [{opacity:0},{opacity:0,offset:.99},{opacity:1}]
+        : [{transform:`translate(${fx-tx}px,${fy-ty}px) scale(${1/k})`,opacity:0},{opacity:0,offset:.4},{transform:"none",opacity:1}],{duration:DM,delay:T2});
     });
-    // 3. In: walk down into blocks that hold a shared element, animate the rest.
-    const parts=[], walk=el=>[...el.children].forEach(c=>{
-      if(shared.includes(c) || c.matches(".sharedghost,script,style")) return;
-      if(shared.some(x=>c.contains(x))) walk(c); else if(c.getClientRects().length) parts.push(c);
-    });
-    walk($("#"+id));
-    parts.slice(0,14).forEach((c,n)=>c.animate([{opacity:0,transform:"translateY(14px)"},{opacity:0,transform:"translateY(14px)",offset:.01},{opacity:1,transform:"none"}],
-      {duration:380*VT_K,delay:(140+n*35)*VT_K,easing:"cubic-bezier(.2,.8,.3,1)",fill:"backwards"}));
+    const newS=$("#"+id), nr=newS.getBoundingClientRect();
+    const full={left:nr.left, top:Math.max(0,nr.top), width:nr.width, height:Math.max(60, Math.min(nr.bottom, innerHeight)-Math.max(0,nr.top))};
+    // A plain card (tile look) that grows from rect a to rect b in phase 2. op = opacity keyframes [time, value] (times in ms, already x K).
+    const card=(a,b,z,op)=>{ const c=document.createElement("div"); c.className="vtcard"; c.style.width=a.width+"px"; c.style.height=a.height+"px"; c.style.zIndex=z;
+      document.body.appendChild(c); nodes.push(c);
+      A(c,[{transform:tr(a)},{transform:tr(b,b.width/a.width,b.height/a.height)}],{duration:DM,delay:T2});
+      const L=op[op.length-1][0]; A(c,op.map(([t,v])=>({opacity:v,offset:t/L})),{duration:L,easing:"linear"});
+      return c; };
+    let title=null;
+    if(toRun && src){
+      // The picked tile opens to the full screen; its own text fades; the new title slides to the header.
+      const tg=ghost(src.el, src.r, 49);
+      A(tg,[{transform:tr(src.r),opacity:1},{transform:tr(src.r),opacity:0}],{duration:160*K,delay:T2,easing:"linear"});
+      card(src.r, full, 48, [[0,1],[T3,1],[T3+280*K,0]]);
+      title=runT; const hr=inView(title);
+      if(hr){ const hg=textGhost(title, title, hr); const s=Math.max(.5,Math.min(1.2, src.tr.height/hr.height));
+        A(hg,[{transform:tr(src.tr,s),opacity:0},{transform:tr(src.tr,s),opacity:1,offset:.18},{transform:tr(hr),opacity:1}],{duration:DM,delay:T2}).onfinish=()=>hg.remove();
+        A(title,[{opacity:0},{opacity:0,offset:.99},{opacity:1}],{duration:T2+DM,easing:"linear"}); }
+    }
+    let tile=null;
+    if(toHome && VT_BACK && oldR){
+      // Back: the run screen closes into its tile, the title slides back into the tile.
+      tile=$(VT_BACK); const tr2=inView(tile);
+      if(tr2){
+        const o={left:oldR.left, top:Math.max(0,oldR.top), width:oldR.width, height:Math.max(60,Math.min(oldR.bottom,innerHeight)-Math.max(0,oldR.top))};
+        card(o, tr2, 44, [[0,0],[160*K,1],[T2+DM,1],[T2+DM+160*K,0]]);
+        if(backR && backTxt){ const hg=textGhost(backTxt, runT, backR); const tt=tile.querySelector(".t, b")||tile, ttr=tt.getBoundingClientRect();
+          const s=Math.max(.5,Math.min(1.2, ttr.height/backR.height));
+          A(hg,[{transform:tr(backR),opacity:1},{opacity:1,offset:.75},{transform:tr(ttr,s),opacity:0}],{duration:DM,delay:T2}); }
+        A(tile,[{opacity:0},{opacity:0,offset:.99},{opacity:1}],{duration:T2+DM,easing:"linear"});
+      } else tile=null;
+    }
+    // 3. In: the parts of the new screen come one by one.
+    const ins=vtParts(newS, [...shared, title, tile].filter(Boolean));
+    ins.forEach((c,n)=>A(c,[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],
+      {duration:360*K,delay:T3+Math.min(n,13)*35*K,easing:"cubic-bezier(.2,.8,.3,1)",fill:"backwards"}));
+    const total=Math.max(T3+(Math.min(ins.length,14)*35+360)*K, T2+DM+300*K)+80;
+    timers.push(setTimeout(end, total));
   };
+}
+/* The visible parts of a screen, top to bottom: walk down into blocks that hold an element to keep. */
+function vtParts(root, keep){
+  const parts=[], walk=el=>[...el.children].forEach(c=>{
+    if(keep.includes(c) || c.matches(".sharedghost,.vtcard,script,style")) return;
+    if(keep.some(x=>c.contains(x))) walk(c); else if(c.getClientRects().length) parts.push(c);
+  });
+  walk(root); return parts;
 }
 function show(id){
   const prev=screen, old=$(".screen.behind");
@@ -2262,8 +2347,8 @@ function startSession(opts){
   $("#layoutWarn").classList.remove("on");
   const again=nextAgain; nextAgain=null;
   S = Object.assign({again, pos:0, keystrokes:0, errors:0, start:0, errAt:new Set(), wrong:{}, streak:0, wrongRow:0, miss:{}, done:false, locked:false}, opts);
+  $("#tTitle").textContent = opts.title;   // before show(): the view move measures the new title
   show("type");
-  $("#tTitle").textContent = opts.title;
   $("#raceTracks").style.display = opts.mode==="race"||opts.mode==="ladder" ? "block" : "none";
   $("#ladder").classList.toggle("on", opts.mode==="ladder");
   $("#raceTracks").classList.toggle("compact", opts.mode==="ladder");
