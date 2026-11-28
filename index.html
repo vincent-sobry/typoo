@@ -319,6 +319,18 @@ body.fframe #fframe{display:block}
 #result.reveal .weak kbd.rv:not(.in){transform:scale(.5)}
 .weak kbd{display:inline-block}
 #rTitle{margin:0 0 12px}
+/* Reveal of the text box: the box opens from its upper left corner, first the width, then the height.
+   Then the text flows in, letter by letter in reading direction. Then the errors turn orange one by one. */
+#rText{transform-origin:0 0;transition:transform .35s cubic-bezier(.3,.9,.4,1),opacity .15s}
+#rText .ok,#rText .ms{transition:opacity .2s ease-out}
+#result.reveal #rText:not(.o1){transform:scale(.04,.1);opacity:0}
+#result.reveal #rText.o1:not(.o2){transform:scaleY(.1)}
+#result.reveal #rText:not(.o3) :is(.ok,.ms){opacity:0}
+#result.reveal #rText .ms:not(.e){color:#56607f;background:none}
+#rText .ms.e{animation:msIn .3s ease-out}
+@keyframes msIn{0%{opacity:.2}100%{opacity:1}}
+#result.rvnone #rText,#result.rvnone #rText :is(.ok,.ms){transition:none}
+@media (prefers-reduced-motion:reduce){#rText,#rText .ok,#rText .ms{transition:none}#rText .ms.e{animation:none}}
 /* Tricky keys: hover a key, or hold it on the keyboard: the key and its mistakes in the text light up. */
 .weak kbd{cursor:default;transition:transform .15s,background-color .15s,color .15s}
 .weak kbd.hot{background:#ffd43b;color:#1a1d3a;border-color:#ffd43b;transform:scale(1.15)}
@@ -720,7 +732,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   <!-- ============ RESULT ============ -->
   <section id="result" class="screen">
     <div class="result card">
-      <h2 id="rTitle">Chapter complete</h2>
+      <h2 id="rTitle" class="rv">Chapter complete</h2>
       <div class="textbox rtext" id="rText" role="region" data-ta="aria-label=r.typed" aria-label="Your text"></div>
       <div class="weak rv" id="rWeak"></div>
       <div class="botbox rv rv4" style="justify-content:center">
@@ -2452,7 +2464,8 @@ function showResult(o){
   revealResult(o, main);
   offerLayout();
 }
-/* Staged reveal of the result. The chapter name and the text box show at once. Then: tricky keys, Keebo,
+/* Staged reveal of the result. The card starts empty. The chapter name comes in, the text box opens (width, then
+   height), the text flows in, the errors turn orange one by one. Then: tricky keys, Keebo,
    time, WPM, accuracy (counts up), the stars, the XP bar with the XP before this run, then the gain slides out
    while +XP and the XP total count up; both merge (confetti). Then the record chip and the buttons (glow).
    Any key or tap ends it at once. Reduced motion (or tests, TYPOO_REVEAL=false): all at once. */
@@ -2473,6 +2486,7 @@ function revealResult(o, main){
   REVEAL.end=(skip=true)=>{
     revealStop(); REVEAL.on=false;
     accEl.textContent=acc+"%"; xpEl.textContent="+"+o.xp; stars.forEach((s,i)=>starOn(i));
+    $$("#rText .ok, #rText .ms").forEach(e=>e.style.transitionDelay="");
     root.classList.remove("reveal"); showIn("#result .rv");
     if(skip) lvlFinish(); else lvlPhase3();
     main.classList.remove("glow"); void main.offsetWidth; main.classList.add("glow");
@@ -2483,28 +2497,44 @@ function revealResult(o, main){
   $$("#result .rv").forEach(e=>e.classList.remove("in")); main.classList.remove("glow");
   root.classList.add("reveal"); REVEAL.on=true; void root.offsetWidth; root.classList.remove("rvnone");
   accEl.textContent="0%"; xpEl.textContent="+0";
-  // 1. Tricky keys: the line, then the chips pop in, a few ms apart (the name and the text box are already there)
-  let t=150;
+  // 1. The card starts empty. The chapter name comes in.
+  const box=$("#rText"); box.classList.remove("o1","o2","o3");
+  let t=30;
+  at(t, ()=>showIn("#rTitle")); t+=300;
+  // 2. The text box opens from its upper left corner: the width, then the height
+  if(box.classList.contains("on")){
+    at(t, ()=>box.classList.add("o1")); t+=350;
+    at(t, ()=>box.classList.add("o2")); t+=400;
+    // 3. The text flows in, left to right, row by row
+    const ls=$$("#rText .ok, #rText .ms"), flow=Math.min(900, 8*ls.length);
+    ls.forEach((e,i)=>e.style.transitionDelay=Math.round(i/ls.length*flow)+"ms");
+    at(t, ()=>box.classList.add("o3")); t+=flow+250;
+    // 4. The errors turn orange, one by one, in reading direction
+    const ms=$$("#rText .ms"), step=ms.length ? Math.min(90, 900/ms.length) : 0;
+    ms.forEach((e,i)=>at(t+i*step, ()=>e.classList.add("e")));
+    t+=ms.length*step+(ms.length?200:0);
+  }
+  // 5. Tricky keys: the line, then the chips pop in, a few ms apart
   const kb=$$("#rWeak kbd");
   at(t, ()=>showIn("#rWeak"));
   kb.forEach((k,i)=>at(t+i*60, ()=>k.classList.add("in")));
   t+=250+kb.length*60;
-  // 2. Keebo
+  // 6. Keebo
   at(t, ()=>showIn("#result .botbox")); t+=300;
-  // 3. Time, then WPM: no count-up
+  // 7. Time, then WPM: no count-up
   at(t, ()=>showIn("#result .rvT")); t+=250;
   at(t, ()=>showIn("#result .rvW")); t+=250;
-  // 4. Accuracy counts up from 0
+  // 8. Accuracy counts up from 0
   at(t, ()=>{ showIn("#result .rvA"); countUp(accEl, 0, acc, 600, v=>v+"%"); });
   t+=650;
-  // 5. The stars pop in, a soft note for each star won
+  // 9. The stars pop in, a soft note for each star won
   if(o.stars!==undefined){
     stars.forEach((s,i)=>at(t+i*220, ()=>{ starOn(i); if(i<o.stars) beep(660+i*130, 0.12, "sine", 0.035); }));
     t+=stars.length*220+100;
   }
-  // 6. The XP bar with the XP before this run
+  // 10. The XP bar with the XP before this run
   at(t, ()=>showIn("#result .rvX")); t+=450;
-  // 7. The gain slides out from under the bar; +XP and the XP total count up together. Then both merge.
+  // 11. The gain slides out from under the bar; +XP and the XP total count up together. Then both merge.
   at(t, ()=>{
     showIn("#result .rvG"); lvlPhase2();
     countUp(xpEl, 0, o.xp, 600, v=>"+"+v);
@@ -2513,9 +2543,9 @@ function revealResult(o, main){
   });
   at(t+750, lvlPhase3);
   t+=1000;
-  // 8. Record chip, only when it is true
+  // 12. Record chip, only when it is true
   if(o.accRec){ at(t, ()=>showIn("#rRec")); t+=250; }
-  // 9. The buttons, then a soft glow on the main button
+  // 13. The buttons, then a soft glow on the main button
   at(t, ()=>showIn("#result .rv4"));
   at(t+250, ()=>REVEAL.end(false));
 }
