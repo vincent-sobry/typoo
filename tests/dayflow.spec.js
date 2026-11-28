@@ -151,3 +151,10 @@ test.describe("quiet hours", () => {
     expect(await page.evaluate("isQuiet()")).toBe(false);
   });
 });
+
+test("a player saved before the tour (v1.1) gets the welcome too", async ({ page }) => {
+  await openApp(page, player({ lessons: done(3), flags: {}, today: { date: day(-1), secs: 700 } }), { welcome: true });
+  await expect(page.locator(W)).toHaveClass(/on/);
+  await expect(page.locator("#tour")).toBeHidden();          // no tour by itself for a saved player
+  expect(await page.evaluate("state.flags.tour")).toBe(1);
+});
