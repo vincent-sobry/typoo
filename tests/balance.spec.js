@@ -27,7 +27,7 @@ for (const lang of ["nl", "en", "fr", "it"]) {
     await openApp(page, player({ lang, flags: { tour: 1, rev: 1 } }));
     const pops = [
       ["#raceLobby", "openRaceLobby()"], ["#levelLobby", "openLevelLobby('rain')"], ["#boostLobby", "openBoost()"],
-      ["#customLobby", "openCustom()"], ["#ladderLock", "openLadder(false)"],
+      ["#customLobby", "openCustom()"], ["#ladderLock", "openLadder()"],
       ["#dayWelcome", "$('#dwTxt').textContent=t('dw.ch1'); $('#dayWelcome').classList.add('on')"],
       ["#toast", "toast('🌙', t('soft.toast'), 60000)"],
     ];

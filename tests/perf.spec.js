@@ -118,7 +118,7 @@ test.describe("low-end CPU", () => {
     check("sliding text", await stopMeasure(page));
   });
 
-  for (const [name, btn] of [["Longest Word", "#mLadder"], ["Word Marathon", "#mMarathon"]]) {
+  for (const [name, btn] of [["Word Marathon", "#mMarathon"]]) {
     test(`${name} stays smooth`, async ({ page }) => {
       test.setTimeout(60000);
       await openApp(page, withChapters(18, { bestWpm: 10 })); // slow Keebo, so he does not win

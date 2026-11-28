@@ -46,10 +46,11 @@ test("on: one row, the cursor stays in place while the text slides", async ({ pa
   await expect(page.locator("#result")).toBeVisible();
 });
 
-test("Longest Word keeps its own one-word view", async ({ page }) => {
+test("Word Marathon keeps its own one-word view", async ({ page }) => {
   const q = {}; for (let i = 0; i < 18; i++) q[i] = { stars: 1, wpm: 12, acc: 95 };
   await openApp(page, player({ slide: 1, lessons: { qwerty: q, azerty: {} }, bestWpm: 20 }));
-  await page.click("#mLadder");
+  await page.click("#mMarathon");
+  await page.click("#lvChoices .lv-normal");
   await expect(page.locator("#text")).not.toHaveClass(/slidemode/);
 });
 

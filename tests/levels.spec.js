@@ -10,7 +10,7 @@ test.afterEach(async ({ page }) => {
   expect(page.errors, "no JavaScript errors").toEqual([]);
 });
 
-/** 1 star on the first 18 chapters (Longest Word is open), and this run history (WPM values). */
+/** 1 star on the first 18 chapters (Word Marathon is open), and this run history (WPM values). */
 function withRuns(wpms, extra = {}) {
   const q = {};
   for (let i = 0; i < 18; i++) q[i] = { stars: 1, wpm: 12, acc: 92 };
@@ -37,9 +37,9 @@ test("formula: steps from the spread of the last 10 runs, 5% to 25%, fixed 10% b
   expect(r.last10).toEqual([29, 30, 32]);
 });
 
-test("Longest Word: the lobby shows 3 levels with the WPM, Fun makes Keebo slower", async ({ page }) => {
+test("Word Marathon: the lobby shows 3 levels with the WPM, Fun makes Keebo slower", async ({ page }) => {
   await openApp(page, withRuns([20, 30, 30, 30, 30, 30, 30, 30, 30, 40]));
-  await page.click("#mLadder");
+  await page.click("#mMarathon");
   await expect(page.locator("#levelLobby")).toBeVisible();
   await expect(page.locator("#lvChoices .choice")).toHaveCount(3);
   await expect(page.locator("#lvChoices .lv-fun")).toContainText("Fun");
@@ -51,18 +51,18 @@ test("Longest Word: the lobby shows 3 levels with the WPM, Fun makes Keebo slowe
   await page.keyboard.press("1");                                       // key 1 = Fun
   await expect(page.locator("#type")).toBeVisible();
   expect(await page.evaluate("LW.best")).toBe(25);
-  await expect(page.locator("#rBotLbl")).toContainText(`Keebo · 20 WPM`);  // 80% of 25
+  await expect(page.locator("#fBotLbl")).toContainText(`Keebo · 20 WPM`, { timeout: 8000 });  // 80% of 25
   await expect(page.locator("#tTitle")).toContainText("😎");
-  expect((await saved(page)).gameLv).toEqual({ ladder: "fun" });
+  expect((await saved(page)).gameLv).toEqual({ marathon: "fun" });
 });
 
 test("the last choice is kept per game, Enter starts it", async ({ page }) => {
-  await openApp(page, withRuns([30, 30, 30, 30, 30], { gameLv: { ladder: "challenge" } }));
-  await page.click("#mMarathon");
-  await expect(page.locator("#lvChoices .lv-normal")).toBeFocused();    // Marathon has its own choice
+  await openApp(page, withRuns([30, 30, 30, 30, 30], { gameLv: { marathon: "challenge" } }));
+  await page.click("#mRain");
+  await expect(page.locator("#lvChoices .lv-normal")).toBeFocused();    // Word Rain has its own choice
   await page.keyboard.press("Escape");
   await expect(page.locator("#levelLobby")).toBeHidden();
-  await page.click("#mLadder");
+  await page.click("#mMarathon");
   await expect(page.locator("#lvChoices .lv-challenge")).toBeFocused();
   await expect(page.locator("#lvChoices .lv-challenge")).toHaveClass(/on/);
   await page.keyboard.press("Enter");
@@ -71,25 +71,25 @@ test("the last choice is kept per game, Enter starts it", async ({ page }) => {
 });
 
 test("records are kept per level, Normal stays in the old place", async ({ page }) => {
-  await openApp(page, withRuns([30, 30, 30, 30, 30], { ladder: { best: 4, played: 3, boss: 0 } }));
-  await page.click("#mLadder");
+  await openApp(page, withRuns([30, 30, 30, 30, 30], { marathon: { best: 4, played: 3, boss: 0 } }));
+  await page.click("#mMarathon");
   await expect(page.locator("#lvChoices .lv-normal")).toContainText("Record: 4 of 15");
   await expect(page.locator("#lvChoices .lv-fun")).toContainText("No record yet");
   await page.click("#lvChoices .lv-fun");
   await page.waitForFunction(() => LW && LW.sub === 1 && S && !S.locked, null, { timeout: 8000 });
-  await page.keyboard.type(await page.evaluate("S.text"), { delay: 1 });  // 1 rung, then Keebo wins
+  await page.keyboard.type(await page.evaluate("S.text"), { delay: 1 });  // 1 rung, then Keebo passes you
   await expect(page.locator("#result")).toBeVisible({ timeout: 15000 });
   await expect(page.locator("#rNeed")).toContainText("😎 Fun");
   const s = await saved(page);
-  expect(s.ladder.best).toBe(4);
-  expect(s.ladder.played).toBe(3);                                      // Normal is not changed
-  expect(s.ladder.lv.fun.played).toBe(1);
-  expect(s.ladder.lv.fun.best).toBeGreaterThanOrEqual(1);
+  expect(s.marathon.best).toBe(4);
+  expect(s.marathon.played).toBe(3);                                      // Normal is not changed
+  expect(s.marathon.lv.fun.played).toBe(1);
+  expect(s.marathon.lv.fun.best).toBeGreaterThanOrEqual(1);
   // Retry keeps the level.
   await page.click("#rRetry");
   await page.waitForFunction(() => LW && LW.level === "fun");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#mLadderText")).toContainText("😎 Record");
+  await expect(page.locator("#mMarathonText")).toContainText("😎 Record");
 });
 
 test("Race: the level changes only Match me", async ({ page }) => {
