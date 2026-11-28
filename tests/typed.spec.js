@@ -32,11 +32,14 @@ test("the text box of the run is at the top; letters with an error are orange, n
   await expect(ms).toHaveCount(2);
   await expect(ms.first()).toHaveCSS("color", "rgb(192, 138, 58)");        // the orange of a fixed error while typing
   expect((await box.innerText()).replace(/\s+/g, " ").trim()).toBe(text.replace(/\s+/g, " ").trim());
-  // order: text box, tricky keys, Keebo, title
+  // order: title, text box, tricky keys, Keebo, KPIs, stars, XP bar
   const y = async (sel) => (await page.locator(sel).boundingBox()).y;
+  expect(await y("#rTitle")).toBeLessThan(await y("#rText"));
   expect(await y("#rText")).toBeLessThan(await y("#rWeak"));
   expect(await y("#rWeak")).toBeLessThan(await y("#result .botbox"));
-  expect(await y("#result .botbox")).toBeLessThan(await y("#rTitle"));
+  expect(await y("#result .botbox")).toBeLessThan(await y("#result .rstats"));
+  expect(await y("#result .rstats")).toBeLessThan(await y("#rStars"));
+  expect(await y("#rStars")).toBeLessThan(await y("#rLvl"));
   await expect(page.locator("#rTyped")).toHaveCount(0);                      // the old lower box is gone
   // the buttons can be reached
   await page.locator("#rNext").scrollIntoViewIfNeeded();

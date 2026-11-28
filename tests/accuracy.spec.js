@@ -36,7 +36,7 @@ test("typing and result: accuracy first; a better accuracy shows a record chip",
   await typeAll(page);
   await expect(page.locator("#result")).toBeVisible();
   const ids = await page.$$eval("#result .rstats .stat b", (b) => b.map((e) => e.id));
-  expect(ids).toEqual(["rTime", "rWpm", "rAcc", "rXp"]);                    // KPI row: time, WPM, accuracy, +XP
+  expect(ids).toEqual(["rTime", "rWpm", "rAcc"]);                          // KPI row: time, WPM, accuracy (+XP is at the XP bar)
   await expect(page.locator("#rRec")).toBeVisible();
   await expect(page.locator("#rRec")).toContainText("New accuracy record");
 });
