@@ -175,6 +175,8 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 @media (prefers-reduced-motion:reduce){.lvlup.on,.lvlup.goal.on{animation:none}}
 /* Keebo's golden rules: card above the map. Three sizes: all (list), tip (one rule), mini (one line). */
 .rules{margin-bottom:16px;border-radius:18px;background:linear-gradient(135deg,#2c2366,var(--card) 65%);border:1px solid #f5b83d66;box-shadow:0 0 18px #f5b83d1f;padding:12px 14px}
+/* Golden hover ring and press glow on the rules buttons (see Hover feedback). */
+.rules{--fx:#ffd77a;--fxg:#f5b83d66}
 .rules .rh{display:flex;align-items:center;gap:8px}
 .rules .rh>b{color:#ffd77a;font-size:14px;letter-spacing:.5px;white-space:nowrap}
 .rules .rn{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -570,12 +572,12 @@ body{text-wrap:pretty}
 #tourDots i.cur{background:var(--accent2);width:16px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){#tourHole,#tourCard{transition:none}}
 /* Hover feedback (all buttons, mouse or touchpad only, and keyboard focus). Only transform and opacity animate.
-   A cyan ring with a soft outer glow fades in and the button lifts 2 px. Style from <html data-hov>:
+   A ring with a soft outer glow (cyan; set --fx and --fxg on a parent for another colour) fades in and the button lifts 2 px. Style from <html data-hov>:
    ring (default) | shine (ring + a light sweep) | pop (ring + a small spring zoom). The dev test menu switches it.
    Not on locked or disabled buttons, data-nofx buttons, or during typing runs (body.fx-off). Reduced motion: ring only, no move. */
 button{transition:translate .16s ease-out,scale .2s ease-out}
 :where(button){position:relative}
-button::before{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--accent2);box-shadow:0 0 16px #22d3ee59;
+button::before{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--fx,var(--accent2));box-shadow:0 0 16px var(--fxg,#22d3ee59);
   opacity:0;transform:scale(.96);transition:opacity .18s ease-out,transform .18s ease-out;pointer-events:none;z-index:1}
 :where(button:not(:disabled,.locked,[data-nofx],.fx-off *)):focus-visible::before{opacity:1;transform:none}
 @media (hover:hover){
@@ -594,7 +596,7 @@ button.fx-host{position:relative}
 button.fx-press{animation:fxSquish .26s ease-out,fxGlow .3s ease-out}
 button.fx-press::before{animation:fxBurst .3s ease-out}
 @keyframes fxSquish{30%{scale:.92}65%{scale:1.03}100%{scale:1}}
-@keyframes fxGlow{0%{outline:3px solid #22d3eee6;outline-offset:0}100%{outline:3px solid #22d3ee00;outline-offset:8px}}
+@keyframes fxGlow{0%{outline:3px solid var(--fx,#22d3eee6);outline-offset:0}100%{outline:3px solid transparent;outline-offset:8px}}
 @keyframes fxBurst{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
 .fx-wave{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .fx-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .3s ease-out forwards}

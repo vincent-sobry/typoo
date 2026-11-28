@@ -105,3 +105,13 @@ test("hover, reduced motion: the ring shows at once, the button does not move", 
   expect(await ring(page.locator("#hSettings"))).toBe(1);
   expect(await page.locator("#hSettings").evaluate((el) => getComputedStyle(el).translate)).toBe("none");
 });
+
+test("hover: the Golden Rules buttons get a gold ring", async ({ page }) => {
+  await openApp(page, player());
+  const btn = page.locator("#rules .rbtn").first();
+  await btn.hover();
+  await expect.poll(() => ring(btn)).toBe(1);
+  expect(await btn.evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(255, 215, 122)");
+  expect(await ring(page.locator("#hSettings"))).toBe(0);
+  expect(await page.locator("#hSettings").evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(34, 211, 238)");
+});
