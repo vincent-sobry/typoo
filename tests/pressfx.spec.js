@@ -106,13 +106,16 @@ test("hover, reduced motion: the ring shows at once, the button does not move", 
   expect(await page.locator("#hSettings").evaluate((el) => getComputedStyle(el).translate)).toBe("none");
 });
 
-test("hover: the Golden Rules buttons get a gold ring", async ({ page }) => {
+test("hover: only the 6 Golden Rules tiles get a gold ring; the other rules buttons stay cyan", async ({ page }) => {
   await openApp(page, player());
-  const btn = page.locator("#rules .rbtn").first();
-  await btn.hover();
-  await expect.poll(() => ring(btn)).toBe(1);
-  expect(await btn.evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(255, 215, 122)");
-  expect(await ring(page.locator("#hSettings"))).toBe(0);
+  const tile = page.locator("#rules .rall button").first();
+  await tile.hover();
+  await expect.poll(() => ring(tile)).toBe(1);
+  expect(await tile.evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(255, 215, 122)");
+  const rbtn = page.locator("#rules .rbtn").first();
+  expect(await rbtn.evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(34, 211, 238)");
+  // The other rules buttons keep the app style: no bevel.
+  expect(await rbtn.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
   expect(await page.locator("#hSettings").evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(34, 211, 238)");
 });
 
@@ -126,9 +129,9 @@ test("hover shine: the light runs over the button and along the border, then cle
   await expect(page.locator(".fx-shine, .fx-shring")).toHaveCount(0);
 });
 
-test("press on a Golden Rules button: gold glow and a gold ripple", async ({ page }) => {
+test("press on a Golden Rules tile: gold glow and a gold ripple", async ({ page }) => {
   await openApp(page, player());
-  const btn = page.locator("#rules .rbtn").first();
+  const btn = page.locator("#rules .rall button").first();
   await btn.hover();
   await page.mouse.down();
   expect(await btn.locator(".fx-ripple").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("rgb(255, 215, 122)");
