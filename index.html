@@ -620,8 +620,8 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
 @keyframes fxGlow{0%{outline:3px solid var(--fx,#22d3eee6);outline-offset:0}100%{outline:3px solid transparent;outline-offset:8px}}
 @keyframes fxBurst{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
 .fx-wave{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.fx-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .3s ease-out forwards}
-@keyframes fxRipple{0%{opacity:.5;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.fx-ripple{position:absolute;border-radius:50%;background:radial-gradient(closest-side,currentColor 0,color-mix(in srgb,currentColor 55%,transparent) 45%,transparent 100%);opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .3s ease-out forwards}
+@keyframes fxRipple{0%{opacity:.6;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 .fx-l{display:inline-block;animation:fxHop .2s ease-out both;white-space:pre}
 @keyframes fxHop{50%{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){
