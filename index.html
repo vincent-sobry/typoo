@@ -165,6 +165,9 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 .lvlup{display:none;margin:14px auto 0;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,#7c5cff,#22d3ee);color:#fff;font-weight:900;font-size:22px;box-shadow:0 0 30px #7c5cff88}
 .lvlup small{display:block;font-size:14px;font-weight:700;opacity:.95}
 .lvlup.on{display:block;animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+/* Reserved: the space is there from the start (no jump of the card), the content shows later. */
+.lvlup.res{display:block;visibility:hidden}
+.lvlup.res.on{visibility:visible}
 .lvlup.goal{background:linear-gradient(90deg,#1fb86b,#22d3ee);box-shadow:0 0 30px #1fb86b88}
 .goalok{color:var(--good);font-weight:800}
 @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -289,6 +292,9 @@ body.fframe #fframe{display:block}
 /* Result screen: the card sits in the centre of the window. If it is taller than the window, the page scrolls. */
 #result.screen.on{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px);margin-bottom:-24px}
 #result .result{margin:0 auto;width:100%}
+.screen.behind{display:block;pointer-events:none;user-select:none;filter:blur(6px) brightness(.55)}
+#result.screen.on.over{position:fixed;inset:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;min-height:0;margin:0;padding:16px 20px;justify-content:flex-start}
+#result.over .result{margin:auto;box-shadow:0 20px 60px #0009}
 /* Result lock: the main button fills up while keys are locked. */
 #result .btn.filling{background-image:linear-gradient(#ffffff40,#ffffff40);background-repeat:no-repeat;background-size:0% 100%;animation:btnfill var(--lock,3s) linear forwards}
 @keyframes btnfill{to{background-size:100% 100%}}
@@ -321,10 +327,10 @@ body.fframe #fframe{display:block}
 #rTitle{margin:0 0 12px}
 /* Reveal of the text box: the box opens from its upper left corner, first the width, then the height.
    Then the text flows in, letter by letter in reading direction. Then the errors turn orange one by one. */
-#rText{transform-origin:0 0;transition:transform .35s cubic-bezier(.3,.9,.4,1),opacity .15s}
+#rText{clip-path:inset(0 0 0 0 round 18px);transition:clip-path .35s cubic-bezier(.3,.9,.4,1),opacity .1s}
 #rText .ok,#rText .ms{transition:opacity .2s ease-out}
-#result.reveal #rText:not(.o1){transform:scale(.04,.1);opacity:0}
-#result.reveal #rText.o1:not(.o2){transform:scaleY(.1)}
+#result.reveal #rText:not(.o1){clip-path:inset(0 100% calc(100% - 3px) 0 round 18px);opacity:0}
+#result.reveal #rText.o1:not(.o2){clip-path:inset(0 0 calc(100% - 3px) 0 round 18px)}
 #result.reveal #rText:not(.o3) :is(.ok,.ms){opacity:0}
 #result.reveal #rText .ms:not(.e){color:#56607f;background:none}
 #rText .ms.e{animation:msIn .3s ease-out}
@@ -744,7 +750,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
         <div class="stat rv rvW"><b id="rWpm">0</b><small>WPM</small></div>
         <div class="stat main rv rvA"><b id="rAcc">0%</b><small data-t="r.acc">Accuracy</small></div>
       </div>
-      <div class="need rv rvA" id="rNeed"></div>
+      <div class="need rv" id="rNeed"></div>
       <div class="bigstars" id="rStars"><span>★</span><span>★</span><span>★</span></div>
       <div class="accrec rv slide" id="rRec" role="status" hidden></div>
       <div class="rlvl rv rvX" id="rLvl">
@@ -2120,7 +2126,14 @@ function chime(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.15,"
    SCREENS
    ========================================================================= */
 let screen="";
-function show(id){ $$(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); screen=id; document.body.classList.toggle("fx-off", id==="type"||id==="meteor"||id==="lingo"); window.scrollTo(0,0); applyFrame(); }   // fx-off: no hover or press effects during typing runs
+/* The result shows over the run or game it belongs to: that screen stays behind it, blurred, with no clicks. */
+const RUN_SCREENS=["type","meteor","lingo"];
+function show(id){
+  const prev=screen, old=$(".screen.behind");
+  const behind = id!=="result" ? null : RUN_SCREENS.includes(prev) ? prev : prev==="result" && old ? old.id : null;
+  $$(".screen").forEach(s=>{ s.classList.toggle("on", s.id===id); s.classList.toggle("behind", s.id===behind); s.inert = s.id===behind; });
+  $("#result").classList.toggle("over", !!behind);
+  screen=id; document.body.classList.toggle("fx-off", id==="type"||id==="meteor"||id==="lingo"); window.scrollTo(0,0); applyFrame(); }   // fx-off: no hover or press effects during typing runs
 
 /* =========================================================================
    TYPING SESSION
@@ -2527,6 +2540,8 @@ function revealResult(o, main){
   // 8. Accuracy counts up from 0
   at(t, ()=>{ showIn("#result .rvA"); countUp(accEl, 0, acc, 600, v=>v+"%"); });
   t+=650;
+  // The goal line (small stars) after the KPI row
+  at(t, ()=>showIn("#rNeed")); t+=250;
   // 9. The stars pop in, a soft note for each star won
   if(o.stars!==undefined){
     stars.forEach((s,i)=>at(t+i*220, ()=>{ starOn(i); if(i<o.stars) beep(660+i*130, 0.12, "sine", 0.035); }));
@@ -2592,8 +2607,11 @@ const goalLater=ms=>{ if(goalPending){ clearTimeout(goalTimer); goalTimer=setTim
 function lvlPrepare(gained, stars, party=true){
   const now=levelInfo(state.xp), before=levelInfo(state.xp-gained);
   const up=now.lvl>before.lvl;
-  clearTimeout(lvlTimer); clearTimeout(goalTimer); $("#rLvlUp").classList.remove("on"); $("#rGoal").classList.remove("on");
+  clearTimeout(lvlTimer); clearTimeout(goalTimer); $("#rLvlUp").classList.remove("on","res"); $("#rGoal").classList.remove("on","res");
   Object.assign(LVL,{now, before, up, newTitle: now.title!==before.title, stars, party, phase:1});
+  // A level-up or the daily goal: their card takes its space now, empty to the eye, so the card does not jump later.
+  if(up){ $("#rLvlUp").innerHTML=lvlUpHtml(); $("#rLvlUp").classList.add("res"); }
+  if(goalPending){ $("#rGoal").innerHTML=t("goal.done"); $("#rGoal").classList.add("res"); }
   $("#rLvlName").textContent=`${t("level")} ${before.lvl} · ${before.title}`;
   $("#rLvlXp").textContent=`${before.into} / ${before.need} XP`;
   const bp=before.into/before.need*100, np= up ? 100 : now.into/now.need*100;
@@ -2601,6 +2619,10 @@ function lvlPrepare(gained, stars, party=true){
   // The gain bar spans 0..new, starts with its end under the end of the old bar, and slides right: no gap.
   const g=$("#rLvlGain"); g.classList.remove("go"); g.style.width=np+"%"; g.style.setProperty("--from", np>0 ? -((np-bp)/np*100)+"%" : "0%");
   const n=$("#rLvlNew"); n.classList.remove("on"); n.style.width=np+"%";
+}
+function lvlUpHtml(){
+  const {now,newTitle}=LVL;
+  return `🎉 ${t("lvl.up")} ${t("level")} ${now.lvl}<small>${newTitle?t("lvl.newTitle",{t:esc(now.title)}):t("lvl.toNext",{x:now.need-now.into,l:now.lvl+1})}</small>`;
 }
 function lvlPhase2(){ if(LVL.phase>=2) return; LVL.phase=2; $("#rLvlGain").classList.add("go"); }
 function lvlPhase3(){
@@ -2618,7 +2640,7 @@ function lvlPhase4(){
   $("#rLvlGain").classList.remove("go"); $("#rLvlGain").style.width="0"; $("#rLvlNew").classList.remove("on");
   $("#rLvlName").textContent=`${t("level")} ${now.lvl} · ${now.title}`;
   $("#rLvlXp").textContent=`${now.into} / ${now.need} XP`;
-  $("#rLvlUp").innerHTML=`🎉 ${t("lvl.up")} ${t("level")} ${now.lvl}<small>${newTitle?t("lvl.newTitle",{t:esc(now.title)}):t("lvl.toNext",{x:now.need-now.into,l:now.lvl+1})}</small>`;
+  $("#rLvlUp").innerHTML=lvlUpHtml();
   $("#rLvlUp").classList.add("on");
   say("#result", newTitle ? t("lvl.sayTitle",{l:now.lvl,t:esc(now.title)}) : t("lvl.say",{l:now.lvl}), "wow");
   confetti(160); chime();
