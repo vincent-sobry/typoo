@@ -195,8 +195,8 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 @media (prefers-reduced-motion:reduce){.lvlup.on,.lvlup.goal.on{animation:none}}
 /* Keebo's golden rules: card above the map. Three sizes: all (list), tip (one rule), mini (one line). */
 .rules{margin-bottom:16px;border-radius:18px;background:linear-gradient(135deg,#2c2366,var(--card) 65%);border:1px solid #f5b83d66;box-shadow:0 0 18px #f5b83d1f;padding:12px 14px}
-/* Golden hover ring and press glow on the rules buttons (see Hover feedback). */
-.rules{--fx:#ffd77a;--fxg:#f5b83d66;--fxs:#ffe2a35c;--fxb:#fff4cc;--fxr:#ffd77a}
+/* Golden hover ring, shine and press glow: only on the 6 rule tiles (see Hover feedback). Other buttons in the box keep the app style. */
+.rules .rall button{--fx:#ffd77a;--fxg:#f5b83d66;--fxs:#ffe2a35c;--fxb:#fff4cc;--fxr:#ffd77a}
 .rules .rh{display:flex;align-items:center;gap:8px}
 .rules .rh>b{color:#ffd77a;font-size:14px;letter-spacing:.5px;white-space:nowrap}
 .rules .rn{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -217,7 +217,7 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 .rules .rall button:hover{border-color:#ffd77a99}
 .rules .rall button.on{border-color:#ffd77a;box-shadow:0 0 0 1px #ffd77a55}
 /* Bevel 3D look (Vincent picked it from 6): light top edge, dark bottom edge, soft drop shadow. */
-.rules .rall button,.rules .rbtn{border-radius:16px;background:linear-gradient(180deg,#343c74,#222852);box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -3px 0 #0000004d,0 3px 8px #0006}
+.rules .rall button{border-radius:16px;background:linear-gradient(180deg,#343c74,#222852);box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -3px 0 #0000004d,0 3px 8px #0006}
 .rules .rall button.on{box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -3px 0 #0000004d,0 3px 8px #0006,0 0 0 1px #ffd77a55}
 .rules .rall .ri{font-size:24px}
 .rules .rall .rt{display:block}
