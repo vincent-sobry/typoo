@@ -330,9 +330,11 @@ body.fframe #fframe{display:block}
 .rbtns{display:flex;gap:10px;justify-content:center;margin-top:32px;flex-wrap:wrap}
 .need{font-size:14px;color:var(--muted);margin-top:6px}
 .weak{margin-top:10px;font-size:14px}
-.rtext{display:none;text-align:left;font-size:20px;height:auto;max-height:calc(6.2em + 30px);overflow-y:auto;white-space:pre-wrap;text-wrap:balance;margin:0 auto;max-width:560px;padding:16px 24px 12px;overscroll-behavior:contain}
+.rtext{display:none;text-align:left;font-size:20px;height:auto;overflow:visible;white-space:pre-wrap;text-wrap:balance;margin:0 auto;max-width:560px;padding:16px 24px 12px;overscroll-behavior:contain}
 #result .rtext.on + .weak{margin:16px 0 36px}     /* tricky keys under the text box, then space before Keebo */
-@media (max-height:760px){.rtext{max-height:calc(4.65em + 30px)}}   /* 3 rows on short screens, no half row */
+/* The full text always shows, no scroll bar. More than 4 rows (3 on short screens): the box and the card get wider. */
+.result.wide{max-width:900px}
+.result.wide .rtext{max-width:820px}
 .rtext.on{display:block}
 .rtext .w{white-space:nowrap}
 .rtext .ms{color:#c08a3a}                                   /* same orange as a fixed error while typing */
@@ -343,7 +345,8 @@ body.fframe #fframe{display:block}
 #result.rvnone .rv{transition:none}
 #result.reveal .rv:not(.in){opacity:0;transform:translateY(6px) scale(.97);pointer-events:none}
 #result.reveal .rv.slide:not(.in){transform:translateY(-10px)}
-#result.reveal .weak kbd.rv:not(.in){transform:scale(.5)}
+.weak .tk{display:inline-block}
+#result.reveal .weak .tk.rv:not(.in){transform:scale(.5)}
 .weak kbd{display:inline-block}
 #rTitle{margin:0 0 12px}
 /* Reveal of the text box: the box opens from its upper left corner, first the width, then the height.
@@ -360,8 +363,8 @@ body.fframe #fframe{display:block}
 @media (prefers-reduced-motion:reduce){#rText,#rText .ok,#rText .ms{transition:none}#rText .ms.e{animation:none}}
 /* Tricky keys: hover a key, or hold it on the keyboard: the key and its mistakes in the text light up. */
 .weak kbd{cursor:default;transition:transform .15s,background-color .15s,color .15s}
-.weak kbd.hot{background:#ffd43b;color:#1a1d3a;border-color:#ffd43b;transform:scale(1.15)}
-.rtext .ms.hot{background:#ffd43b;color:#1a1d3a;border-radius:3px}
+.weak kbd.hot{background:#ff9f43;color:#1a1d3a;border-color:#ff9f43;transform:scale(1.15)}
+.rtext .ms.hot{background:#ff9f43;color:#1a1d3a;border-radius:3px}
 /* XP bar in 3 phases: old bar, the gain (gold) slides out from under it, both merge into one. +XP at the right. */
 .rlvl .barrow{display:flex;align-items:center;gap:10px;margin-top:8px}
 .rlvl .barrow .bar{flex:1;margin-top:0}
@@ -776,7 +779,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
         <div class="stat kpi kA main rv rvA" role="group" title="Keys typed right in this run" data-ta="title=kpi.accRun,aria-label=kpi.accRun"><div class="kv"><i class="ki" aria-hidden="true">🎯</i><b id="rAcc">0%</b></div><small data-t="r.acc">Accuracy</small></div>
       </div>
       <div class="need rv" id="rNeed"></div>
-      <div class="bigstars" id="rStars" role="img" title="Stars: 90% accuracy = 1, 96% = 2, 98% and the target speed = 3" data-ta="title=kpi.starsRun,aria-label=kpi.starsRun"><span>★</span><span>★</span><span>★</span></div>
+      <div class="bigstars rv" id="rStars" role="img" title="Stars: 90% accuracy = 1, 96% = 2, 98% and the target speed = 3" data-ta="title=kpi.starsRun,aria-label=kpi.starsRun"><span>★</span><span>★</span><span>★</span></div>
       <div class="accrec rv slide" id="rRec" role="status" hidden></div>
       <div class="rlvl rv rvX" id="rLvl">
         <div class="row"><b id="rLvlName">Level 1</b><div class="spacer"></div><span class="muted" id="rLvlXp"></span></div>
@@ -2502,8 +2505,9 @@ function showResult(o){
   $("#rNeed").textContent=o.need||"";
   $("#rRec").hidden=!o.accRec; $("#rRec").textContent=o.accRec ? t("r.accRec") : "";
   const weak=Object.entries(o.res.miss||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  $("#rWeak").innerHTML = weak.length ? t("r.tricky")+" "+weak.map(([c,n],i)=>`<kbd class="rv" data-i="${i}">${c===" "?t("space"):esc(c)}</kbd>×${n}`).join(" ") : t("r.noMiss");
+  $("#rWeak").innerHTML = weak.length ? t("r.tricky")+" "+weak.map(([c,n],i)=>`<span class="tk rv"><kbd data-i="${i}">${c===" "?t("space"):esc(c)}</kbd>×${n}</span>`).join(" ") : t("r.noMiss");
   showRunText(o.res.typed); WEAK=weak.map(([c])=>c);
+  fitRunText();
   say("#result", runQuiet ? t("qh.say",{name: state.name ? ", "+esc(state.name) : ""}) : o.msg, runQuiet ? "think" : o.mood);
   $("#rNext").style.display = o.next ? "" : "none";
   $("#rNext").textContent = o.nextLabel||t("r.next");
@@ -2565,11 +2569,11 @@ function revealResult(o, main){
     ms.forEach((e,i)=>at(t+i*step, ()=>e.classList.add("e")));
     t+=ms.length*step+(ms.length?200:0);
   }
-  // 5. Tricky keys: the line, then the chips pop in, a few ms apart
-  const kb=$$("#rWeak kbd");
-  at(t, ()=>showIn("#rWeak"));
-  kb.forEach((k,i)=>at(t+i*60, ()=>k.classList.add("in")));
-  t+=250+kb.length*60;
+  // 5. Tricky keys: the label, then the keys one by one
+  const kb=$$("#rWeak .tk");
+  at(t, ()=>showIn("#rWeak")); t+=250;
+  kb.forEach((k,i)=>at(t+i*200, ()=>k.classList.add("in")));
+  t+=kb.length*200+100;
   // 6. Keebo
   at(t, ()=>showIn("#result .botbox")); t+=300;
   // 7. Time, then WPM: no count-up
@@ -2580,8 +2584,9 @@ function revealResult(o, main){
   t+=650;
   // The goal line (small stars) after the KPI row
   at(t, ()=>showIn("#rNeed")); t+=250;
-  // 9. The stars pop in, a soft note for each star won
+  // 9. The stars come in after the KPI row, then pop one by one, a soft note for each star won
   if(o.stars!==undefined){
+    at(t, ()=>showIn("#rStars")); t+=250;
     stars.forEach((s,i)=>at(t+i*220, ()=>{ starOn(i); if(i<o.stars) beep(660+i*130, 0.12, "sine", 0.035); }));
     t+=stars.length*220+100;
   }
@@ -2615,6 +2620,12 @@ addEventListener("keyup", e=>{ if(screen==="result" && weakKey(e)!==null) weakHo
 $("#result").addEventListener("pointerdown", ()=>{ if(REVEAL.on) REVEAL.end(); }, true);
 /* The text box of the run, same style as during the run, at the top of the result.
    Letters with an error are orange, as while typing. The keys that were pressed do not show. */
+function fitRunText(){
+  const card=$("#result .result"), box=$("#rText"); card.classList.remove("wide");
+  if(!box.classList.contains("on")) return;
+  const rows=()=>(box.clientHeight-28)/parseFloat(getComputedStyle(box).lineHeight);
+  if(rows() > (innerHeight<=760 ? 3 : 4)+0.5) card.classList.add("wide");
+}
 function showRunText(ty){
   const box=$("#rText"); box.classList.toggle("on", !!ty);
   if(!ty){ box.innerHTML=""; return; }
