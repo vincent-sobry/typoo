@@ -45,7 +45,7 @@ test("before chapter 1 is passed: the welcome opens chapter 1", async ({ page })
   await expect(page.locator("#dwTxt")).toContainText("chapter 1");
   await expect(page.locator("#dwGoT")).toHaveText("Start chapter 1");
   await page.click("#dwGo");
-  await expect(page.locator("#tTitle")).toHaveText(/^1\. /);
+  await expect(page.locator("#tTitle")).toHaveText(/^Chapter 1 · /);
 });
 
 test("no welcome when the player already played today, or before the tour", async ({ page }) => {

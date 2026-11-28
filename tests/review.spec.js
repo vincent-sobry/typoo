@@ -54,7 +54,7 @@ test("a new player must pass the review to go on", async ({ page }) => {
   await openApp(page, fresh(2));
   expect(await page.evaluate(() => [currentLessonIdx(), isUnlocked(2), isUnlocked(3)])).toEqual([2, true, false]);
   await page.click('#map .lesson[data-i="2"]');
-  await expect(page.locator("#tTitle")).toHaveText("3. Review");
+  await expect(page.locator("#tTitle")).toHaveText("Chapter 3 · Review");
   await typeAll(page);
   await expect(page.locator("#result")).toBeVisible();
   expect(await page.evaluate(() => isUnlocked(3))).toBe(true);

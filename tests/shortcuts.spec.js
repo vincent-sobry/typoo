@@ -16,7 +16,7 @@ test("Enter on the map starts the next chapter", async ({ page }) => {
   await openApp(page, player());
   await page.keyboard.press("Enter");
   await expect(page.locator("#type")).toBeVisible();
-  await expect(page.locator("#tTitle")).toHaveText(/^1\. /);
+  await expect(page.locator("#tTitle")).toHaveText(/^Chapter 1 · /);
 });
 
 test("number keys open the tiles in screen order", async ({ page }) => {
@@ -62,7 +62,7 @@ test("Tab in a run starts the same chapter again, nothing is saved", async ({ pa
   expect(await page.evaluate("S.pos")).toBe(5);
   await page.keyboard.press("Tab");
   await expect(page.locator("#type")).toBeVisible();
-  await expect(page.locator("#tTitle")).toHaveText(/^1\. /);
+  await expect(page.locator("#tTitle")).toHaveText(/^Chapter 1 · /);
   expect(await page.evaluate("S.pos")).toBe(0);
   expect(await page.evaluate("state.history.length")).toBe(0);
 });
