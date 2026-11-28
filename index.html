@@ -189,7 +189,7 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 /* Keebo's golden rules: card above the map. Three sizes: all (list), tip (one rule), mini (one line). */
 .rules{margin-bottom:16px;border-radius:18px;background:linear-gradient(135deg,#2c2366,var(--card) 65%);border:1px solid #f5b83d66;box-shadow:0 0 18px #f5b83d1f;padding:12px 14px}
 /* Golden hover ring and press glow on the rules buttons (see Hover feedback). */
-.rules{--fx:#ffd77a;--fxg:#f5b83d66;--fxs:#ffe2a35c;--fxb:#fff4cc}
+.rules{--fx:#ffd77a;--fxg:#f5b83d66;--fxs:#ffe2a35c;--fxb:#fff4cc;--fxr:#ffd77a}
 .rules .rh{display:flex;align-items:center;gap:8px}
 .rules .rh>b{color:#ffd77a;font-size:14px;letter-spacing:.5px;white-space:nowrap}
 .rules .rn{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -588,8 +588,8 @@ body{text-wrap:pretty}
 #tourDots i.cur{background:var(--accent2);width:16px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){#tourHole,#tourCard{transition:none}}
 /* Hover feedback (all buttons, mouse or touchpad only, and keyboard focus). Only transform and opacity animate.
-   A ring with a soft outer glow (cyan; set --fx and --fxg on a parent for another colour) fades in and the button lifts 2 px. Style from <html data-hov>:
-   ring (default) | shine (ring + a light sweep) | pop (ring + a small spring zoom). The dev test menu switches it.
+   A ring with a soft outer glow (cyan; set --fx and --fxg on a parent for another colour) fades in and the button lifts 2 px.
+   A light sweeps once over the button and along the ring (shine; colours --fxs and --fxb).
    Not on locked or disabled buttons, data-nofx buttons, or during typing runs (body.fx-off). Reduced motion: ring only, no move. */
 button{transition:translate .16s ease-out,scale .2s ease-out}
 :where(button){position:relative}
@@ -599,7 +599,6 @@ button::before{content:"";position:absolute;inset:-4px;border-radius:inherit;bor
 @media (hover:hover){
   :where(button:not(:disabled,.locked,[data-nofx],.fx-off *)):hover::before{opacity:1;transform:none}
   :where(button:not(:disabled,.locked,[data-nofx],.fx-off *)):hover{translate:0 -2px}
-  html[data-hov="pop"] button:not(:disabled,.locked,[data-nofx],.fx-off *):hover{translate:none;scale:1.04;transition:scale .28s cubic-bezier(.3,1.8,.5,1)}
 }
 .fx-shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .fx-shine>i,.fx-shring>i{position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(100deg,transparent,var(--fxs,#ffffff40),transparent);
@@ -620,7 +619,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
 @keyframes fxGlow{0%{outline:3px solid var(--fx,#22d3eee6);outline-offset:0}100%{outline:3px solid transparent;outline-offset:8px}}
 @keyframes fxBurst{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
 .fx-wave{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.fx-ripple{position:absolute;border-radius:50%;background:radial-gradient(closest-side,currentColor 0,color-mix(in srgb,currentColor 55%,transparent) 45%,transparent 100%);opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .3s ease-out forwards}
+.fx-ripple{position:absolute;border-radius:50%;background:radial-gradient(closest-side,var(--fxr,currentColor) 0,color-mix(in srgb,var(--fxr,currentColor) 55%,transparent) 45%,transparent 100%);opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .3s ease-out forwards}
 @keyframes fxRipple{0%{opacity:.6;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 .fx-l{display:inline-block;animation:fxHop .2s ease-out both;white-space:pre}
 @keyframes fxHop{50%{transform:translateY(-5px)}}
@@ -967,7 +966,6 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
       <button data-fin="rec" title="High + record (accuracy record chip, game best)">🏆</button>
     </div>
     <div class="dmRow dmNav"><button id="dmBack" title="Back 1 step: close pop-up. Result: the run again. Run: the result before it (or home). No score is undone">⏮ Back</button><button id="dmRestart" title="Restart this phase: a run starts again (new text, no score). Result: the reveal plays again">↺ Restart</button><button id="dmSkip" title="Next step: close pop-up, end reveal, next run. In a run: leave it (no score). Home: Continue">⏭ Skip</button><button id="dmHome" title="Home" style="flex:0 0 28px">🏠</button></div>
-    <div class="dmRow"><select id="dmHover" aria-label="Button hover style"><option value="ring">Hover: A ring</option><option value="shine">Hover: B shine</option><option value="pop">Hover: C pop</option></select></div>
     <div class="dmRow"><select id="dmReveal" aria-label="Result reveal"><option value="on">Reveal: normal</option><option value="slow">Reveal: slow ×3</option><option value="off">Reveal: off</option></select></div>
     <div class="dmLbl">Day</div>
     <div class="dmRow"><button id="setNewDayGo" title="Move saved dates back 1 day">🌅 New day</button><button id="setGoalGo" title="Set today to 10 minutes">🎯 Goal</button></div>
@@ -4271,8 +4269,6 @@ if(IS_DEV){
   $("#dmQuiet").value=state.quietTest===1?"1":"0";
   $$("#devMenu select").forEach(sel=>sel.addEventListener("change", ()=>sel.blur()));
   $("#dmReveal").onchange=e=>devReveal(e.target.value);
-  $("#dmHover").value=devPrefs.hov||"ring"; document.documentElement.dataset.hov=$("#dmHover").value;
-  $("#dmHover").onchange=e=>{ devPrefs.hov=e.target.value; devSave(); document.documentElement.dataset.hov=e.target.value; };
   $("#dmQuiet").onchange=e=>{ state.quietTest=+e.target.value; save(); if(screen==="home") renderHome(); };
   renderChapterCodes();
   devStatus(); setInterval(devStatus, 400);
@@ -4403,9 +4399,9 @@ function pressFx(btn, x, y){
 }
 document.addEventListener("pointerdown", e=>{ if(e.button===0) pressFx(e.target.closest("button"), e.clientX, e.clientY); }, true);
 document.addEventListener("click", e=>{ if(e.detail===0) pressFx(e.target.closest("button")); }, true); // keyboard (Enter/Space)
-// Hover style "shine" (dev test menu): a light sweeps once across the button when the pointer comes in.
+// Hover shine: a light sweeps once across the button and along its ring when the pointer comes in.
 document.addEventListener("pointerover", e=>{
-  if(document.documentElement.dataset.hov!=="shine" || e.pointerType!=="mouse" || FX_RM.matches) return;
+  if(e.pointerType!=="mouse" || FX_RM.matches) return;
   const btn=e.target.closest("button");
   if(!btn || btn.contains(e.relatedTarget) || btn.disabled || btn.classList.contains("locked") || btn.hasAttribute("data-nofx") || btn.closest(".fx-off")) return;
   if(btn.querySelector(":scope>.fx-shine")) return;
