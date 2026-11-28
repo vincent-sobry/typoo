@@ -297,7 +297,7 @@ body.fframe #fframe{display:block}
 .bigstars span{display:inline-block;color:#3a4277;transform:scale(.4);opacity:.3;transition:all .35s cubic-bezier(.3,1.8,.5,1)}
 .bigstars span.on{color:#ffd43b;transform:scale(1);opacity:1;text-shadow:0 0 22px #ffd43baa}
 .bigstars span.dim{transform:scale(1);opacity:1}
-.rstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto;max-width:560px}
 .rstats .stat b{font-size:28px}
 .rstats .stat.main b{font-size:34px}
 .rstats .stat.minor b{font-size:22px}
@@ -319,21 +319,27 @@ body.fframe #fframe{display:block}
 #result.reveal .rv.slide:not(.in){transform:translateY(-10px)}
 #result.reveal .weak kbd.rv:not(.in){transform:scale(.5)}
 .weak kbd{display:inline-block}
-.rtext .ms.pulse{animation:msPulse .7s ease-in-out}
-@keyframes msPulse{50%{opacity:.25}}
-/* +XP: no dark box. XP bar in 3 phases: old bar, the gain (gold) slides out from under it, both merge into one. */
-.rstats .stat.xp{background:none}
-.rstats .stat.xp b{color:#ffd43b}
+#rTitle{margin:0 0 12px}
+/* Tricky keys: hover a key, or hold it on the keyboard: the key and its mistakes in the text light up. */
+.weak kbd{cursor:default;transition:transform .15s,background-color .15s,color .15s}
+.weak kbd.hot{background:#ffd43b;color:#1a1d3a;border-color:#ffd43b;transform:scale(1.15)}
+.rtext .ms.hot{background:#ffd43b;color:#1a1d3a;border-radius:3px}
+/* XP bar in 3 phases: old bar, the gain (gold) slides out from under it, both merge into one. +XP at the right. */
+.rlvl .barrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.rlvl .barrow .bar{flex:1;margin-top:0}
+.rlvl .xpgain{white-space:nowrap;font-size:15px}
+.rlvl .xpgain b{color:#ffd43b;font-size:20px}
+.rlvl .xpgain small{color:var(--muted);font-size:12px}
 .rlvl .bar{position:relative}
 .rlvl .bar>i{position:relative;z-index:1;transition:none}
-.rlvl .bar>i.gain{position:absolute;top:0;bottom:0;z-index:0;background:linear-gradient(90deg,#ffd43b,#ffa94d);transform:translateX(-100%)}
+.rlvl .bar>i.gain{position:absolute;left:0;top:0;bottom:0;z-index:0;background:linear-gradient(90deg,#ffd43b,#ffa94d);transform:translateX(var(--from,-100%))}
 .rlvl .bar>i.gain.go{transform:none;transition:transform .6s cubic-bezier(.2,.8,.3,1)}
 .rlvl .bar>i.new{position:absolute;left:0;top:0;bottom:0;z-index:2;opacity:0}
 .rlvl .bar>i.new.on{opacity:1;transition:opacity .4s ease-out}
 #result .btn.glow{position:relative}
 #result .btn.glow::after{content:"";position:absolute;inset:-3px;border-radius:14px;box-shadow:0 0 20px 6px #7c5cffaa;opacity:0;pointer-events:none;animation:btnGlow 1.6s ease-out}
 @keyframes btnGlow{30%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){#result .rv,.bigstars span,.rlvl .bar>i.gain.go,.rlvl .bar>i.new.on{transition:none}.rtext .ms.pulse,#result .btn.glow::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#result .rv,.bigstars span,.rlvl .bar>i.gain.go,.rlvl .bar>i.new.on{transition:none}#result .btn.glow::after{animation:none}}
 .weak kbd{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-family:var(--mono);margin:0 2px}
 
 /* ---------- Race ---------- */
@@ -691,25 +697,27 @@ button.fx-press{animation:fxSquish .22s ease-out,fxGlow .28s ease-out}
   <!-- ============ RESULT ============ -->
   <section id="result" class="screen">
     <div class="result card">
-      <div class="textbox rtext rv rvTop" id="rText" role="region" data-ta="aria-label=r.typed" aria-label="Your text"></div>
+      <h2 id="rTitle">Chapter complete</h2>
+      <div class="textbox rtext" id="rText" role="region" data-ta="aria-label=r.typed" aria-label="Your text"></div>
       <div class="weak rv" id="rWeak"></div>
       <div class="botbox rv rv4" style="justify-content:center">
         <svg class="bot" viewBox="0 0 120 120"></svg>
         <div class="bubble" id="rBubble">…</div>
       </div>
-      <h2 id="rTitle" class="rv rvTop" style="margin-top:12px">Chapter complete</h2>
-      <div class="bigstars" id="rStars"><span>★</span><span>★</span><span>★</span></div>
-      <div class="accrec rv slide" id="rRec" role="status" hidden></div>
       <div class="rstats">
         <div class="stat rv rvT"><b id="rTime">0s</b><small data-t="r.time">Time</small></div>
-        <div class="stat minor rv rvW"><b id="rWpm">0</b><small>WPM</small></div>
+        <div class="stat rv rvW"><b id="rWpm">0</b><small>WPM</small></div>
         <div class="stat main rv rvA"><b id="rAcc">0%</b><small data-t="r.acc">Accuracy</small></div>
-        <div class="stat xp rv rvX"><b id="rXp">+0</b><small id="rXpL">XP</small></div>
       </div>
       <div class="need rv rvA" id="rNeed"></div>
+      <div class="bigstars" id="rStars"><span>★</span><span>★</span><span>★</span></div>
+      <div class="accrec rv slide" id="rRec" role="status" hidden></div>
       <div class="rlvl rv rvX" id="rLvl">
         <div class="row"><b id="rLvlName">Level 1</b><div class="spacer"></div><span class="muted" id="rLvlXp"></span></div>
-        <div class="bar"><i id="rLvlBar" style="width:0"></i><i class="gain" id="rLvlGain"></i><i class="new" id="rLvlNew"></i></div>
+        <div class="barrow">
+          <div class="bar"><i id="rLvlBar" style="width:0"></i><i class="gain" id="rLvlGain"></i><i class="new" id="rLvlNew"></i></div>
+          <span class="xpgain rv rvG"><b id="rXp">+0</b> <small id="rXpL">XP</small></span>
+        </div>
       </div>
       <div class="lvlup" id="rLvlUp"></div>
       <div class="lvlup goal" id="rGoal" role="status"></div>
@@ -2407,8 +2415,8 @@ function showResult(o){
   $("#rNeed").textContent=o.need||"";
   $("#rRec").hidden=!o.accRec; $("#rRec").textContent=o.accRec ? t("r.accRec") : "";
   const weak=Object.entries(o.res.miss||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  $("#rWeak").innerHTML = weak.length ? t("r.tricky")+" "+weak.map(([c,n])=>`<kbd class="rv">${c===" "?t("space"):esc(c)}</kbd>×${n}`).join(" ") : t("r.noMiss");
-  showRunText(o.res.typed);
+  $("#rWeak").innerHTML = weak.length ? t("r.tricky")+" "+weak.map(([c,n],i)=>`<kbd class="rv" data-i="${i}">${c===" "?t("space"):esc(c)}</kbd>×${n}`).join(" ") : t("r.noMiss");
+  showRunText(o.res.typed); WEAK=weak.map(([c])=>c);
   say("#result", runQuiet ? t("qh.say",{name: state.name ? ", "+esc(state.name) : ""}) : o.msg, runQuiet ? "think" : o.mood);
   $("#rNext").style.display = o.next ? "" : "none";
   $("#rNext").textContent = o.nextLabel||t("r.next");
@@ -2420,16 +2428,16 @@ function showResult(o){
   revealResult(o, main);
   offerLayout();
 }
-/* Staged reveal of the result. Order: the text box (errors pulse once), tricky keys, Keebo, time, WPM,
-   accuracy (counts up) with the stars, the XP gain and the XP bar (3 phases, then confetti), the record chip,
-   then the buttons with a glow on the main button. About 4 s. Any key or tap ends it at once.
-   Reduced motion (or tests, TYPOO_REVEAL=false): all at once. */
-const REVEAL = {on:false, timers:[], raf:0, end:null, k:1};   // k: time factor (the dev menu can slow it down)
-function revealStop(){ REVEAL.timers.forEach(clearTimeout); REVEAL.timers=[]; cancelAnimationFrame(REVEAL.raf); }
-function countUp(el, to, dur, fmt){
-  const t0=performance.now();
-  const step=now=>{ const p=Math.min(1,Math.max(0,(now-t0)/(dur*REVEAL.k))); el.textContent=fmt(Math.round(to*(1-Math.pow(1-p,3)))); if(p<1) REVEAL.raf=requestAnimationFrame(step); };
-  el.textContent=fmt(0); REVEAL.raf=requestAnimationFrame(step);
+/* Staged reveal of the result. The chapter name and the text box show at once. Then: tricky keys, Keebo,
+   time, WPM, accuracy (counts up), the stars, the XP bar with the XP before this run, then the gain slides out
+   while +XP and the XP total count up; both merge (confetti). Then the record chip and the buttons (glow).
+   Any key or tap ends it at once. Reduced motion (or tests, TYPOO_REVEAL=false): all at once. */
+const REVEAL = {on:false, timers:[], rafs:[], end:null, k:1};   // k: time factor (the dev menu can slow it down)
+function revealStop(){ REVEAL.timers.forEach(clearTimeout); REVEAL.timers=[]; REVEAL.rafs.forEach(cancelAnimationFrame); REVEAL.rafs=[]; }
+function countUp(el, from, to, dur, fmt){
+  const t0=performance.now(), slot=REVEAL.rafs.length;
+  const step=now=>{ const p=Math.min(1,Math.max(0,(now-t0)/(dur*REVEAL.k))); el.textContent=fmt(Math.round(from+(to-from)*(1-Math.pow(1-p,3)))); if(p<1) REVEAL.rafs[slot]=requestAnimationFrame(step); };
+  el.textContent=fmt(from); REVEAL.rafs[slot]=requestAnimationFrame(step);
 }
 function revealResult(o, main){
   revealStop();
@@ -2451,39 +2459,52 @@ function revealResult(o, main){
   $$("#result .rv").forEach(e=>e.classList.remove("in")); main.classList.remove("glow");
   root.classList.add("reveal"); REVEAL.on=true; void root.offsetWidth; root.classList.remove("rvnone");
   accEl.textContent="0%"; xpEl.textContent="+0";
-  // 1. The text box and the chapter name; the orange errors pulse once
-  let t=30;
-  at(t, ()=>showIn("#result .rvTop"));
-  at(t+300, ()=>$$("#rText .ms").forEach(e=>e.classList.add("pulse")));
-  t+=300;
-  // 2. Tricky keys: the line, then the chips pop in, a few ms apart
+  // 1. Tricky keys: the line, then the chips pop in, a few ms apart (the name and the text box are already there)
+  let t=150;
   const kb=$$("#rWeak kbd");
   at(t, ()=>showIn("#rWeak"));
   kb.forEach((k,i)=>at(t+i*60, ()=>k.classList.add("in")));
   t+=250+kb.length*60;
-  // 3. Keebo
+  // 2. Keebo
   at(t, ()=>showIn("#result .botbox")); t+=300;
-  // 4. Time, then WPM: small, no count-up
+  // 3. Time, then WPM: no count-up
   at(t, ()=>showIn("#result .rvT")); t+=250;
   at(t, ()=>showIn("#result .rvW")); t+=250;
-  // 5. Accuracy counts up from 0, then the stars pop in, a soft note for each star won
-  at(t, ()=>{ showIn("#result .rvA"); countUp(accEl, acc, 600, v=>v+"%"); });
+  // 4. Accuracy counts up from 0
+  at(t, ()=>{ showIn("#result .rvA"); countUp(accEl, 0, acc, 600, v=>v+"%"); });
   t+=650;
+  // 5. The stars pop in, a soft note for each star won
   if(o.stars!==undefined){
     stars.forEach((s,i)=>at(t+i*220, ()=>{ starOn(i); if(i<o.stars) beep(660+i*130, 0.12, "sine", 0.035); }));
     t+=stars.length*220+100;
   }
-  // 6. XP gain counts up; the bar: old value, the gain slides out from under it, both merge (then confetti)
-  at(t, ()=>{ showIn("#result .rvX"); countUp(xpEl, o.xp, 500, v=>"+"+v); });
-  at(t+300, lvlPhase2);
-  at(t+1000, lvlPhase3);
-  t+=1250;
-  // 7. Record chip, only when it is true
+  // 6. The XP bar with the XP before this run
+  at(t, ()=>showIn("#result .rvX")); t+=450;
+  // 7. The gain slides out from under the bar; +XP and the XP total count up together. Then both merge.
+  at(t, ()=>{
+    showIn("#result .rvG"); lvlPhase2();
+    countUp(xpEl, 0, o.xp, 600, v=>"+"+v);
+    const b=LVL.before, to= LVL.up ? b.need : LVL.now.into;
+    countUp($("#rLvlXp"), b.into, to, 600, v=>`${v} / ${b.need} XP`);
+  });
+  at(t+750, lvlPhase3);
+  t+=1000;
+  // 8. Record chip, only when it is true
   if(o.accRec){ at(t, ()=>showIn("#rRec")); t+=250; }
-  // 8. The buttons, then a soft glow on the main button
+  // 9. The buttons, then a soft glow on the main button
   at(t, ()=>showIn("#result .rv4"));
   at(t+250, ()=>REVEAL.end(false));
 }
+/* Tricky keys: hover a key, or hold it on the keyboard: the key and its mistakes in the text box light up. */
+let WEAK=[];
+function weakHot(c){
+  $$("#rWeak kbd").forEach(k=>k.classList.toggle("hot", c!==null && WEAK[+k.dataset.i]===c));
+  $$("#rText .ms").forEach(m=>m.classList.toggle("hot", c!==null && m.textContent===c));
+}
+const weakKey=e=>WEAK.includes(e.key) ? e.key : WEAK.includes(e.key.toLowerCase()) ? e.key.toLowerCase() : null;
+$("#rWeak").addEventListener("pointerover", e=>{ const k=e.target.closest("kbd"); if(k) weakHot(WEAK[+k.dataset.i]); });
+$("#rWeak").addEventListener("pointerout", e=>{ if(e.target.closest("kbd")) weakHot(null); });
+addEventListener("keyup", e=>{ if(screen==="result" && weakKey(e)!==null) weakHot(null); });
 $("#result").addEventListener("pointerdown", ()=>{ if(REVEAL.on) REVEAL.end(); }, true);
 /* The text box of the run, same style as during the run, at the top of the result.
    Letters with an error are orange, as while typing. The keys that were pressed do not show. */
@@ -2523,7 +2544,8 @@ function lvlPrepare(gained, stars, party=true){
   $("#rLvlXp").textContent=`${before.into} / ${before.need} XP`;
   const bp=before.into/before.need*100, np= up ? 100 : now.into/now.need*100;
   $("#rLvlBar").style.width=bp+"%";
-  const g=$("#rLvlGain"); g.classList.remove("go"); g.style.left=bp+"%"; g.style.width=Math.max(0,np-bp)+"%";
+  // The gain bar spans 0..new, starts with its end under the end of the old bar, and slides right: no gap.
+  const g=$("#rLvlGain"); g.classList.remove("go"); g.style.width=np+"%"; g.style.setProperty("--from", np>0 ? -((np-bp)/np*100)+"%" : "0%");
   const n=$("#rLvlNew"); n.classList.remove("on"); n.style.width=np+"%";
 }
 function lvlPhase2(){ if(LVL.phase>=2) return; LVL.phase=2; $("#rLvlGain").classList.add("go"); }
@@ -4277,6 +4299,8 @@ document.addEventListener("click", e=>{ if(e.detail===0) pressFx(e.target.closes
 document.addEventListener("keydown", e=>{
   if(e.target && e.target.closest && e.target.closest("#devMenu")) return;      // dev test menu: its own drop-downs
   if(screen==="result" && REVEAL.on) REVEAL.end();                              // any key shows the full result at once
+  const wk = screen==="result" ? weakKey(e) : null;
+  if(wk!==null){ e.preventDefault(); weakHot(wk); return; }                     // a tricky key: light it up (also r and m)
   if(screen==="result" && resultKeysLocked()){ e.preventDefault(); return; }   // still typing: ignore all keys for a moment
   if(T){ if(e.key==="Escape"){ e.preventDefault(); endTour(); } else if(e.key==="Enter"||e.key==="ArrowRight"){ e.preventDefault(); tourNextStep(); } else if(e.key==="ArrowLeft"){ e.preventDefault(); tourStep(T.i-1); } return; }
   if($("#dayWelcome").classList.contains("on")){ if(e.key==="Enter"){ e.preventDefault(); welcomeGo(); } else if(e.key==="Escape"){ e.preventDefault(); welcomeSkip(); } return; }
