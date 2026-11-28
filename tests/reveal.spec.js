@@ -233,3 +233,45 @@ test("layout: the text box, the KPI row and the XP bar section have the same wid
   const pad = await page.$eval("#rText", (e) => parseFloat(getComputedStyle(e).paddingTop));
   expect(pad).toBeGreaterThanOrEqual(16);                                   // white space around the text
 });
+
+test("a long text shows in full, with no scroll bar: the box and the card get wider", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 657 });
+  await openApp(page, player());
+  await page.evaluate(() => {
+    const text = Array.from({ length: 70 }, (_, i) => ["the", "lake", "shines", "as", "a", "quiet", "fox", "jumps"][i % 8]).join(" ");
+    showResult({ title: "Long", stars: 1, res: { acc: 95, wpm: 20, secs: 60, miss: { e: 2 }, typed: { text, wrong: { 5: 1 } } }, xp: 30, msg: "hi", retry: () => {}, next: null });
+  });
+  await expect(page.locator("#result .result")).toHaveClass(/wide/);
+  const box = await page.$eval("#rText", (e) => ({ sh: e.scrollHeight, ch: e.clientHeight, ov: getComputedStyle(e).overflowY }));
+  expect(box.sh).toBeLessThanOrEqual(box.ch + 1);                          // all text is inside the box
+  expect(box.ov).toBe("visible");                                           // no scroll bar
+  expect((await page.locator("#result .result").boundingBox()).width).toBeGreaterThan(700);
+});
+
+test("the stars are not there at the start; they come after the KPI row; tricky keys one by one", async ({ page }) => {
+  await openApp(page, player(), { reveal: true });
+  await page.click("#mContinue");
+  const text = await page.evaluate("S && S.text");
+  for (let i = 0; i < text.length; i++) {
+    if (i === 3 || i === 12) await page.keyboard.type(text[i] === "q" ? "z" : "q");
+    if (i === 8) await page.keyboard.type(text[i] === " " ? "x" : " ");
+    await page.keyboard.type(text[i]);
+  }
+  await expect(page.locator("#result")).toBeVisible();
+  const log = await page.evaluate(() => new Promise((ok) => {
+    const q = (s) => document.querySelector(s), qa = (s) => [...document.querySelectorAll(s)];
+    const seen = { stars0: +getComputedStyle(q("#rStars")).opacity }, t0 = performance.now(), tk = qa("#rWeak .tk");
+    const f = () => {
+      const now = performance.now() - t0;
+      tk.forEach((e, i) => { if (seen["tk" + i] === undefined && e.classList.contains("in")) seen["tk" + i] = now; });
+      if (seen.acc === undefined && q("#result .stat.main").classList.contains("in")) seen.acc = now;
+      if (seen.stars === undefined && q("#rStars").classList.contains("in")) seen.stars = now;
+      if (seen.stars === undefined && now < 12000) requestAnimationFrame(f); else ok({ ...seen, n: tk.length });
+    };
+    f();
+  }));
+  expect(log.stars0).toBe(0);                                               // no small stars at the start
+  expect(log.stars - log.acc).toBeGreaterThan(600);                         // after the accuracy count-up
+  expect(log.n).toBeGreaterThan(1);
+  expect(log.tk1 - log.tk0).toBeGreaterThan(150);                           // one by one
+});
