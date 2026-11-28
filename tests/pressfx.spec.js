@@ -70,3 +70,38 @@ test("click sound: on by default, off with the Settings switch, never during a r
   await page.locator("#tBlind").click();
   expect(await page.evaluate("window.__clicks || 0")).toBe(inRun);
 });
+
+const ring = (loc) => loc.evaluate((el) => +getComputedStyle(el, "::before").opacity);
+
+test("hover: the cyan ring fades in and the button lifts; the press bursts the ring", async ({ page }) => {
+  await openApp(page, player());
+  const tile = page.locator("#mRain");
+  await tile.hover();
+  await expect.poll(() => ring(tile)).toBe(1);
+  expect(await tile.evaluate((el) => getComputedStyle(el).translate)).toBe("0px -2px");
+  await page.mouse.down();
+  const names = await tile.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.animationName));
+  expect(names).toEqual(expect.arrayContaining(["fxSquish", "fxGlow", "fxBurst"]));
+  await page.mouse.up();
+});
+
+test("hover: no ring on locked tiles and during a typing run", async ({ page }) => {
+  await openApp(page, player());
+  const locked = page.locator(".mode.locked").first();
+  await locked.hover();
+  await page.waitForTimeout(250);
+  expect(await ring(locked)).toBe(0);
+  await page.locator("#mContinue").click();
+  await expect(page.locator("#type")).toBeVisible();
+  await page.locator("#tBlind").hover();
+  await page.waitForTimeout(250);
+  expect(await ring(page.locator("#tBlind"))).toBe(0);
+});
+
+test("hover, reduced motion: the ring shows at once, the button does not move", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openApp(page, player());
+  await page.locator("#hSettings").hover();
+  expect(await ring(page.locator("#hSettings"))).toBe(1);
+  expect(await page.locator("#hSettings").evaluate((el) => getComputedStyle(el).translate)).toBe("none");
+});
