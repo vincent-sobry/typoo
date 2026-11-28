@@ -219,3 +219,17 @@ test("a level-up does not make the card jump: its space is there from the start"
   expect(Math.abs(b.y - a.y)).toBeLessThan(1);
   expect(Math.abs(b.height - a.height)).toBeLessThan(1);
 });
+
+test("layout: the text box, the KPI row and the XP bar section have the same width", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 657 });
+  await openApp(page, player());
+  await page.click("#mContinue");
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  const w = async (s) => (await page.locator(s).boundingBox()).width;
+  const kpi = await w("#result .rstats");
+  expect(Math.abs((await w("#rText")) - kpi)).toBeLessThan(1);
+  expect(Math.abs((await w("#rLvl")) - kpi)).toBeLessThan(1);
+  const pad = await page.$eval("#rText", (e) => parseFloat(getComputedStyle(e).paddingTop));
+  expect(pad).toBeGreaterThanOrEqual(16);                                   // white space around the text
+});
