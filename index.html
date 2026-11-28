@@ -146,24 +146,24 @@ h1,h2,h3{margin:0}
 .stage{margin-bottom:18px}
 .stage h3{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:4px 0 10px;display:flex;gap:10px;align-items:center}
 .stage h3 .tgt{font-size:12px;text-transform:none;letter-spacing:0;background:var(--bg2);padding:2px 8px;border-radius:99px}
-.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tilew,150px),1fr));gap:10px}
 /* Chapter tile: label and title at the top, stars and score at the bottom, so tiles in one row line up. */
 .lesson{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-height:92px;transition:transform .1s,border-color .1s,translate .16s ease-out,scale .2s ease-out;display:flex;flex-direction:column;justify-content:flex-start}
 .lesson:hover:not(.locked){border-color:var(--accent2)}
 .lesson .n{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px;height:16px;line-height:16px}
-.lesson .t{font-weight:800;margin:3px 0 6px}
-.lesson .s{font-size:18px;letter-spacing:2px;color:#4a5288;line-height:1.2}
-/* Tile KPIs (Vincent's layout): stars centred; below the title one KPI per line (WPM, accuracy) in columns
-   icon | number | unit, with the icon column on the left edge of the first star. .ks has the width of the stars;
-   the KPI lines have no width of their own and run on to the right. */
-.lesson .ks{margin-top:auto;align-self:center;display:flex;flex-direction:column}
-.lesson .w{font-size:12px;min-height:2.8em;width:0;display:grid;grid-template-columns:1.25em 2.1em auto;column-gap:4px;row-gap:1px;align-content:end;line-height:1.35;white-space:nowrap}
-.lesson .w .k{display:contents}
-.lesson .w .k i{font-style:normal;text-align:left}
-.lesson .w .k b{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;text-align:right}
+.lesson .t{font-weight:800;margin:3px 0 6px;white-space:nowrap}
+/* Tile (Vincent's layout): line 1 "CHAPTER n", line 2 letters/review keys/title on one line,
+   then the KPIs WPM, accuracy, stars: left, indented, one per row: icon number unit. */
+.lesson .w{font-size:12px;margin-top:auto;padding-left:10px;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;line-height:1.4;min-height:calc(3 * 1.4em + 2px);white-space:nowrap}
+.lesson .w .k{display:flex;align-items:baseline;gap:5px}
+.lesson .w .k i{font-style:normal}
+.lesson .w .k b{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .lesson .w .k small{font-size:11px}
 .lesson .w .k.acc b,.lesson .w .k.acc small{color:var(--good)}
-.lesson .s .on{color:#ffd43b;text-shadow:0 0 8px #ffd43b88}
+.lesson .w .k.s b{color:#ffd43b}
+.lesson .w .k.s.none{opacity:.55}
+.lesson .w .k.s.none b{color:var(--muted)}
+.lesson .t .kk{word-spacing:1px}
 .lesson.review{border-style:dashed}
 .lesson.locked{opacity:.4;cursor:not-allowed}
 .lesson.locked::after{content:"🔒";position:absolute;right:10px;top:10px}
@@ -1270,7 +1270,7 @@ I18N.en = {
   /* home */
   "h.streakT":"Streak: days in a row with today's goal reached","h.tourT":"Tour (?)","h.tourA":"Start the tour","h.week":"Streak: last 7 days",
   "h.wsave":"Reach today's goal to save your streak","h.toNext":"{x} XP to next level",
-  "st.time":"Time","kpi.timeAll":"Total time you practised","kpi.timeRun":"Time of this run","kpi.wpmBest":"Best speed in one run, in words per minute","kpi.wpmNow":"Speed now, in words per minute","kpi.wpmRun":"Speed in this run, in words per minute","kpi.accAvg":"Keys typed right: average of your last 10 runs","kpi.accRun":"Keys typed right in this run","kpi.starsAll":"All stars you earned on the chapters","kpi.starsRun":"Stars: 90% accuracy = 1, 96% = 2, 98% and the target speed = 3","kpi.starsCh":"Stars on this chapter: 90% = 1, 96% = 2, 98% and the target speed = 3","kpi.tile":"Your best run: speed and keys typed right",
+  "tile.letters":"Letters","tile.review":"Review","kpi.tileW":"Your best run: speed in words per minute","kpi.tileA":"Your best run: keys typed right","st.time":"Time","kpi.timeAll":"Total time you practised","kpi.timeRun":"Time of this run","kpi.wpmBest":"Best speed in one run, in words per minute","kpi.wpmNow":"Speed now, in words per minute","kpi.wpmRun":"Speed in this run, in words per minute","kpi.accAvg":"Keys typed right: average of your last 10 runs","kpi.accRun":"Keys typed right in this run","kpi.starsAll":"All stars you earned on the chapters","kpi.starsRun":"Stars: 90% accuracy = 1, 96% = 2, 98% and the target speed = 3","kpi.starsCh":"Stars on this chapter: 90% = 1, 96% = 2, 98% and the target speed = 3","kpi.tile":"Your best run: speed and keys typed right",
   "st.best":"Best WPM","st.acc":"Accuracy","st.accT":"Average of your last 10 runs","st.stars":"Stars",
   "m.warm":"Daily warm-up","m.warmS":"1\u00a0minute · easy\u00a0words · no\u00a0score","m.daily":"Daily sentence","m.dailyS":"One new sentence each day",
   "m.cont":"Continue","m.race":"Race Keebo","m.raceS":"Beat the bot in a typing race","m.rain":"Word Rain","m.rainS":"Stop the meteors before they land",
@@ -1400,7 +1400,7 @@ I18N.nl = {
   "ob.detect":"Ik denk dat je {g} hebt. Pas het aan als ik me vergis.","ob.go":"Daar gaan we! →","kb.us":"VS","kb.usSub":"QWERTY, ook NL","kb.uk":"Brits","kb.it":"Italiaans","kb.be":"Belgisch","kb.fr":"Frans","kb.name":"{k} {f}",
   "h.streakT":"Reeks: dagen na elkaar met je doel gehaald","h.tourT":"Rondleiding (?)","h.tourA":"Start de rondleiding","h.week":"Reeks: laatste 7 dagen",
   "h.wsave":"Haal het doel van vandaag om je reeks te redden","h.toNext":"nog {x} XP tot het volgende level",
-  "st.time":"Tijd","kpi.timeAll":"Totale tijd die je oefende","kpi.timeRun":"Tijd van deze run","kpi.wpmBest":"Beste snelheid in één run, in woorden per minuut","kpi.wpmNow":"Snelheid nu, in woorden per minuut","kpi.wpmRun":"Snelheid in deze run, in woorden per minuut","kpi.accAvg":"Juist getypte toetsen: gemiddelde van je laatste 10 runs","kpi.accRun":"Juist getypte toetsen in deze run","kpi.starsAll":"Alle sterren die je in de hoofdstukken haalde","kpi.starsRun":"Sterren: 90% precisie = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.starsCh":"Sterren voor dit hoofdstuk: 90% = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.tile":"Je beste run: snelheid en juist getypte toetsen",
+  "tile.letters":"Letters","tile.review":"Herhaling","kpi.tileW":"Je beste run: snelheid in woorden per minuut","kpi.tileA":"Je beste run: juist getypte toetsen","st.time":"Tijd","kpi.timeAll":"Totale tijd die je oefende","kpi.timeRun":"Tijd van deze run","kpi.wpmBest":"Beste snelheid in één run, in woorden per minuut","kpi.wpmNow":"Snelheid nu, in woorden per minuut","kpi.wpmRun":"Snelheid in deze run, in woorden per minuut","kpi.accAvg":"Juist getypte toetsen: gemiddelde van je laatste 10 runs","kpi.accRun":"Juist getypte toetsen in deze run","kpi.starsAll":"Alle sterren die je in de hoofdstukken haalde","kpi.starsRun":"Sterren: 90% precisie = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.starsCh":"Sterren voor dit hoofdstuk: 90% = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.tile":"Je beste run: snelheid en juist getypte toetsen",
   "st.best":"Beste WPM","st.acc":"Precisie","st.accT":"Gemiddelde van je laatste 10 runs","st.stars":"Sterren",
   "m.warm":"Dagelijkse opwarming","m.warmS":"1\u00a0minuut · makkelijke\u00a0woorden · geen\u00a0score","m.daily":"Zin van de dag","m.dailyS":"Elke dag een nieuwe zin",
   "m.cont":"Verder","m.race":"Race tegen Keebo","m.raceS":"Versla de robot in een typrace","m.rain":"Woordenregen","m.rainS":"Stop de meteoren voor ze landen",
@@ -1548,7 +1548,7 @@ I18N.fr = {
   "ob.detect":"Je pense que tu as un {g}. Change-le si je me trompe.","ob.go":"C'est parti ! →","kb.us":"américain","kb.usSub":"QWERTY, aussi NL","kb.uk":"britannique","kb.it":"italien","kb.be":"belge","kb.fr":"français","kb.name":"{f} {k}",
   "h.streakT":"Série : jours d'affilée avec l'objectif atteint","h.tourT":"Visite (?)","h.tourA":"Lancer la visite","h.week":"Série : 7 derniers jours",
   "h.wsave":"Atteins l'objectif du jour pour sauver ta série","h.toNext":"encore {x} XP jusqu'au niveau suivant",
-  "st.time":"Temps","kpi.timeAll":"Temps total d'entraînement","kpi.timeRun":"Temps de cette partie","kpi.wpmBest":"Meilleure vitesse en une partie, en mots par minute","kpi.wpmNow":"Vitesse actuelle, en mots par minute","kpi.wpmRun":"Vitesse de cette partie, en mots par minute","kpi.accAvg":"Touches justes : moyenne de tes 10 dernières parties","kpi.accRun":"Touches justes dans cette partie","kpi.starsAll":"Toutes les étoiles gagnées dans les chapitres","kpi.starsRun":"Étoiles : 90 % de précision = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.starsCh":"Étoiles de ce chapitre : 90 % = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.tile":"Ta meilleure partie : vitesse et touches justes",
+  "tile.letters":"Lettres","tile.review":"Révision","kpi.tileW":"Ta meilleure partie : vitesse en mots par minute","kpi.tileA":"Ta meilleure partie : touches justes","st.time":"Temps","kpi.timeAll":"Temps total d'entraînement","kpi.timeRun":"Temps de cette partie","kpi.wpmBest":"Meilleure vitesse en une partie, en mots par minute","kpi.wpmNow":"Vitesse actuelle, en mots par minute","kpi.wpmRun":"Vitesse de cette partie, en mots par minute","kpi.accAvg":"Touches justes : moyenne de tes 10 dernières parties","kpi.accRun":"Touches justes dans cette partie","kpi.starsAll":"Toutes les étoiles gagnées dans les chapitres","kpi.starsRun":"Étoiles : 90 % de précision = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.starsCh":"Étoiles de ce chapitre : 90 % = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.tile":"Ta meilleure partie : vitesse et touches justes",
   "st.best":"Meilleur WPM","st.acc":"Précision","st.accT":"Moyenne de tes 10 dernières parties","st.stars":"Étoiles",
   "m.warm":"Échauffement du jour","m.warmS":"1\u00a0minute · mots\u00a0faciles · sans\u00a0score","m.daily":"Phrase du jour","m.dailyS":"Une nouvelle phrase chaque jour",
   "m.cont":"Continuer","m.race":"Course contre Keebo","m.raceS":"Bats le robot dans une course de frappe","m.rain":"Pluie de mots","m.rainS":"Arrête les météores avant qu'ils tombent",
@@ -1696,7 +1696,7 @@ I18N.it = {
   "ob.detect":"Penso che tu abbia una {g}. Cambiala se sbaglio.","ob.go":"Andiamo! →","kb.us":"americana","kb.usSub":"QWERTY, anche NL","kb.uk":"britannica","kb.it":"italiana","kb.be":"belga","kb.fr":"francese","kb.name":"{f} {k}",
   "h.streakT":"Serie: giorni di fila con l'obiettivo raggiunto","h.tourT":"Tour (?)","h.tourA":"Avvia il tour","h.week":"Serie: ultimi 7 giorni",
   "h.wsave":"Raggiungi l'obiettivo di oggi per salvare la serie","h.toNext":"ancora {x} XP al prossimo livello",
-  "st.time":"Tempo","kpi.timeAll":"Tempo totale di pratica","kpi.timeRun":"Tempo di questa partita","kpi.wpmBest":"Velocità migliore in una partita, in parole al minuto","kpi.wpmNow":"Velocità adesso, in parole al minuto","kpi.wpmRun":"Velocità in questa partita, in parole al minuto","kpi.accAvg":"Tasti giusti: media delle tue ultime 10 partite","kpi.accRun":"Tasti giusti in questa partita","kpi.starsAll":"Tutte le stelle vinte nei capitoli","kpi.starsRun":"Stelle: 90% di precisione = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.starsCh":"Stelle di questo capitolo: 90% = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.tile":"La tua partita migliore: velocità e tasti giusti",
+  "tile.letters":"Lettere","tile.review":"Ripasso","kpi.tileW":"La tua partita migliore: velocità in parole al minuto","kpi.tileA":"La tua partita migliore: tasti giusti","st.time":"Tempo","kpi.timeAll":"Tempo totale di pratica","kpi.timeRun":"Tempo di questa partita","kpi.wpmBest":"Velocità migliore in una partita, in parole al minuto","kpi.wpmNow":"Velocità adesso, in parole al minuto","kpi.wpmRun":"Velocità in questa partita, in parole al minuto","kpi.accAvg":"Tasti giusti: media delle tue ultime 10 partite","kpi.accRun":"Tasti giusti in questa partita","kpi.starsAll":"Tutte le stelle vinte nei capitoli","kpi.starsRun":"Stelle: 90% di precisione = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.starsCh":"Stelle di questo capitolo: 90% = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.tile":"La tua partita migliore: velocità e tasti giusti",
   "st.best":"WPM migliore","st.acc":"Precisione","st.accT":"Media delle tue ultime 10 partite","st.stars":"Stelle",
   "m.warm":"Riscaldamento del giorno","m.warmS":"1\u00a0minuto · parole\u00a0facili · senza\u00a0punteggio","m.daily":"Frase del giorno","m.dailyS":"Una frase nuova ogni giorno",
   "m.cont":"Continua","m.race":"Gara con Keebo","m.raceS":"Batti il robot in una gara di scrittura","m.rain":"Pioggia di parole","m.rainS":"Ferma i meteoriti prima che cadano",
@@ -2024,6 +2024,8 @@ function genForLesson(L){
 }
 /* Review chapter: all keys learned up to now. Letter groups use every key, with extra weight on
    the keys of the last two new-letter chapters. Real words fill the rest. */
+/* Keys of the 2 letter chapters before a review, in chapter order (tile line 2: "Review: F J D K"). */
+function reviewKeys(L){ const all=lessonsFlat(), ch=[]; for(let i=L.idx-1;i>=0 && ch.length<2;i--) if(isLetterChapter(all[i].keys)) ch.unshift(all[i].keys); return ch.join(""); }
 function reviewRecent(L){
   const all=lessonsFlat(), out=[]; let n=0;
   for(let i=L.idx-1;i>=0 && n<2;i--) if(isLetterChapter(all[i].keys)){ out.push(...all[i].keys); n++; }
@@ -4001,6 +4003,15 @@ function renderStreak(sk=streakInfo()){
   $("#wFreeze").classList.toggle("off", !sk.freezeReady);
   $("#wSave").hidden = !(sk.frozen && !sk.done);
 }
+/* Tiles get the width of the widest line 2 (one line, no wrap), at least 150 px. */
+function fitTiles(){
+  const map=$("#map"), probe=document.createElement("div");   // a hidden tile in <body>: works also while home is hidden
+  probe.className="lesson"; probe.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;width:auto";
+  probe.innerHTML=[...map.querySelectorAll(".lesson .t")].map(e=>`<div class="t" style="display:inline-block">${e.innerHTML}</div><br>`).join("");
+  document.body.appendChild(probe);
+  const w=Math.max(0, ...[...probe.querySelectorAll(".t")].map(e=>e.getBoundingClientRect().width)); probe.remove();
+  map.style.setProperty("--tilew", Math.max(150, Math.ceil(w)+26)+"px");   // + tile padding and border
+}
 function renderHome(){
   const li=levelInfo(state.xp);
   $("#pName").textContent=state.name||t("player");
@@ -4033,15 +4044,19 @@ function renderHome(){
     L.filter(l=>l.stage===si).forEach(l=>{
       const r=lessonRec(l.idx); const st2=r?.stars||0; const un=isUnlocked(l.idx);
       const rv=l.keys==="*review";
-      const keys = rv ? " 🔁" : l.keys[0]==="*" ? "" : `<span class="muted" style="font-family:var(--mono)"> ${esc(l.keys.toUpperCase().split("").join(" "))}</span>`;
       const rs=un && softLocked(l.idx);
+      // Line 2: "Letters: F J", "Review: F J D K" (keys of the 2 letter chapters before), or the title (Home row words, Boss level ...).
+      const ks=k=>esc([...k].map(c=>c.toUpperCase()).join(" "));
+      const sub = rv ? `${t("tile.review")}: <span class="kk">${ks(reviewKeys(l))}</span>`
+        : isLetterChapter(l.keys) ? `${t("tile.letters")}: <span class="kk">${ks(l.keys)}</span>` : esc(l.title);
       html+=`<button class="lesson${rv?" review":""} ${un?"":"locked"}${rs?" locked rest":""} ${l.idx===cur&&un?"current":""}" data-i="${l.idx}">
-        <div class="n">${chapterWord().toUpperCase()} ${l.idx+1}${keys}</div><div class="t">${esc(l.title)}</div>
-        <div class="ks"><div class="muted w"${r?` title="${esc(t("kpi.tile"))}"`:""}>${r?`<span class="k"><i>⚡</i><b>${r.wpm}</b><small>WPM</small></span><span class="k acc"><i>🎯</i><b>${r.acc}</b><small>%</small></span>`:""}</div><div class="s" title="${esc(t("kpi.starsCh"))}">${[0,1,2].map(i=>`<span class="${i<st2?"on":""}">★</span>`).join("")}</div></div></button>`;
+        <div class="n">${chapterWord().toUpperCase()} ${l.idx+1}</div><div class="t">${sub}</div>
+        <div class="muted w">${r?`<span class="k" title="${esc(t("kpi.tileW"))}"><i>⚡</i><b>${r.wpm}</b><small>WPM</small></span><span class="k acc" title="${esc(t("kpi.tileA"))}"><i>🎯</i><b>${r.acc}</b><small>%</small></span>`:""}<span class="k s${st2?"":" none"}" title="${esc(t("kpi.starsCh"))}"><i>⭐</i><b>${st2}</b><small>/ 3</small></span></div></button>`;
     });
     html+=`</div></div>`;
   });
   map.innerHTML=html;
+  fitTiles();
   renderRules();
   requestAnimationFrame(modesEnd);
   $$("#map .lesson").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(isUnlocked(i)) startLesson(i); });

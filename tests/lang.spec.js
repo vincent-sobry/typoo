@@ -95,7 +95,7 @@ test("a saved player keeps the language: NL saves show Dutch screens", async ({ 
   await expect(page.locator("#mContinue b")).toHaveText("Verder");
   await expect(page.locator("#map .stage h3").first()).toContainText("Thuisrij");
   await expect(page.locator("#map .lesson .n").first()).toContainText("HOOFDSTUK 1");
-  await expect(page.locator("#map .lesson .t").first()).toHaveText("F en J");
+  await expect(page.locator("#map .lesson .t").first()).toHaveText("Letters: F J");
 });
 
 test("Settings: a new language changes screens and typing texts", async ({ page }) => {
