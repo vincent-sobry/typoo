@@ -250,7 +250,12 @@ html[data-r3d="cmp"] .rules .rall button:nth-child(6)::after{content:"6 gold rim
 /* ---------- Typing ---------- */
 .tbar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .tbar h2{font-size:20px}
-.live{display:flex;gap:8px}
+/* KPI bar (chapters and games): one continuous bar, the KPIs split by thin vertical lines. */
+.kbar{display:flex;align-items:stretch;background:var(--card2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.kbar > .pill{background:none;border:0;border-radius:0;display:flex;align-items:center;padding:6px 14px}
+.kbar > .pill + .pill{box-shadow:inset 1px 0 0 var(--line)}
+.kbar > .pill.hearts{font-size:15px;letter-spacing:2px}
+#type.wumode .kbar > .pill.wuclock{box-shadow:none}
 .textbox{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px 22px;font-family:var(--mono);font-size:26px;line-height:1.55;
   height:calc(4.65em + 28px);overflow:hidden;white-space:pre-wrap;word-break:normal;margin:10px 0}
 .textbox span{border-radius:4px;transition:background .1s}
@@ -741,11 +746,11 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
       <button class="btn ghost" id="tBack" data-t="backMap">← Map</button>
       <h2 id="tTitle">Chapter</h2>
       <div class="spacer"></div>
-      <div class="live">
+      <div class="live kbar" role="group" aria-label="Your score" data-ta="aria-label=kpi.bar">
         <div class="pill" id="lTimeP" title="Time of this run" data-ta="title=kpi.timeRun,aria-label=kpi.timeRun">⏱ <span id="lTime">0:00</span></div>
         <div class="pill kW" title="Speed now, in words per minute" data-ta="title=kpi.wpmNow,aria-label=kpi.wpmNow">⚡ <span id="lWpm">0</span> WPM</div>
         <div class="pill main" title="Keys typed right in this run" data-ta="title=kpi.accRun,aria-label=kpi.accRun">🎯 <span id="lAcc">100</span>%</div>
-        <div class="pill wuclock" id="wuClock" role="timer" aria-live="off"><i class="ring" id="wuRing"></i><span id="wuLeft">1:00 left</span></div>
+        <div class="pill wuclock" id="wuClock" role="timer" aria-live="off" title="Time left in the warm-up" data-ta="title=kpi.wuT,aria-label=kpi.wuT"><i class="ring" id="wuRing"></i><span id="wuLeft">1:00 left</span></div>
       </div>
       <button class="btn ghost" id="tBlind" title="Change how much of the keyboard you see" data-ta="title=t.blindT">👀 Keys: on</button>
     </div>
@@ -813,9 +818,11 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
       <button class="btn ghost" id="mBack" data-t="backMap">← Map</button>
       <h2>Word Rain</h2>
       <div class="spacer"></div>
-      <div class="hearts" id="mLives">❤️❤️❤️</div>
-      <div class="pill">⭐ <span id="mScore">0</span></div>
-      <div class="pill">🏆 <span id="mBest">0</span></div>
+      <div class="kbar" role="group" aria-label="Your score" data-ta="aria-label=kpi.bar">
+        <div class="pill hearts" id="mLives" title="Lives: a meteor that lands costs one" data-ta="title=rain.livesT,aria-label=rain.livesT">❤️❤️❤️</div>
+        <div class="pill" title="Score of this game" data-ta="title=rain.scoreT,aria-label=rain.scoreT">⭐ <span id="mScore">0</span></div>
+        <div class="pill" title="Your record" data-ta="title=rain.bestT,aria-label=rain.bestT">🏆 <span id="mBest">0</span></div>
+      </div>
     </div>
     <div class="sky" id="sky"><div class="ground"></div></div>
     <p class="muted" style="text-align:center" data-t="rain.hint">Type a word to destroy it. Keep your fingers on the home row. <b>Esc</b> = let go of the current word.</p>
@@ -827,9 +834,11 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
       <button class="btn ghost" id="lgBack" data-t="backMap">← Map</button>
       <h2>🟩 <span data-t="m.lingo">Lingo</span><span id="lgLv"></span></h2>
       <div class="spacer"></div>
-      <div class="hearts" id="lgLives">❤️❤️❤️</div>
-      <div class="pill" title="Words found" data-ta="title=lg.wordsT">✅ <span id="lgScore">0</span></div>
-      <div class="pill" title="Record" data-ta="title=lg.recT">🏆 <span id="lgBest">0</span></div>
+      <div class="kbar" role="group" aria-label="Your score" data-ta="aria-label=kpi.bar">
+        <div class="pill hearts" id="lgLives" title="Lives: a word you do not find costs one" data-ta="title=lg.livesT,aria-label=lg.livesT">❤️❤️❤️</div>
+        <div class="pill" title="Words found" data-ta="title=lg.wordsT,aria-label=lg.wordsT">✅ <span id="lgScore">0</span></div>
+        <div class="pill" title="Record" data-ta="title=lg.recT,aria-label=lg.recT">🏆 <span id="lgBest">0</span></div>
+      </div>
     </div>
     <div class="lgwrap">
       <div class="lgrid" id="lgGrid" aria-label="Lingo grid" data-ta="aria-label=lg.gridA"></div>
@@ -1334,7 +1343,7 @@ I18N.en = {
   "lg.lock":"Locked: pass chapter {c} first","lg.opens":"Lingo opens after chapter {c}: then you know enough letters for 5-letter words.",
   "lg.go":"Type a word with {n} letters. <b>Enter</b> = check.","lg.short":"Type {n} letters, then press <b>Enter</b>.","lg.next":"Tries left: {n}","lg.tip":"💡 Hint: letter {i} is <b>{c}</b>",
   "lg.win":"Yes! {w} in {n} tries 🎉","lg.wow":"First try! {w} 🤩","lg.miss":"The word was {w}. You lose 1 life.",
-  "lg.txt":"<b>{n}</b> words found · +{x} XP","lg.txt1":"<b>{n}</b> word found · +{x} XP","lg.best":"Your record: {b} words.","lg.best1":"Your record: {b} word.","lg.wordsT":"Words found","lg.recT":"Record","lg.gridA":"Lingo grid",
+  "lg.txt":"<b>{n}</b> words found · +{x} XP","lg.txt1":"<b>{n}</b> word found · +{x} XP","lg.best":"Your record: {b} words.","lg.best1":"Your record: {b} word.","kpi.wuT":"Time left in the warm-up","kpi.bar":"Your score","rain.livesT":"Lives: a meteor that lands costs one","rain.scoreT":"Score of this game","rain.bestT":"Your record","lg.livesT":"Lives: a word you do not find costs one","lg.wordsT":"Words found","lg.recT":"Record","lg.gridA":"Lingo grid",
   "lg.hint":"Green = right place · Yellow circle = in the word, other place · Grey = not in the word. <b>Backspace</b> = erase · <b>Esc</b> = stop",
   "rain.hint":"Type a word to destroy it. Keep your fingers on the home row. <b>Esc</b> = let go of the current word.","rain.again":"Play again","rain.over":"Game over",
   "rain.txt":"Score <b>{s}</b> · {k} meteors stopped · +{x} XP","rain.goal":"🎯 Daily goal reached! 10 minutes today.",
@@ -1452,7 +1461,7 @@ I18N.nl = {
   "lg.lock":"Op slot: haal eerst hoofdstuk {c}","lg.opens":"Lingo gaat open na hoofdstuk {c}: dan ken je genoeg letters voor woorden van 5 letters.",
   "lg.go":"Typ een woord van {n} letters. <b>Enter</b> = controleren.","lg.short":"Typ {n} letters en druk dan op <b>Enter</b>.","lg.next":"Nog {n} beurten","lg.tip":"💡 Tip: letter {i} is een <b>{c}</b>",
   "lg.win":"Ja! {w} in {n} beurten 🎉","lg.wow":"In één keer! {w} 🤩","lg.miss":"Het woord was {w}. Je verliest 1 leven.",
-  "lg.txt":"<b>{n}</b> woorden geraden · +{x} XP","lg.txt1":"<b>{n}</b> woord geraden · +{x} XP","lg.best":"Je record: {b} woorden.","lg.best1":"Je record: {b} woord.","lg.wordsT":"Woorden geraden","lg.recT":"Record","lg.gridA":"Lingo-rooster",
+  "lg.txt":"<b>{n}</b> woorden geraden · +{x} XP","lg.txt1":"<b>{n}</b> woord geraden · +{x} XP","lg.best":"Je record: {b} woorden.","lg.best1":"Je record: {b} woord.","kpi.wuT":"Tijd over in de opwarming","kpi.bar":"Jouw score","rain.livesT":"Levens: een meteoor die landt kost er één","rain.scoreT":"Score van dit spel","rain.bestT":"Jouw record","lg.livesT":"Levens: een woord dat je niet vindt kost er één","lg.wordsT":"Woorden geraden","lg.recT":"Record","lg.gridA":"Lingo-rooster",
   "lg.hint":"Groen = juiste plaats · Gele cirkel = in het woord, andere plaats · Grijs = niet in het woord. <b>Backspace</b> = wissen · <b>Esc</b> = stoppen",
   "rain.hint":"Typ een woord om het te vernietigen. Hou je vingers op de thuisrij. <b>Esc</b> = laat het huidige woord los.","rain.again":"Nog eens","rain.over":"Game over",
   "rain.txt":"Score <b>{s}</b> · {k} meteoren gestopt · +{x} XP","rain.goal":"🎯 Dagdoel gehaald! 10 minuten vandaag.",
@@ -1600,7 +1609,7 @@ I18N.fr = {
   "lg.lock":"Verrouillé : réussis d'abord le chapitre {c}","lg.opens":"Lingo s'ouvre après le chapitre {c} : tu connaîtras alors assez de lettres pour des mots de 5 lettres.",
   "lg.go":"Tape un mot de {n} lettres. <b>Entrée</b> = vérifier.","lg.short":"Tape {n} lettres, puis appuie sur <b>Entrée</b>.","lg.next":"Essais restants : {n}","lg.tip":"💡 Indice : la lettre {i} est un <b>{c}</b>",
   "lg.win":"Oui ! {w} en {n} essais 🎉","lg.wow":"Du premier coup ! {w} 🤩","lg.miss":"Le mot était {w}. Tu perds 1 vie.",
-  "lg.txt":"<b>{n}</b> mots trouvés · +{x} XP","lg.txt1":"<b>{n}</b> mot trouvé · +{x} XP","lg.best":"Ton record : {b} mots.","lg.best1":"Ton record : {b} mot.","lg.wordsT":"Mots trouvés","lg.recT":"Record","lg.gridA":"Grille Lingo",
+  "lg.txt":"<b>{n}</b> mots trouvés · +{x} XP","lg.txt1":"<b>{n}</b> mot trouvé · +{x} XP","lg.best":"Ton record : {b} mots.","lg.best1":"Ton record : {b} mot.","kpi.wuT":"Temps restant de l'échauffement","kpi.bar":"Ton score","rain.livesT":"Vies : un météore qui touche le sol en coûte une","rain.scoreT":"Score de cette partie","rain.bestT":"Ton record","lg.livesT":"Vies : un mot que tu ne trouves pas en coûte une","lg.wordsT":"Mots trouvés","lg.recT":"Record","lg.gridA":"Grille Lingo",
   "lg.hint":"Vert = bonne place · Cercle jaune = dans le mot, autre place · Gris = pas dans le mot. <b>Retour arrière</b> = effacer · <b>Échap</b> = arrêter",
   "rain.hint":"Tape un mot pour le détruire. Garde tes doigts sur la rangée de base. <b>Échap</b> = lâcher le mot en cours.","rain.again":"Rejouer","rain.over":"Partie terminée",
   "rain.txt":"Score <b>{s}</b> · {k} météores arrêtés · +{x} XP","rain.goal":"🎯 Objectif du jour atteint ! 10 minutes aujourd'hui.",
@@ -1748,7 +1757,7 @@ I18N.it = {
   "lg.lock":"Bloccato: supera prima il capitolo {c}","lg.opens":"Lingo si apre dopo il capitolo {c}: allora conosci abbastanza lettere per parole di 5 lettere.",
   "lg.go":"Scrivi una parola di {n} lettere. <b>Invio</b> = controlla.","lg.short":"Scrivi {n} lettere, poi premi <b>Invio</b>.","lg.next":"Tentativi rimasti: {n}","lg.tip":"💡 Indizio: la lettera {i} è una <b>{c}</b>",
   "lg.win":"Sì! {w} in {n} tentativi 🎉","lg.wow":"Al primo colpo! {w} 🤩","lg.miss":"La parola era {w}. Perdi 1 vita.",
-  "lg.txt":"<b>{n}</b> parole trovate · +{x} XP","lg.txt1":"<b>{n}</b> parola trovata · +{x} XP","lg.best":"Il tuo record: {b} parole.","lg.best1":"Il tuo record: {b} parola.","lg.wordsT":"Parole trovate","lg.recT":"Record","lg.gridA":"Griglia Lingo",
+  "lg.txt":"<b>{n}</b> parole trovate · +{x} XP","lg.txt1":"<b>{n}</b> parola trovata · +{x} XP","lg.best":"Il tuo record: {b} parole.","lg.best1":"Il tuo record: {b} parola.","kpi.wuT":"Tempo rimasto del riscaldamento","kpi.bar":"Il tuo punteggio","rain.livesT":"Vite: un meteorite che atterra ne costa una","rain.scoreT":"Punti di questa partita","rain.bestT":"Il tuo record","lg.livesT":"Vite: una parola che non trovi ne costa una","lg.wordsT":"Parole trovate","lg.recT":"Record","lg.gridA":"Griglia Lingo",
   "lg.hint":"Verde = posto giusto · Cerchio giallo = nella parola, altro posto · Grigio = non nella parola. <b>Backspace</b> = cancella · <b>Esc</b> = stop",
   "rain.hint":"Scrivi una parola per distruggerla. Tieni le dita sulla fila di base. <b>Esc</b> = lascia la parola attuale.","rain.again":"Gioca ancora","rain.over":"Fine partita",
   "rain.txt":"Punti <b>{s}</b> · {k} meteoriti fermati · +{x} XP","rain.goal":"🎯 Obiettivo del giorno raggiunto! 10 minuti oggi.",
