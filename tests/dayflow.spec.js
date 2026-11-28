@@ -21,6 +21,7 @@ test("new day: the welcome asks for the warm-up; Enter starts it", async ({ page
   await openApp(page, veteran(), { welcome: true });
   await expect(page.locator(W)).toHaveClass(/on/);
   await expect(page.locator("#dwTxt")).toContainText("Ready to warm up");
+  await expect(page.locator(W + " kbd")).toHaveCount(0);   // no shortcut text on the buttons; the keys still work
   await page.keyboard.press("Enter");
   await expect(page.locator("#type")).toBeVisible();
   await expect(page.locator("#tTitle")).toContainText("warm-up");
