@@ -153,7 +153,20 @@ h1,h2,h3{margin:0}
 .lesson .n{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px;height:16px;line-height:16px}
 .lesson .t{font-weight:800;margin:3px 0 6px}
 .lesson .s{font-size:18px;letter-spacing:2px;color:#4a5288;line-height:1.2}
-.lesson .w{font-size:12px;min-height:1.4em;margin-top:auto}
+/* Tile KPIs: one KPI per line (WPM, then accuracy), stars below. Alignment from the test menu: html[data-tkpi] left (default) / center / table. */
+.lesson .w{font-size:12px;min-height:2.8em;margin-top:auto;display:flex;flex-direction:column;gap:1px;line-height:1.35}
+.lesson .w .k{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.lesson .w .k i{font-style:normal;width:1.2em;text-align:center}
+.lesson .w .k b{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.lesson .w .k small{font-size:11px}
+.lesson .w .k.acc b,.lesson .w .k.acc small{color:var(--good)}
+.lesson .w .k.acc small{margin-left:-3px}
+html[data-tkpi="center"] .lesson .w{align-items:center}
+html[data-tkpi="center"] .lesson .s{text-align:center}
+html[data-tkpi="table"] .lesson .w{display:grid;grid-template-columns:auto 2.2em auto;justify-content:start;column-gap:4px;row-gap:1px}
+html[data-tkpi="table"] .lesson .w .k{display:contents}
+html[data-tkpi="table"] .lesson .w .k b{text-align:right}
+html[data-tkpi="table"] .lesson .w .k.acc small{margin-left:0}
 .lesson .s .on{color:#ffd43b;text-shadow:0 0 8px #ffd43b88}
 .lesson.review{border-style:dashed}
 .lesson.locked{opacity:.4;cursor:not-allowed}
@@ -993,6 +1006,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
     <div class="dmRow dmNav"><button id="dmBack" title="Back 1 step: close pop-up. Result: the run again. Run: the result before it (or home). No score is undone">⏮ Back</button><button id="dmRestart" title="Restart this phase: a run starts again (new text, no score). Result: the reveal plays again">↺ Restart</button><button id="dmSkip" title="Next step: close pop-up, end reveal, next run. In a run: leave it (no score). Home: Continue">⏭ Skip</button><button id="dmHome" title="Home" style="flex:0 0 28px">🏠</button></div>
     <div class="dmRow"><select id="dmReveal" aria-label="Result reveal"><option value="on">Reveal: normal</option><option value="slow">Reveal: slow ×3</option><option value="off">Reveal: off</option></select></div>
     <div class="dmRow"><select id="dmView" aria-label="View transitions speed" title="Speed of the screen changes (home, runs, result)"><option value="1">Views: normal</option><option value="3">Views: slow ×3</option><option value="8">Views: super slow ×8</option></select></div>
+    <div class="dmRow"><select id="dmTkpi" aria-label="Chapter tile KPI alignment" title="How the WPM and accuracy lines sit in the chapter tiles"><option value="left">Tile KPIs: left</option><option value="center">Tile KPIs: centre</option><option value="table">Tile KPIs: columns</option></select></div>
     <div class="dmLbl">Day</div>
     <div class="dmRow"><button id="setNewDayGo" title="Move saved dates back 1 day">🌅 New day</button><button id="setGoalGo" title="Set today to 10 minutes">🎯 Goal</button></div>
     <div class="dmRow"><select id="dmQuiet" aria-label="Quiet hours"><option value="0">Quiet hours: auto</option><option value="1">Quiet hours: on</option></select></div>
@@ -4028,7 +4042,7 @@ function renderHome(){
       const rs=un && softLocked(l.idx);
       html+=`<button class="lesson${rv?" review":""} ${un?"":"locked"}${rs?" locked rest":""} ${l.idx===cur&&un?"current":""}" data-i="${l.idx}">
         <div class="n">${chapterWord().toUpperCase()} ${l.idx+1}${keys}</div><div class="t">${esc(l.title)}</div>
-        <div class="muted w"${r?` title="${esc(t("kpi.tile"))}"`:""}>${r?`⚡ ${r.wpm} WPM · <b class="acc">🎯 ${r.acc}%</b>`:""}</div>
+        <div class="muted w"${r?` title="${esc(t("kpi.tile"))}"`:""}>${r?`<span class="k"><i>⚡</i><b>${r.wpm}</b><small>WPM</small></span><span class="k acc"><i>🎯</i><b>${r.acc}</b><small>%</small></span>`:""}</div>
         <div class="s" title="${esc(t("kpi.starsCh"))}">${[0,1,2].map(i=>`<span class="${i<st2?"on":""}">★</span>`).join("")}</div></button>`;
     });
     html+=`</div></div>`;
@@ -4230,6 +4244,7 @@ const DEV_ACC=[85,92,97,99], DEV_PACE=[0.6,0.8,0.9,1.15];
 const DEV_KEY="typo.dev.tools";
 const devPrefs=(()=>{ try{ return JSON.parse(localStorage.getItem(DEV_KEY))||{}; }catch(e){ return {}; } })();
 const devSave=()=>{ try{ localStorage.setItem(DEV_KEY, JSON.stringify(devPrefs)); }catch(e){} };
+function devTkpi(v){ devPrefs.tkpi=v; devSave(); if(v==="left") delete document.documentElement.dataset.tkpi; else document.documentElement.dataset.tkpi=v; }
 function devView(v){ devPrefs.view=v; devSave(); VT_K=+v||1; }
 function devReveal(v){ devPrefs.reveal=v; devSave(); window.TYPOO_REVEAL = v==="off" ? false : undefined; REVEAL.k = v==="slow" ? 3 : 1; }
 /* Stop what runs now (no score), close pop-ups. */
@@ -4356,10 +4371,12 @@ if(IS_DEV){
   $("#dmHome").onclick=()=>{ devStop(); goHome(); };
   $("#dmReveal").value=devPrefs.reveal||"on"; devReveal($("#dmReveal").value);
   $("#dmView").value=devPrefs.view||"1"; devView($("#dmView").value);
+  $("#dmTkpi").value=devPrefs.tkpi||"left"; devTkpi($("#dmTkpi").value);
   $("#dmQuiet").value=state.quietTest===1?"1":"0";
   $$("#devMenu select").forEach(sel=>sel.addEventListener("change", ()=>sel.blur()));
   $("#dmReveal").onchange=e=>devReveal(e.target.value);
   $("#dmView").onchange=e=>devView(e.target.value);
+  $("#dmTkpi").onchange=e=>devTkpi(e.target.value);
   $("#dmQuiet").onchange=e=>{ state.quietTest=+e.target.value; save(); if(screen==="home") renderHome(); };
   renderChapterCodes();
   devStatus(); setInterval(devStatus, 400);
