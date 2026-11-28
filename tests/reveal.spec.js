@@ -20,7 +20,7 @@ async function toResult(page, opts = { reveal: true }) {
   await expect(page.locator("#result")).toBeVisible();
 }
 
-test("steps come in order: tricky keys, Keebo, time, WPM, accuracy, stars, XP bar, +XP, buttons", async ({ page }) => {
+test("steps come in order: name, text box, tricky keys, Keebo, time, WPM, accuracy, stars, XP bar, +XP, buttons", async ({ page }) => {
   await toResult(page);
   // When does each step show? Read the opacity (or the star class) every frame.
   const first = await page.evaluate(() => new Promise((ok) => {
@@ -31,37 +31,35 @@ test("steps come in order: tricky keys, Keebo, time, WPM, accuracy, stars, XP ba
       const now = performance.now() - t0;
       for (const [k, s] of Object.entries(sel)) if (seen[k] === undefined && +getComputedStyle($(s)).opacity > 0.5) seen[k] = now;
       if (seen.stars === undefined && $("#rStars span.on, #rStars span.dim")) seen.stars = now;
-      if (Object.keys(seen).length < n && now < 8000) requestAnimationFrame(f); else ok(seen);
+      if (Object.keys(seen).length < n && now < 10000) requestAnimationFrame(f); else ok(seen);
     };
     f();
   }));
-  expect(first.title).toBeLessThan(50);                                     // the name and the text box: at once, no animation
-  expect(first.text).toBeLessThan(50);
-  const order = ["weak", "keebo", "time", "wpm", "acc", "stars", "lvl", "gain", "btns"];
+  const order = ["title", "text", "weak", "keebo", "time", "wpm", "acc", "stars", "lvl", "gain", "btns"];
   for (let i = 1; i < order.length; i++) expect(first[order[i]], order[i] + " after " + order[i - 1]).toBeGreaterThan(first[order[i - 1]]);
-  expect(first.btns).toBeLessThan(6000);
-  await expect(page.locator("#result")).not.toHaveClass(/reveal/, { timeout: 2000 });
+  expect(first.btns).toBeLessThan(9000);
+  await expect(page.locator("#result")).not.toHaveClass(/reveal/, { timeout: 4000 });
   await expect(page.locator("#rStars span.on").first()).toBeVisible();
   await expect(page.locator("#rNext")).toHaveClass(/glow/);
   await expect(page.locator("#rAcc")).toHaveText("100%");
 });
 
 test("XP bar: old value, then the gain slides out from under it with no gap, +XP and the total count up, then both merge", async ({ page }) => {
-  await openApp(page, player({ xp: 30 }), { reveal: true });
+  await openApp(page, player({ xp: 5 }), { reveal: true });
   await page.click("#mContinue");
   await typeAll(page);
   await expect(page.locator("#result")).toBeVisible();
   const gain = page.locator("#rLvlGain"), merged = page.locator("#rLvlNew");
   await expect(gain).not.toHaveClass(/go/);
   await expect(merged).not.toHaveClass(/on/);
-  await expect(page.locator("#rLvlXp")).toHaveText("30 / 100 XP");          // phase 1: XP before the run
+  await expect(page.locator("#rLvlXp")).toHaveText("5 / 100 XP");          // phase 1: XP before the run
   // The gain starts with its right end exactly at the end of the old bar.
   const geo = await page.evaluate(() => {
     const bar = $("#rLvlBar").getBoundingClientRect(), g = $("#rLvlGain").getBoundingClientRect();
     return { bar: bar.right, gain: g.right };
   });
   expect(Math.abs(geo.bar - geo.gain)).toBeLessThan(1);
-  await expect(gain).toHaveClass(/go/, { timeout: 7000 });                  // phase 2
+  await expect(gain).toHaveClass(/go/, { timeout: 10000 });                  // phase 2
   const xps = await page.evaluate(() => new Promise((ok) => {
     const v = new Set(), t0 = performance.now();
     const f = () => { v.add($("#rXp").textContent + "|" + $("#rLvlXp").textContent); if (performance.now() - t0 < 700) requestAnimationFrame(f); else ok([...v]); };
@@ -72,7 +70,36 @@ test("XP bar: old value, then the gain slides out from under it with no gap, +XP
   const end = await page.evaluate(() => ({ g: $("#rLvlGain").getBoundingClientRect().right, n: $("#rLvlNew").getBoundingClientRect().right }));
   expect(Math.abs(end.g - end.n)).toBeLessThan(1);                          // the merged bar ends where the gain ends
   const xp = +(await page.locator("#rXp").textContent()).replace("+", "");
-  await expect(page.locator("#rLvlXp")).toHaveText(`${30 + xp} / 100 XP`);  // old + gain = new total
+  await expect(page.locator("#rLvlXp")).toHaveText(`${5 + xp} / 100 XP`);  // old + gain = new total
+});
+
+test("the card starts empty; the box opens (width, then height), the text flows in, then the errors one by one", async ({ page }) => {
+  await openApp(page, player(), { reveal: true });
+  await page.click("#mContinue");
+  const text = await page.evaluate("S && S.text");
+  for (let i = 0; i < text.length; i++) { if (i === 3 || i === 12) await page.keyboard.type(text[i] === "q" ? "z" : "q"); await page.keyboard.type(text[i]); }
+  await expect(page.locator("#result")).toBeVisible();
+  const log = await page.evaluate(() => new Promise((ok) => {
+    const box = $("#rText"), seen = {}, t0 = performance.now(), ms = $$("#rText .ms");
+    seen.emptyTitle = +getComputedStyle($("#rTitle")).opacity;
+    seen.emptyBox = +getComputedStyle(box).opacity;
+    const f = () => {
+      const now = performance.now() - t0;
+      for (const c of ["o1", "o2", "o3"]) if (seen[c] === undefined && box.classList.contains(c)) seen[c] = now;
+      ms.forEach((e, i) => { if (seen["e" + i] === undefined && e.classList.contains("e")) seen["e" + i] = now; });
+      if (seen.weak === undefined && $("#rWeak").classList.contains("in")) seen.weak = now;
+      if (seen.weak === undefined && now < 8000) requestAnimationFrame(f); else ok({ ...seen, n: ms.length });
+    };
+    f();
+  }));
+  expect(log.emptyTitle).toBe(0);                                           // the card starts empty
+  expect(log.emptyBox).toBe(0);
+  expect(log.o2).toBeGreaterThan(log.o1);                                   // width first, then height
+  expect(log.o3).toBeGreaterThan(log.o2);                                   // then the text
+  expect(log.n).toBe(2);
+  expect(log.e0).toBeGreaterThan(log.o3);                                   // errors after the text
+  expect(log.e1).toBeGreaterThan(log.e0);                                   // in reading direction
+  expect(log.weak).toBeGreaterThan(log.e1);                                 // tricky keys after the errors
 });
 
 test("tricky keys: hover or hold a key: the key and its mistakes light up", async ({ page }) => {
