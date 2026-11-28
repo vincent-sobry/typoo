@@ -115,3 +115,14 @@ test("hover: the Golden Rules buttons get a gold ring", async ({ page }) => {
   expect(await ring(page.locator("#hSettings"))).toBe(0);
   expect(await page.locator("#hSettings").evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(34, 211, 238)");
 });
+
+test("hover style B shine: the light runs over the button and along the border, then cleans up", async ({ page }) => {
+  await openApp(page, player());
+  await page.evaluate(() => { document.documentElement.dataset.hov = "shine"; });
+  const tile = page.locator("#mRain");
+  await tile.hover();
+  await expect(tile.locator(".fx-shine")).toHaveCount(1);
+  await expect(tile.locator(".fx-shring")).toHaveCount(1);
+  await page.waitForTimeout(700);
+  await expect(page.locator(".fx-shine, .fx-shring")).toHaveCount(0);
+});
