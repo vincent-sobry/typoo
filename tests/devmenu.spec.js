@@ -176,6 +176,7 @@ test("dev menu: typing in a run is not caught by the menu", async ({ page }) => 
   await openDev(page, vet());
   await page.click("#dmGo");
   await page.click("#dmToggle");          // a click on the menu must not take the keys
+  await expect(page.locator("body.vt-busy")).toHaveCount(0);   // keys wait until the view move is done
   const text = await page.evaluate("S.text");
   await page.keyboard.type(text.slice(0, 3), { delay: 5 });
   expect(await page.evaluate("S.pos")).toBe(3);
