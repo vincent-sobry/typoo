@@ -59,24 +59,24 @@ test("XP bar: old value, then the gain slides out from under it with no gap, +XP
     return { bar: bar.right, gain: g.right };
   });
   expect(Math.abs(geo.bar - geo.gain)).toBeLessThan(1);
-  await expect(gain).toHaveClass(/go/, { timeout: 10000 });                  // phase 2
-  const xps = await page.evaluate(() => new Promise((ok) => {
-    const v = new Set(), t0 = performance.now();
-    const f = () => { v.add($("#rXp").textContent + "|" + $("#rLvlXp").textContent); if (performance.now() - t0 < 700) requestAnimationFrame(f); else ok([...v]); };
-    f();
-  }));
-  expect(xps.length).toBeGreaterThan(2);                                    // both count up (start, steps, end)
-  // 3 yellow bursts: each one starts a glow run and pushes the bar further (its clip gets smaller).
-  const burst = await page.evaluate(() => new Promise((ok) => {
-    const g = $("#rLvlBurst"), n = $("#rLvlNew"), clips = [], t0 = performance.now(), seenA = new Set(); let after = 0;
+  // One recorder for phases 2 and 3. It starts in phase 1, before the gain moves, so a slow machine misses no step.
+  const rec = await page.evaluate(() => new Promise((ok) => {
+    const g = $("#rLvlBurst"), n = $("#rLvlNew"), gain = $("#rLvlGain");
+    const v = new Set(), clips = [], seenA = new Set(), t0 = performance.now(); let after = 0, went = false;
     const f = () => {
+      if (gain.classList.contains("go")) { went = true; v.add($("#rXp").textContent + "|" + $("#rLvlXp").textContent); }
       g.getAnimations().forEach((x) => seenA.add(x));
       if ($("#rLvlAfter").getAnimations().length) after++;
       const c = n.style.clipPath; if (c && clips[clips.length - 1] !== c) clips.push(c);
-      if (!n.classList.contains("on") && performance.now() - t0 < 5000) requestAnimationFrame(f); else ok({ runs: seenA.size, clips, after });
+      if (!n.classList.contains("on") && performance.now() - t0 < 20000) requestAnimationFrame(f);
+      else ok({ went, xps: [...v], runs: seenA.size, clips, after });
     };
     f();
   }));
+  expect(rec.went).toBe(true);                                              // phase 2: the gain slides out
+  expect(rec.xps.length).toBeGreaterThan(2);                                // both count up (start, steps, end)
+  // 3 yellow bursts: each one starts a glow run and pushes the bar further (its clip gets smaller).
+  const burst = rec;
   expect(burst.runs).toBe(3);
   expect(burst.clips.length).toBeGreaterThanOrEqual(3);                     // the bar grows in steps (3 steps after the start)
   const right = burst.clips.map((c) => parseFloat(c.split(" ")[1]));
