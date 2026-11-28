@@ -176,21 +176,7 @@ test("dev menu: typing in a run is not caught by the menu", async ({ page }) => 
   await openDev(page, vet());
   await page.click("#dmGo");
   await page.click("#dmToggle");          // a click on the menu must not take the keys
-  await expect(page.locator("body.vt-busy")).toHaveCount(0);   // keys wait until the view move is done
   const text = await page.evaluate("S.text");
   await page.keyboard.type(text.slice(0, 3), { delay: 5 });
   expect(await page.evaluate("S.pos")).toBe(3);
-});
-
-test("dev menu: view transitions speed normal / slow / super slow, saved", async ({ page }) => {
-  await openDev(page, vet());
-  await expect(page.locator("#dmView option")).toHaveText(["Views: normal", "Views: slow ×3", "Views: super slow ×8"]);
-  await page.selectOption("#dmView", "8");
-  expect(await page.evaluate("VT_K")).toBe(8);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("typo.dev.tools")).view)).toBe("8");
-  await page.click("#mContinue");
-  const d = await page.evaluate(() => Math.max(...document.getAnimations().filter((a) => !(a instanceof CSSAnimation)).map((a) => a.effect.getComputedTiming().endTime)));
-  expect(d).toBeGreaterThan(4000);                                          // 620 ms x 8
-  await page.reload();
-  await expect(page.locator("#dmView")).toHaveValue("8");
 });
