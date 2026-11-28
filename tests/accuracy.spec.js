@@ -8,12 +8,12 @@ test("star rules: ★ 90%, ★★ 96% at any speed, ★★★ 98% and the target
   expect(r).toEqual([0, 1, 2, 2, 3, 2]);
 });
 
-test("home: accuracy of the last 10 runs first, Best WPM last", async ({ page }) => {
+test("home: KPI order Time, WPM, Accuracy, Stars; accuracy = last 10 runs", async ({ page }) => {
   const history = [90, 94, 96, 98, 100, 95, 97, 93, 99, 98, 50].map((a) => ({ d: "x", wpm: 20, acc: a }));
   await openApp(page, player({ bestWpm: 31, history }));
   const stats = page.locator("#home .stats3 .stat b");
-  await expect(stats.first()).toHaveAttribute("id", "sAcc");
-  await expect(stats.last()).toHaveAttribute("id", "sBest");
+  await expect(stats.first()).toHaveAttribute("id", "sTime");              // KPI order: Time, WPM, Accuracy, Stars
+  expect(await stats.evaluateAll(b => b.map(e => e.id))).toEqual(["sTime", "sBest", "sAcc", "sStars"]);
   await expect(page.locator("#sAcc")).toHaveText(Math.round([94, 96, 98, 100, 95, 97, 93, 99, 98, 50].reduce((a, b) => a + b) / 10) + "%");
   await expect(page.locator("#sBest")).toHaveText("31");
 });
@@ -23,16 +23,16 @@ test("home: a new player sees a dash, not 0%", async ({ page }) => {
   await expect(page.locator("#sAcc")).toHaveText("–");
 });
 
-test("map: stage goal is accuracy; tiles show accuracy first", async ({ page }) => {
+test("map: stage goal is accuracy; tiles show WPM then accuracy", async ({ page }) => {
   await openApp(page, player({ lessons: { qwerty: { 0: { stars: 2, wpm: 22, acc: 97 } }, azerty: {} } }));
   await expect(page.locator("#map .stage h3 .tgt").first()).toHaveText("goal: 96% accuracy");
-  await expect(page.locator("#map .lesson").nth(0).locator(".w")).toHaveText("🎯 97% · 22 WPM");
+  await expect(page.locator("#map .lesson").nth(0).locator(".w")).toHaveText("⚡ 22 WPM · 🎯 97%");
 });
 
 test("typing and result: accuracy first; a better accuracy shows a record chip", async ({ page }) => {
   await openApp(page, player({ lessons: { qwerty: { 0: { stars: 1, wpm: 10, acc: 91 } }, azerty: {} } }));
   await page.evaluate(() => startLesson(0));
-  await expect(page.locator("#type .live .pill").first()).toContainText("🎯");
+  await expect(page.locator("#type .live .pill.main")).toContainText("🎯");             // accuracy keeps the lead style (order is Time, WPM, Accuracy)
   await typeAll(page);
   await expect(page.locator("#result")).toBeVisible();
   const ids = await page.$$eval("#result .rstats .stat b", (b) => b.map((e) => e.id));
