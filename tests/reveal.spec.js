@@ -172,3 +172,50 @@ test("the shown accuracy rounds down: a failed run at 89.6% shows 89%", async ({
   await page.evaluate(() => showResult({ title: "T", stars: 0, res: { acc: 89.6, wpm: 20, secs: 30, miss: {} }, xp: 0, msg: "", retry: () => {}, next: null }));
   await expect(page.locator("#rAcc")).toHaveText("89%");
 });
+
+test("the result shows over the blurred run; the run is back when it starts again", async ({ page }) => {
+  await openApp(page, player());
+  await page.click("#mContinue");
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  await expect(page.locator("#result")).toHaveClass(/over/);
+  const run = page.locator("#type");
+  await expect(run).toHaveClass(/behind/);
+  await expect(run).toBeVisible();
+  expect(await run.evaluate((e) => getComputedStyle(e).filter)).toContain("blur");
+  expect(await run.evaluate((e) => e.inert)).toBe(true);                    // no clicks or focus behind the card
+  await page.click("#rRetry");
+  await expect(run).toHaveClass(/on/);
+  await expect(run).not.toHaveClass(/behind/);
+  await expect(page.locator("#result")).toBeHidden();
+});
+
+test("the goal line with the small stars comes after the KPI row", async ({ page }) => {
+  await toResult(page);
+  const t = await page.evaluate(() => new Promise((ok) => {
+    const seen = {}, t0 = performance.now();
+    const f = () => {
+      const now = performance.now() - t0;
+      if (seen.acc === undefined && $("#result .stat.main").classList.contains("in")) seen.acc = now;
+      if (seen.need === undefined && $("#rNeed").classList.contains("in")) seen.need = now;
+      if (seen.need === undefined && now < 9000) requestAnimationFrame(f); else ok(seen);
+    };
+    f();
+  }));
+  expect(t.need - t.acc).toBeGreaterThan(500);                              // after the accuracy count-up
+});
+
+test("a level-up does not make the card jump: its space is there from the start", async ({ page }) => {
+  await openApp(page, player({ xp: 95 }), { reveal: true });
+  await page.click("#mContinue");
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  const box = () => page.locator("#result .result").boundingBox();
+  const a = await box();
+  await expect(page.locator("#rLvlUp")).toBeHidden();
+  await expect(page.locator("#rLvlUp")).toBeVisible({ timeout: 12000 });   // the level-up card shows
+  await page.waitForTimeout(700);
+  const b = await box();
+  expect(Math.abs(b.y - a.y)).toBeLessThan(1);
+  expect(Math.abs(b.height - a.height)).toBeLessThan(1);
+});
