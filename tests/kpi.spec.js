@@ -14,7 +14,7 @@ for (const lang of ["en", "nl", "fr", "it"]) {
     await openApp(page, player({ lang, lessons: { qwerty: { 0: { stars: 2, wpm: 22, acc: 97 } }, azerty: {} } }));
     const sel = "#home .stats3 .stat, #type .live > .pill:not(.wuclock), #result .rstats .stat, #rStars";
     const info = await page.$$eval(sel, (els) => els.map((e) => [e.getAttribute("title"), e.getAttribute("aria-label")]));
-    expect(info.length).toBe(4 + 3 + 3 + 1);
+    expect(info.length).toBe(3 + 3 + 3 + 1);
     for (const [ti, al] of info) { expect(ti && ti.length).toBeGreaterThan(8); expect(al).toBe(ti); expect(ti).not.toMatch(/^kpi\./); }
     const tile = page.locator("#map .lesson").nth(0);
     await expect(tile.locator(".w")).toHaveAttribute("title", /.{8,}/);
@@ -25,9 +25,10 @@ for (const lang of ["en", "nl", "fr", "it"]) {
   });
 }
 
-test("home Time: old saves start from goal days; a run adds its time", async ({ page }) => {
+test("total time is counted (for a later statistics page): old saves start from goal days; a run adds its time", async ({ page }) => {
   await openApp(page, player({ days: ["2026-01-01", "2026-01-02"] }));
-  await expect(page.locator("#sTime")).toHaveText("20 min");
+  await expect(page.locator("#sTime")).toHaveCount(0);                     // no Time box on home for now
+  expect(await page.evaluate(() => totalTime())).toBe(1200);
   await page.click("#mContinue");
   await typeAll(page);
   await page.waitForTimeout(300);
