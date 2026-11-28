@@ -26,7 +26,7 @@ test("home: a new player sees a dash, not 0%", async ({ page }) => {
 test("map: stage goal is accuracy; tiles show WPM then accuracy", async ({ page }) => {
   await openApp(page, player({ lessons: { qwerty: { 0: { stars: 2, wpm: 22, acc: 97 } }, azerty: {} } }));
   await expect(page.locator("#map .stage h3 .tgt").first()).toHaveText("goal: 96% accuracy");
-  await expect(page.locator("#map .lesson").nth(0).locator(".w")).toHaveText("⚡22WPM🎯97%");
+  await expect(page.locator("#map .lesson").nth(0).locator(".w")).toHaveText("⚡22WPM🎯97%⭐2/ 3");
 });
 
 test("typing and result: accuracy first; a better accuracy shows a record chip", async ({ page }) => {

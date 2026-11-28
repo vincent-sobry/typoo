@@ -110,7 +110,7 @@ test("map with review chapters fits a 1366x657 screen", async ({ page }) => {
   const tile = page.locator('#map .lesson[data-i="4"]');
   await tile.scrollIntoViewIfNeeded();
   await expect(tile).toHaveClass(/review/);
-  await expect(tile).toContainText("🔁");
+  await expect(tile.locator(".t")).toHaveText("Review: D K S L");          // review line: keys of the 2 letter chapters before, in order
   const w = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(w).toBeLessThanOrEqual(1366);
 });
