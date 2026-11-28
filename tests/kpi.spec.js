@@ -35,3 +35,13 @@ test("total time is counted (for a later statistics page): old saves start from 
   const st = await saved(page);
   expect(st.totalSecs).toBeGreaterThan(1200);
 });
+
+test("chapters and games: the KPIs are in one continuous bar with explainers", async ({ page }) => {
+  await openApp(page, player());
+  for (const sc of ["#type", "#meteor", "#lingo"]) {
+    const bar = page.locator(`${sc} .kbar`);
+    await expect(bar).toHaveCount(1);
+    const pills = await bar.evaluate((b) => [...b.children].map((e) => [e.classList.contains("pill"), e.getAttribute("title") || e.querySelector("[title]")?.getAttribute("title")]));
+    for (const [isPill, ti] of pills) { expect(isPill).toBe(true); expect(ti && ti.length).toBeGreaterThan(3); }
+  }
+});
