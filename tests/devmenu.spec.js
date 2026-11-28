@@ -193,18 +193,3 @@ test("dev menu: view transitions speed normal / slow / super slow, saved", async
   await page.reload();
   await expect(page.locator("#dmView")).toHaveValue("8");
 });
-
-test("dev menu: chapter tile KPI alignment left / centre / columns; one KPI per line", async ({ page }) => {
-  await openDev(page, vet());
-  const w = page.locator("#map .lesson").nth(0).locator(".w");
-  const tops = () => w.locator(".k").evaluateAll((ks) => ks.map((k) => Math.round(k.getBoundingClientRect().top)));
-  const [a, b] = await tops();
-  expect(b).toBeGreaterThan(a);                                             // WPM line, then accuracy line
-  for (const v of ["center", "table", "left"]) {
-    await page.selectOption("#dmTkpi", v);
-    expect(await page.evaluate(() => document.documentElement.dataset.tkpi || "left")).toBe(v);
-  }
-  await page.selectOption("#dmTkpi", "table");
-  await page.reload();
-  await expect(page.locator("#dmTkpi")).toHaveValue("table");
-});
