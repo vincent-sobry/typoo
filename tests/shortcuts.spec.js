@@ -67,14 +67,14 @@ test("Tab in a run starts the same chapter again, nothing is saved", async ({ pa
   expect(await page.evaluate("state.history.length")).toBe(0);
 });
 
-test("Tab restarts Longest Word cleanly", async ({ page }) => {
-  // Longest Word opens after the Bottom Row (18 chapters with 1 star).
+test("Tab restarts Word Marathon cleanly", async ({ page }) => {
+  // Word Marathon opens after the Bottom Row (18 chapters with 1 star).
   await openApp(page, player({ lessons: done(18), bestWpm: 20 }));
-  await page.click("#mLadder");
+  await page.click("#mMarathon");
   await page.click("#lvChoices .lv-normal");             // level lobby: Normal
   await expect(page.locator("#type")).toBeVisible();
   await page.keyboard.press("Tab");
-  await expect(page.locator("#tTitle")).toContainText("Longest Word · 2 letters");
+  await expect(page.locator("#tTitle")).toContainText("Word Marathon · 2 letters");
   expect(await page.evaluate("!!LW && !LW.over")).toBe(true);
 });
 
