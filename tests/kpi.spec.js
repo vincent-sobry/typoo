@@ -45,3 +45,33 @@ test("chapters and games: the KPIs are in one continuous bar with explainers", a
     for (const [isPill, ti] of pills) { expect(isPill).toBe(true); expect(ti && ti.length).toBeGreaterThan(3); }
   }
 });
+
+test("run screens keep the logo and Keebo; home -> run moves logo, KPIs and Keebo", async ({ page }) => {
+  await openApp(page, player(), { shared: true });
+  for (const sc of ["#type", "#meteor", "#lingo"]) {
+    await expect(page.locator(`${sc} .runlogo`)).toHaveCount(1);
+    await expect(page.locator(`${sc} .bot`)).toHaveCount(1);
+  }
+  await page.click("#mContinue");
+  expect(await page.locator(".sharedghost").count()).toBe(3);
+  await page.waitForTimeout(800);
+  await expect(page.locator(".sharedghost")).toHaveCount(0);
+  await expect(page.locator("#type .runlogo")).toBeVisible();
+});
+
+test("reduced motion: no move, the run opens at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openApp(page, player(), { shared: true });
+  await page.click("#mContinue");
+  expect(await page.locator(".sharedghost").count()).toBe(0);
+});
+
+test("KPI bar: no wide gaps between icon, number and unit", async ({ page }) => {
+  await openApp(page, player());
+  await page.click("#mContinue");
+  const gaps = await page.$$eval("#type .kbar .pill:not(.wuclock)", (ps) => ps.map((p) => {
+    const i = p.querySelector(".ki").getBoundingClientRect(), n = p.querySelector("span").getBoundingClientRect();
+    return n.left - i.right;
+  }));
+  for (const g of gaps) expect(g).toBeLessThanOrEqual(8);
+});
