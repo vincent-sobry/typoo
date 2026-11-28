@@ -1,0 +1,36 @@
+// KPI boxes: one order everywhere (Time, WPM, Accuracy, Stars), icons, and a short explainer (title + aria-label) in 4 languages.
+const { test, expect } = require("@playwright/test");
+const { player, openApp, saved, typeAll } = require("./helpers");
+
+test("live pills: Time, WPM, Accuracy", async ({ page }) => {
+  await openApp(page, player());
+  await page.click("#mContinue");
+  const ids = await page.$$eval("#type .live > .pill:not(.wuclock)", (p) => p.map((e) => e.querySelector("span").id));
+  expect(ids).toEqual(["lTime", "lWpm", "lAcc"]);
+});
+
+for (const lang of ["en", "nl", "fr", "it"]) {
+  test(`every KPI box has an explainer (${lang})`, async ({ page }) => {
+    await openApp(page, player({ lang, lessons: { qwerty: { 0: { stars: 2, wpm: 22, acc: 97 } }, azerty: {} } }));
+    const sel = "#home .stats3 .stat, #type .live > .pill:not(.wuclock), #result .rstats .stat, #rStars";
+    const info = await page.$$eval(sel, (els) => els.map((e) => [e.getAttribute("title"), e.getAttribute("aria-label")]));
+    expect(info.length).toBe(4 + 3 + 3 + 1);
+    for (const [ti, al] of info) { expect(ti && ti.length).toBeGreaterThan(8); expect(al).toBe(ti); expect(ti).not.toMatch(/^kpi\./); }
+    const tile = page.locator("#map .lesson").nth(0);
+    await expect(tile.locator(".w")).toHaveAttribute("title", /.{8,}/);
+    await expect(tile.locator(".s")).toHaveAttribute("title", /.{8,}/);
+    // The names fit in the small home boxes.
+    const over = await page.$$eval("#home .stats3 .stat", (b) => b.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+    expect(over).toBe(0);
+  });
+}
+
+test("home Time: old saves start from goal days; a run adds its time", async ({ page }) => {
+  await openApp(page, player({ days: ["2026-01-01", "2026-01-02"] }));
+  await expect(page.locator("#sTime")).toHaveText("20 min");
+  await page.click("#mContinue");
+  await typeAll(page);
+  await page.waitForTimeout(300);
+  const st = await saved(page);
+  expect(st.totalSecs).toBeGreaterThan(1200);
+});
