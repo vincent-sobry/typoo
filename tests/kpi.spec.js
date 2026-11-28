@@ -52,16 +52,19 @@ test("run screens keep the logo and Keebo; home -> run moves logo, KPIs and Keeb
     await expect(page.locator(`${sc} .bot`)).toHaveCount(1);
   }
   await page.click("#mContinue");
-  expect(await page.locator(".sharedghost").count()).toBe(3);
-  await page.waitForTimeout(800);
-  await expect(page.locator(".sharedghost")).toHaveCount(0);
+  // 3 shared parts + the picked tile + the title that slides to the header; the tile opens as a card
+  expect(await page.locator(".sharedghost").count()).toBe(5);
+  expect(await page.locator(".vtcard").count()).toBe(1);
+  await expect(page.locator(".sharedghost, .vtcard")).toHaveCount(0, { timeout: 3000 });
   await expect(page.locator("#type .runlogo")).toBeVisible();
-  // and back: the run screen fades out on top, the shared parts move back
+  await expect(page.locator("#tTitle")).toBeVisible();
+  expect(await page.evaluate(() => document.querySelector("#mContinue").style.visibility)).toBe("");
+  // and back: the run parts go, the screen closes into the tile, the shared parts move back
   await page.click("#tBack");
-  expect(await page.locator(".sharedghost").count()).toBe(3);
+  expect(await page.locator(".sharedghost").count()).toBe(4);
+  expect(await page.locator(".vtcard").count()).toBe(1);
   expect(await page.locator("#type.leaving").count()).toBe(1);
-  await page.waitForTimeout(800);
-  await expect(page.locator(".sharedghost")).toHaveCount(0);
+  await expect(page.locator(".sharedghost, .vtcard")).toHaveCount(0, { timeout: 3000 });
   await expect(page.locator(".screen.leaving")).toHaveCount(0);
   expect(await page.evaluate(() => document.querySelector("#home .stats3").style.visibility)).toBe("");
 });
@@ -94,19 +97,19 @@ test("KPI bar: no wide gaps between icon, number and unit", async ({ page }) => 
 test("result -> Retry and result -> Map: the result fades out, the next screen comes in, nothing stays behind", async ({ page }) => {
   await openApp(page, player(), { shared: true });
   await page.click("#mContinue");
-  await page.waitForTimeout(700);
+  await expect(page.locator("body.vt-busy")).toHaveCount(1);   // keys wait for the new screen
+  await expect(page.locator("body.vt-busy")).toHaveCount(0, { timeout: 3000 });
   await typeAll(page);
   await expect(page.locator("#result")).toBeVisible();
   await page.click("#rRetry");
   expect(await page.locator("#result.leaving").count()).toBe(1);
-  await page.waitForTimeout(600);
-  await expect(page.locator(".screen.leaving")).toHaveCount(0);
+  await expect(page.locator(".screen.leaving")).toHaveCount(0, { timeout: 3000 });
   await expect(page.locator("#type")).toBeVisible();
+  await expect(page.locator("body.vt-busy")).toHaveCount(0);
   await typeAll(page);
   await expect(page.locator("#result")).toBeVisible();
   await page.click("#rMap");
-  await page.waitForTimeout(900);
-  await expect(page.locator(".screen.leaving, .sharedghost")).toHaveCount(0);
+  await expect(page.locator(".screen.leaving, .sharedghost, .vtcard")).toHaveCount(0, { timeout: 3000 });
   await expect(page.locator(".screen.behind")).toHaveCount(0);
   await expect(page.locator("#home")).toBeVisible();
 });
@@ -156,4 +159,30 @@ test("run screens: no Map button, the logo goes home, full chapter title next to
   await expect(page.locator("#tBack")).toHaveAttribute("title", "Terug naar de kaart (Esc)");
   await page.click("#mContinue");
   await expect(title).toHaveText(/^Hoofdstuk 1 · /);
+});
+
+test("view move runs in phases: out one by one, then move, then in (keys wait)", async ({ page }) => {
+  await openApp(page, player(), { shared: true });
+  await page.evaluate(() => { VT_K = 4; });                  // T2 = 1520 ms, T3 = 3280 ms
+  const logo0 = await page.locator("#home .top .logo").boundingBox();
+  await page.click('#map .lesson[data-i="0"]');
+  // seen opacity: the element and all its parents
+  const op = (sel) => page.evaluate((s) => { let v = 1; for (let e = document.querySelector(s); e; e = e.parentElement) v *= +getComputedStyle(e).opacity; return v; }, sel);
+  await page.waitForTimeout(500);                            // phase 1: out
+  const fading = () => page.evaluate(() => [...document.querySelectorAll("#home *")].map((e) => +getComputedStyle(e).opacity));
+  const o1 = await fading();
+  expect(o1.filter((v) => v < 1).length).toBeGreaterThan(3);     // home parts go ...
+  expect(o1.filter((v) => v === 1).length).toBeGreaterThan(3);   // ... one by one, not all at once
+  const g = await page.locator(".sharedghost").first().boundingBox();
+  expect(Math.abs(g.x - logo0.x)).toBeLessThan(2);           // the logo waits in its place
+  expect(await op("#tTitle")).toBe(0);
+  await page.waitForTimeout(1700);                           // phase 2: move (t = 2.2 s)
+  await expect(page.locator("body.vt-busy")).toHaveCount(1);
+  await page.keyboard.press("f");                            // a key now is not typed
+  expect(await page.evaluate("S.pos")).toBe(0);
+  expect(await op("#text")).toBe(0);                         // the run parts are not in yet
+  await expect(page.locator("body.vt-busy")).toHaveCount(0, { timeout: 2000 });   // phase 3: in, keys work
+  await expect(page.locator(".sharedghost, .vtcard")).toHaveCount(0, { timeout: 4000 });
+  expect(await op("#text")).toBe(1);
+  expect(await op("#tTitle")).toBe(1);
 });
