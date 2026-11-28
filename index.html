@@ -125,8 +125,6 @@ h1,h2,h3{margin:0}
 .mode b{display:block}
 .mode small{color:var(--muted)}
 /* Key hint on the home tiles: only with a mouse and keyboard. */
-.mode .hk{display:none;margin-left:auto;align-self:center;font:700 12px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-@media (hover:hover) and (pointer:fine){.mode .hk:not([hidden]){display:block}}
 .keys-list{width:100%;border-collapse:collapse;font-size:13px}
 .keys-list td{padding:3px 4px;vertical-align:top}
 .keys-list td:first-child{white-space:nowrap;width:1%;padding-right:10px}
@@ -3969,7 +3967,6 @@ function renderHome(){
   const hello = isQuiet() ? t("hi.quiet",nm) : secs>=GOAL_SECS ? t("hi.goal",nm) : warmupDue() ? t("hi.warm",nm) : dailyDue() ? t("hi.daily",nm) :
                 sk.frozen ? t("hi.frozen",nm) : sk.broken ? t("hi.broken",nm) : pick("hello", state.name);
   say("#home", hello, "happy");
-  numberTiles();
 }
 $("#mContinue").onclick=()=>startLesson(currentLessonIdx());
 $("#mWarm").onclick=()=>{ const wl=warmupLock(); if(!wl) return startWarmup();
@@ -4466,12 +4463,8 @@ document.addEventListener("keydown", e=>{
 });
 /* Number keys by position (Digit1, Numpad1), so they also work on AZERTY without Shift. -1 = no number key. */
 function digit(e){ const m=/^(?:Digit|Numpad)(\d)$/.exec(e.code||""); return m ? +m[1] : /^\d$/.test(e.key) ? +e.key : -1; }
-/* Home tiles in screen order, without hidden tiles. Keys 1-9, then 0 for the 10th. */
+/* Home tiles in screen order, without hidden tiles. Keys 1-9, then 0 for the 10th. The tiles show no number label (keys only). */
 const homeTiles=()=>$$("#home .modes .mode").filter(b=>!b.hidden && b.id!=="mWarm").slice(0,10);   // UX-31: the warm-up has no number, Continue = 1
-function numberTiles(){
-  $$("#home .modes .mode").forEach(b=>{ let h=b.querySelector(".hk"); if(!h){ h=document.createElement("kbd"); h.className="hk"; h.setAttribute("aria-hidden","true"); b.appendChild(h); } h.hidden=true; });
-  homeTiles().forEach((b,i)=>{ const h=b.querySelector(".hk"); h.textContent=(i+1)%10; h.hidden=false; });
-}
 /* 1-4 in a lobby: click that choice. */
 function pickChoice(sel, e){
   const n=digit(e), c=$$(sel+" .choice")[n-1];
