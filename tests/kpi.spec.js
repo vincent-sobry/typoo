@@ -17,8 +17,7 @@ for (const lang of ["en", "nl", "fr", "it"]) {
     expect(info.length).toBe(3 + 3 + 3 + 1);
     for (const [ti, al] of info) { expect(ti && ti.length).toBeGreaterThan(8); expect(al).toBe(ti); expect(ti).not.toMatch(/^kpi\./); }
     const tile = page.locator("#map .lesson").nth(0);
-    await expect(tile.locator(".w")).toHaveAttribute("title", /.{8,}/);
-    await expect(tile.locator(".s")).toHaveAttribute("title", /.{8,}/);
+    for (const k of await tile.locator(".w .k").all()) await expect(k).toHaveAttribute("title", /.{8,}/);
     // The names fit in the small home boxes.
     const over = await page.$$eval("#home .stats3 .stat", (b) => b.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
     expect(over).toBe(0);
@@ -112,16 +111,24 @@ test("result -> Retry and result -> Map: the result fades out, the next screen c
   await expect(page.locator("#home")).toBeVisible();
 });
 
-test("chapter tiles: stars centred; KPI icons on the left edge of the first star; one KPI per line", async ({ page }) => {
+test("chapter tiles: line 1 only the chapter number; line 2 letters / review keys / title on one line; KPIs left, one per row", async ({ page }) => {
   await openApp(page, player({ lessons: { qwerty: { 0: { stars: 2, wpm: 104, acc: 97 } }, azerty: {} } }));
-  const m = await page.locator("#map .lesson").nth(0).evaluate((t) => {
-    const r = (e) => e.getBoundingClientRect(), tile = r(t), s = r(t.querySelector(".s")), star = r(t.querySelector(".s span"));
-    const ic = [...t.querySelectorAll(".w .k i")].map(r), nums = [...t.querySelectorAll(".w .k b")].map(r);
-    return { mid: tile.left + tile.width / 2, smid: s.left + s.width / 2, star: star.left, ic: ic.map((x) => x.left), tops: ic.map((x) => x.top), numR: nums.map((x) => x.right), tileR: tile.right, wR: Math.max(...[...t.querySelectorAll(".w .k small")].map((x) => r(x).right)) };
+  const tiles = page.locator("#map .lesson");
+  await expect(tiles.nth(0).locator(".n")).toHaveText("CHAPTER 1");
+  await expect(tiles.nth(0).locator(".t")).toHaveText("Letters: F J");
+  const m = await page.evaluate(() => {
+    const L = [...document.querySelectorAll("#map .lesson")];
+    const one = L.every((t) => { const e = t.querySelector(".t"); return e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height < 30; });
+    const t0 = L[0], r = (e) => e.getBoundingClientRect(), ks = [...t0.querySelectorAll(".w .k")];
+    return { one, lefts: ks.map((k) => Math.round(r(k).left)), tops: ks.map((k) => r(k).top), tileL: r(t0).left, n: ks.length,
+      texts: ks.map((k) => k.textContent), titles: L.map((t) => t.querySelector(".t").textContent) };
   });
-  expect(Math.abs(m.smid - m.mid)).toBeLessThanOrEqual(3);                  // stars centred
-  for (const x of m.ic) expect(Math.abs(x - m.star)).toBeLessThanOrEqual(1); // icons under the first star
-  expect(m.tops[1]).toBeGreaterThan(m.tops[0]);                             // WPM line, then accuracy line
-  expect(Math.abs(m.numR[0] - m.numR[1])).toBeLessThanOrEqual(1);           // numbers right-aligned in a column
-  expect(m.wR).toBeLessThan(m.tileR);                                       // the line stays inside the tile
+  expect(m.one).toBe(true);                                                 // line 2 never wraps or overflows
+  expect(m.n).toBe(3);
+  expect(m.texts).toEqual(["⚡104WPM", "🎯97%", "⭐2/ 3"]);
+  expect(new Set(m.lefts).size).toBe(1);                                    // all KPI rows start at the same x
+  expect(m.lefts[0] - m.tileL).toBeGreaterThan(14);                         // indented
+  expect(m.tops[1]).toBeGreaterThan(m.tops[0]); expect(m.tops[2]).toBeGreaterThan(m.tops[1]);
+  expect(m.titles).toContain("Review: F J D K");                       // first review: chapters 1 and 2
+  expect(m.titles).toContain("Boss level");
 });
