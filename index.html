@@ -200,6 +200,22 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 .rules .rall .rt{display:block}
 .rules .rall .rw{display:none}
 .rules .rall button.on .rw{display:block}
+/* TEST ONLY (dev menu "Rules look: compare 6"): 6 round 3D looks, one per rule tile, numbered 1-6. Vincent picks one. */
+html[data-r3d="cmp"] .rules .rall{row-gap:14px;padding-top:4px}
+html[data-r3d="cmp"] .rules .rall button::after{position:absolute;top:-8px;right:14px;font:700 10px/14px var(--mono);color:#ffd77a;background:#1e2346;border:1px solid #ffd77a66;border-radius:6px;padding:0 5px;z-index:3}
+html[data-r3d="cmp"] .rules .rall button:nth-child(1){border-radius:16px;background:linear-gradient(180deg,#343c74,#222852);box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -3px 0 #0000004d,0 3px 8px #0006}
+html[data-r3d="cmp"] .rules .rall button:nth-child(1)::after{content:"1 bevel"}
+html[data-r3d="cmp"] .rules .rall button:nth-child(2){border-radius:16px;background:#2a3163;border-color:#ffd77a66;box-shadow:0 5px 0 #a87a1f,0 9px 14px #0007}
+html[data-r3d="cmp"] .rules .rall button:nth-child(2):active{transform:translateY(3px);box-shadow:0 2px 0 #a87a1f,0 4px 8px #0007}
+html[data-r3d="cmp"] .rules .rall button:nth-child(2)::after{content:"2 key"}
+html[data-r3d="cmp"] .rules .rall button:nth-child(3){border-radius:999px;padding:10px 20px;background:linear-gradient(180deg,#3b3584,#231e5a);box-shadow:inset 0 2px 0 #ffffff24,inset 0 -2px 0 #0000004d,0 4px 10px #0007}
+html[data-r3d="cmp"] .rules .rall button:nth-child(3)::after{content:"3 capsule";right:26px}
+html[data-r3d="cmp"] .rules .rall button:nth-child(4){border-radius:18px;border-color:#ffffff1f;background:linear-gradient(180deg,#ffffff2b 0,#ffffff12 46%,transparent 50%),linear-gradient(180deg,#4a3fa0,#251f66);box-shadow:inset 0 -3px 8px #0006,0 4px 12px #0008}
+html[data-r3d="cmp"] .rules .rall button:nth-child(4)::after{content:"4 gloss"}
+html[data-r3d="cmp"] .rules .rall button:nth-child(5){border-radius:20px;border-color:transparent;background:#262c58;box-shadow:-4px -4px 10px #ffffff17,6px 7px 14px #00000099}
+html[data-r3d="cmp"] .rules .rall button:nth-child(5)::after{content:"5 soft"}
+html[data-r3d="cmp"] .rules .rall button:nth-child(6){border-radius:18px;border:2px solid transparent;background:linear-gradient(180deg,#2e3569,#1f2450) padding-box,linear-gradient(180deg,#ffe9a8,#b8862b) border-box;box-shadow:inset 0 1px 0 #ffffff30,0 4px 0 #6b4c12,0 8px 14px #0007}
+html[data-r3d="cmp"] .rules .rall button:nth-child(6)::after{content:"6 gold rim"}
 .rules.mini{padding:6px 8px 6px 12px}
 .rules.mini .ri{font-size:20px}
 .rules.mini .rt{font-size:14px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -604,8 +620,8 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
 @keyframes fxGlow{0%{outline:3px solid var(--fx,#22d3eee6);outline-offset:0}100%{outline:3px solid transparent;outline-offset:8px}}
 @keyframes fxBurst{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
 .fx-wave{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.fx-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .3s ease-out forwards}
-@keyframes fxRipple{0%{opacity:.5;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.fx-ripple{position:absolute;border-radius:50%;background:radial-gradient(closest-side,currentColor 0,color-mix(in srgb,currentColor 55%,transparent) 45%,transparent 100%);opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .3s ease-out forwards}
+@keyframes fxRipple{0%{opacity:.6;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 .fx-l{display:inline-block;animation:fxHop .2s ease-out both;white-space:pre}
 @keyframes fxHop{50%{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){
@@ -952,6 +968,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
     </div>
     <div class="dmRow dmNav"><button id="dmBack" title="Back 1 step: close pop-up. Result: the run again. Run: the result before it (or home). No score is undone">⏮ Back</button><button id="dmRestart" title="Restart this phase: a run starts again (new text, no score). Result: the reveal plays again">↺ Restart</button><button id="dmSkip" title="Next step: close pop-up, end reveal, next run. In a run: leave it (no score). Home: Continue">⏭ Skip</button><button id="dmHome" title="Home" style="flex:0 0 28px">🏠</button></div>
     <div class="dmRow"><select id="dmHover" aria-label="Button hover style"><option value="ring">Hover: A ring</option><option value="shine">Hover: B shine</option><option value="pop">Hover: C pop</option></select></div>
+    <div class="dmRow"><select id="dmR3d" aria-label="Golden rules look"><option value="">Rules look: now</option><option value="cmp">Rules look: compare 6</option></select></div>
     <div class="dmRow"><select id="dmReveal" aria-label="Result reveal"><option value="on">Reveal: normal</option><option value="slow">Reveal: slow ×3</option><option value="off">Reveal: off</option></select></div>
     <div class="dmLbl">Day</div>
     <div class="dmRow"><button id="setNewDayGo" title="Move saved dates back 1 day">🌅 New day</button><button id="setGoalGo" title="Set today to 10 minutes">🎯 Goal</button></div>
@@ -4245,6 +4262,8 @@ if(IS_DEV){
   $("#dmQuiet").value=state.quietTest===1?"1":"0";
   $$("#devMenu select").forEach(sel=>sel.addEventListener("change", ()=>sel.blur()));
   $("#dmReveal").onchange=e=>devReveal(e.target.value);
+  $("#dmR3d").value=devPrefs.r3d||""; document.documentElement.dataset.r3d=$("#dmR3d").value;
+  $("#dmR3d").onchange=e=>{ devPrefs.r3d=e.target.value; devSave(); document.documentElement.dataset.r3d=e.target.value; };
   $("#dmHover").value=devPrefs.hov||"ring"; document.documentElement.dataset.hov=$("#dmHover").value;
   $("#dmHover").onchange=e=>{ devPrefs.hov=e.target.value; devSave(); document.documentElement.dataset.hov=e.target.value; };
   $("#dmQuiet").onchange=e=>{ state.quietTest=+e.target.value; save(); if(screen==="home") renderHome(); };
