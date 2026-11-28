@@ -176,7 +176,7 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 /* Keebo's golden rules: card above the map. Three sizes: all (list), tip (one rule), mini (one line). */
 .rules{margin-bottom:16px;border-radius:18px;background:linear-gradient(135deg,#2c2366,var(--card) 65%);border:1px solid #f5b83d66;box-shadow:0 0 18px #f5b83d1f;padding:12px 14px}
 /* Golden hover ring and press glow on the rules buttons (see Hover feedback). */
-.rules{--fx:#ffd77a;--fxg:#f5b83d66}
+.rules{--fx:#ffd77a;--fxg:#f5b83d66;--fxs:#ffe2a35c;--fxb:#fff4cc}
 .rules .rh{display:flex;align-items:center;gap:8px}
 .rules .rh>b{color:#ffd77a;font-size:14px;letter-spacing:.5px;white-space:nowrap}
 .rules .rn{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -586,9 +586,14 @@ button::before{content:"";position:absolute;inset:-4px;border-radius:inherit;bor
   html[data-hov="pop"] button:not(:disabled,.locked,[data-nofx],.fx-off *):hover{translate:none;scale:1.04;transition:scale .28s cubic-bezier(.3,1.8,.5,1)}
 }
 .fx-shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.fx-shine>i{position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(100deg,transparent,#ffffff40,transparent);
+.fx-shine>i,.fx-shring>i{position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(100deg,transparent,var(--fxs,#ffffff40),transparent);
   transform:translateX(-120%) skewX(-18deg);animation:fxShine .55s ease-out forwards}
 @keyframes fxShine{100%{transform:translateX(320%) skewX(-18deg)}}
+/* The same light runs along the border ring: a copy of the band, masked to the 2 px ring (static mask, only transform moves). */
+.fx-shring{position:absolute;inset:-4px;border-radius:inherit;padding:2px;pointer-events:none;z-index:2;overflow:hidden;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.fx-shring>i{background:linear-gradient(100deg,transparent,var(--fxb,#ffffff) 35% 65%,transparent)}
 /* Press feedback (all buttons): a deep squish with a small spring back, a border glow, the hover ring bursts out,
    and a ripple from the press point. Big home tiles also bounce their title letters.
    Never during typing runs (see pressFx). Reduced motion: only a short highlight. Opt out with data-nofx. */
@@ -609,7 +614,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   button.fx-press{animation:fxFlash .15s ease-out}
   button.fx-press::before{animation:none}
   @keyframes fxFlash{0%{filter:brightness(1.3)}100%{filter:none}}
-  .fx-wave,.fx-l,.fx-shine{animation:none!important;display:none}
+  .fx-wave,.fx-l,.fx-shine,.fx-shring{animation:none!important;display:none}
 }
 </style>
 </head>
@@ -4379,6 +4384,7 @@ document.addEventListener("pointerover", e=>{
   if(!btn || btn.contains(e.relatedTarget) || btn.disabled || btn.classList.contains("locked") || btn.hasAttribute("data-nofx") || btn.closest(".fx-off")) return;
   if(btn.querySelector(":scope>.fx-shine")) return;
   const sh=document.createElement("span"); sh.className="fx-shine"; sh.innerHTML="<i></i>";
+  const rg=document.createElement("span"); rg.className="fx-shring"; rg.innerHTML="<i></i>"; btn.appendChild(rg); setTimeout(()=>rg.remove(), 600);
   btn.appendChild(sh); setTimeout(()=>sh.remove(), 600);
 });
 
