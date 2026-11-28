@@ -26,7 +26,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .btn{background:var(--accent);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;box-shadow:0 4px 0 #4b33b8;transition:transform .08s,translate .16s ease-out,scale .2s ease-out}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #4b33b8}
 .btn.ghost{background:var(--card2);box-shadow:0 4px 0 #161a3a}
-.btn.cyan{background:#0ea5c6;box-shadow:0 4px 0 #0a6e85}
 .btn.green{background:#1fb86b;box-shadow:0 4px 0 #13804a}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -101,7 +100,6 @@ h1,h2,h3{margin:0}
 .stat small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 /* Accuracy first: the accuracy number is big and green, WPM is small and muted. */
 .stat.main b{color:var(--good);font-size:24px}
-.stat.minor b{color:var(--muted);font-size:17px}
 /* KPI boxes: one order everywhere (Time, WPM, Accuracy, Stars), icon + value, name below. WPM has the same style as Stars. */
 .stat .kv{display:flex;align-items:center;justify-content:center;gap:5px}
 .stat .kv b{display:inline}
@@ -345,7 +343,6 @@ body.fframe #fframe{display:block}
 .rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto;max-width:560px}
 .rstats .stat b{font-size:28px}
 .rstats .stat.main b{font-size:34px}
-.rstats .stat.minor b{font-size:22px}
 .rbtns{display:flex;gap:10px;justify-content:center;margin-top:32px;flex-wrap:wrap}
 .need{font-size:14px;color:var(--muted);margin-top:6px}
 .need:empty{display:none}
@@ -459,8 +456,6 @@ body.fframe #fframe{display:block}
 #text.go{animation:go .6s ease-out}
 @keyframes go{0%{border-color:var(--good);box-shadow:0 0 0 6px #3ee089aa}100%{border-color:var(--line);box-shadow:none}}
 @media (prefers-reduced-motion:reduce){#text.go{animation:none}}
-#text.rung{animation:rung .35s ease-out}
-@keyframes rung{0%{border-color:var(--good);box-shadow:0 0 0 3px #3ee08988}100%{border-color:var(--line);box-shadow:none}}
 #text .peek{color:var(--muted);opacity:.45;font-size:.8em}
 #type.lwmode #text .peek{display:block;line-height:1.3;margin-top:2px}
 #type.lwmode .prog{visibility:hidden}
@@ -471,7 +466,6 @@ body.fframe #fframe{display:block}
 @keyframes fadein{0%{opacity:0}100%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){#text.slide span{animation:none}}
 #text.lost{border-color:var(--bad);box-shadow:0 0 0 3px #ff5d7366}
-@media (prefers-reduced-motion:reduce){#text.rung{animation:none}}
 .mode.locked{opacity:.55}
 .mode.locked .ic::after{content:"🔒";font-size:14px;position:relative;left:-6px;top:10px}
 .missing{text-align:left;margin:10px auto;max-width:420px;font-size:14px;max-height:40vh;overflow:auto}
@@ -525,7 +519,6 @@ body{text-wrap:pretty}
 .cquick .btn{padding:6px 12px;font-size:13px}
 #clInfo{min-height:20px;font-size:14px;margin:10px 0}
 #clGo:disabled{opacity:.45;cursor:not-allowed}
-.count{font-size:120px;font-weight:900;color:#fff;text-shadow:0 0 40px var(--accent)}
 
 /* ---------- Meteor ---------- */
 .sky{position:relative;height:min(62vh,520px);background:linear-gradient(#0a0c1f,#1a1240 70%,#3b1d4f);border-radius:20px;border:1px solid var(--line);overflow:hidden}
@@ -1097,7 +1090,6 @@ const LAYOUTS = {
       {base:"<wxcvbn,;:!",     shift:">WXCVBN?./§",    fingers:"00123344567"}
     ]}, ISO)
 };
-const KBDS = ["us","uk","it","be","fr"];
 /* The national keyboard for a family when the player did not pick one (old saves, chapter codes). */
 function defaultKbd(family){
   const nav=(navigator.language||"").toLowerCase();
@@ -1266,8 +1258,8 @@ it: [
 const I18N = {};
 I18N.en = {
   "lang":"Language","chapter":"Chapter","and":"and","space":"space","you":"You","player":"Player","level":"Level","lv":"Lv","key":"Key",
-  "map":"Map","backMap":"← Map","homeT":"Back to the map (Esc)","cancel":"Cancel","close":"Close","done":"Done","skip":"Skip","back":"Back","next":"Next","retry":"Retry",
-  "on":"On","off":"Off","settings":"Settings","tour":"Tour","badges":"Badges","goal":"Today's goal","sk.h":"Streak","go":"GO!","go.btn":"Go","letsGo":"Let's go!","rematch":"Rematch?",
+  "map":"Map","homeT":"Back to the map (Esc)","cancel":"Cancel","close":"Close","done":"Done","skip":"Skip","back":"Back","next":"Next","retry":"Retry",
+  "on":"On","off":"Off","settings":"Settings","tour":"Tour","badges":"Badges","goal":"Today's goal","sk.h":"Streak","go":"GO!","letsGo":"Let's go!","rematch":"Rematch?",
   "days1":"{n} day","days":"{n} days",
   "fingers":["left pinky","left ring finger","left middle finger","left index finger","right index finger","right middle finger","right ring finger","right pinky","thumb"],
   "f.space":"Space: thumb","f.shiftL":" + Shift with your left pinky","f.shiftR":" + Shift with your right pinky",
@@ -1281,8 +1273,8 @@ I18N.en = {
   /* home */
   "h.streakT":"Streak: days in a row with today's goal reached","h.tourT":"Tour (?)","h.tourA":"Start the tour","h.week":"Streak: last 7 days",
   "h.wsave":"Reach today's goal to save your streak","h.toNext":"{x} XP to next level",
-  "tile.letters":"Letters","tile.review":"Review","kpi.tileW":"Your best run: speed in words per minute","kpi.tileA":"Your best run: keys typed right","st.time":"Time","kpi.timeAll":"Total time you practised","kpi.timeRun":"Time of this run","kpi.wpmBest":"Best speed in one run, in words per minute","kpi.wpmNow":"Speed now, in words per minute","kpi.wpmRun":"Speed in this run, in words per minute","kpi.accAvg":"Keys typed right: average of your last 10 runs","kpi.accRun":"Keys typed right in this run","kpi.starsAll":"All stars you earned on the chapters","kpi.starsRun":"Stars: 90% accuracy = 1, 96% = 2, 98% and the target speed = 3","kpi.starsCh":"Stars on this chapter: 90% = 1, 96% = 2, 98% and the target speed = 3","kpi.tile":"Your best run: speed and keys typed right",
-  "st.best":"Best WPM","st.acc":"Accuracy","st.accT":"Average of your last 10 runs","st.stars":"Stars",
+  "tile.letters":"Letters","tile.review":"Review","kpi.tileW":"Your best run: speed in words per minute","kpi.tileA":"Your best run: keys typed right","kpi.timeRun":"Time of this run","kpi.wpmBest":"Best speed in one run, in words per minute","kpi.wpmNow":"Speed now, in words per minute","kpi.wpmRun":"Speed in this run, in words per minute","kpi.accAvg":"Keys typed right: average of your last 10 runs","kpi.accRun":"Keys typed right in this run","kpi.starsAll":"All stars you earned on the chapters","kpi.starsRun":"Stars: 90% accuracy = 1, 96% = 2, 98% and the target speed = 3","kpi.starsCh":"Stars on this chapter: 90% = 1, 96% = 2, 98% and the target speed = 3",
+  "st.best":"Best WPM","st.acc":"Accuracy","st.stars":"Stars",
   "m.warm":"Daily warm-up","m.warmS":"1\u00a0minute · easy\u00a0words · no\u00a0score","m.daily":"Daily sentence","m.dailyS":"One new sentence each day",
   "m.cont":"Continue","m.race":"Race Keebo","m.raceS":"Beat the bot in a typing race","m.rain":"Word Rain","m.rainS":"Stop the meteors before they land",
   "m.mar":"Word Marathon","m.marS":"Type the ladder at your own pace. Stay ahead of Keebo","m.marRec":"stay ahead of Keebo",
@@ -1290,7 +1282,7 @@ I18N.en = {
   "m.boost":"Booster","m.boostN1":"{n} chapter can get more stars","m.boostN":"{n} chapters can get more stars","m.boostAll":"All chapters have ★★★ 🎉","m.boostLock":"Locked: get 1 star on a chapter first",
   "lock.ch1":"Locked: pass chapter 1 first","lock.bottom":"Locked: finish the Bottom Row first","map.target":"goal: {a}% accuracy",
   "hi.warm":"Hi {n}! Start the day with a 1-minute warm-up? ☀️","hi.daily":"Today's sentence is ready, {n}. One try counts! 📜",
-  "hi.goal":"Goal reached, {n}! 🌙 See you tomorrow. The games stay open, new chapters wait until tomorrow.","dw.h":"Hi {n}!","dw.warm":"Ready to warm up? One minute of easy words gets your fingers loose. Then all games open.","dw.ch1":"Ready for chapter 1? Put your fingers on F and J, and let's go.","dw.go":"Warm up","dw.goCh1":"Start chapter 1","dw.skip":"Skip","soft.cont":"🌙 Opens tomorrow","soft.toast":"New chapters open tomorrow. Replay a chapter or play a game!","soft.xp":"XP · 25%","hi.quiet":"It's late, {n}! 🌙 Quiet hours until 5:00: no XP, no stars. Time to sleep?","qh.say":"It's late{name}. 🌙 Sleep makes your fingers faster. No XP or stars now. See you tomorrow!","qh.xp":"XP · 🌙 quiet","qh.toast":"Quiet hours (23:00 to 5:00): no XP, stars or goal time. Sleep well! 🌙","qh.lock":"Quiet hours: new chapters open again after 5:00. 🌙","qh.cont":"🌙 Opens after 5:00","set.quiet":"Quiet hours","set.quietTxt":"From 23:00 to 5:00 there is no XP, no stars, no badges and no goal time. A new day starts at 5:00. On = test quiet hours now.","set.quietAuto":"Auto","set.quietOn":"On (test)","set.goalGo":"Reach today's goal","set.goalToast":"Today's goal is reached. New chapters wait until tomorrow.","hi.frozen":"Welcome back, {n}! Reach today's goal to save your streak. ❄️",
+  "hi.goal":"Goal reached, {n}! 🌙 See you tomorrow. The games stay open, new chapters wait until tomorrow.","dw.h":"Hi {n}!","dw.warm":"Ready to warm up? One minute of easy words gets your fingers loose. Then all games open.","dw.ch1":"Ready for chapter 1? Put your fingers on F and J, and let's go.","dw.go":"Warm up","dw.goCh1":"Start chapter 1","dw.skip":"Skip","soft.cont":"🌙 Opens tomorrow","soft.toast":"New chapters open tomorrow. Replay a chapter or play a game!","soft.xp":"XP · 25%","hi.quiet":"It's late, {n}! 🌙 Quiet hours until 5:00: no XP, no stars. Time to sleep?","qh.say":"It's late{name}. 🌙 Sleep makes your fingers faster. No XP or stars now. See you tomorrow!","qh.xp":"XP · 🌙 quiet","qh.toast":"Quiet hours (23:00 to 5:00): no XP, stars or goal time. Sleep well! 🌙","qh.lock":"Quiet hours: new chapters open again after 5:00. 🌙","qh.cont":"🌙 Opens after 5:00","set.goalToast":"Today's goal is reached. New chapters wait until tomorrow.","hi.frozen":"Welcome back, {n}! Reach today's goal to save your streak. ❄️",
   "hi.broken":"Welcome back, {n}! Let's start a new streak today. 🔥",
   "sk.risk":"at risk","sk.wd":["S","M","T","W","T","F","S"],"sk.tip":{goal:"Goal reached",saved:"Frozen, then saved",frozen:"Frozen",miss:"Missed",today:"Today"},
   "sk.ready":"❄ Freeze ready","sk.back":"❄ Freeze back in {d}",
@@ -1310,7 +1302,6 @@ I18N.en = {
   "r.accRec":"🎯 New accuracy record for this chapter!","r.tricky":"Tricky keys:","r.typed":"Your text","r.noMiss":"No mistakes. Wow! 💎",
   "les.s3":"PERFECT! Three stars! You're a typing machine! 🤖💜","les.s2":"Great job! Two stars. Want to go for three?",
   "les.s1":"Chapter passed! Slow and clean wins. Aim for {a}%.","les.s0":"Almost! Get 90% accuracy to pass. Go slower, and be precise.",
-  
   "les.next":"Next chapter →","les.blindTip":"Tip: try Blind mode in Settings!",
   "goal.done":"🎯 Goal reached, see you tomorrow!<small>10 minutes of practice today. Games stay open, with less XP. New chapters open tomorrow.</small>","goal.say":"Daily goal done{name}! 🎉 Same time tomorrow?",
   "lvl.up":"Level up!","lvl.newTitle":"New title: {t}","lvl.toNext":"{x} XP to level {l}","lvl.sayTitle":"Level {l}! You are now a <b>{t}</b>! 🤖💃","lvl.say":"Level {l}! Keep going! 🚀",
@@ -1348,7 +1339,7 @@ I18N.en = {
   "lv.fun":"Fun","lv.normal":"Normal","lv.challenge":"Super Challenge","lv.keeboStart":"Keebo starts at {w} WPM",
   "lv.metNormal":"Meteors at normal speed","lv.metSlower":"Meteors {p}% slower","lv.metFaster":"Meteors {p}% faster",
   "rec.of":"Record: {b} of {n}","rec.pts":"Record: {b}","rec.none":"No record yet","rec.new":"New record! 🏆",
-  /* longest word */
+  /* word marathon */
   "ll.h":"🏃 Word Marathon is locked","ll.txt":"Learn all the letters first. Get at least 1 star on each chapter up to the end of the Bottom Row. You still need {n}:",
   "lw.boss":"Boss word","lw.letters1":"{n} letter","lw.letters":"{n} letters","lw.ramp":"🐢 speeding up","lw.next":"Next word",
   "lw.sayMar":"Type the words at your own pace. I run the whole ladder without a stop. If I pass you, I win. My start pace is <b>{w} WPM</b>. Ready?",
@@ -1381,14 +1372,12 @@ I18N.en = {
   "k.typing":"While you type","k.stop":"Stop and go back to the map","k.again":"Start the same run again","k.escRain":"<kbd>Esc</kbd> in Word Rain",
   "k.letGo":"Let go of the current word","k.result":"Result","k.main":"Main button (next or retry)","k.mEsc":"<kbd>M</kbd> or <kbd>Esc</kbd>",
   "k.pop":"Pop-ups","k.pick":"Pick a choice in Race Keebo and Booster",
-  "set.gPlayer":"Player","set.gHelp":"Typing help","set.gSound":"Sounds","set.gGuide":"Help","set.gData":"Your data","set.gTest":"Test",
+  "set.gPlayer":"Player","set.gHelp":"Typing help","set.gSound":"Sounds","set.gGuide":"Help","set.gData":"Your data",
   "set.backup":"Backup","set.export":"Copy backup code","set.import":"Restore from code","set.reset":"Reset all","set.restore":"Restore",
   "set.resetSure":"Click again to delete ALL progress","set.copied":"Backup code copied. Paste it in a note or email.","set.copyBox":"Copy the code in the box (Ctrl+C).",
   "set.pastePh":"Paste your backup code here","set.restored":"Progress restored!","set.badCode":"That code does not work. Check that you copied all of it.",
-  "set.codes":"Chapter codes","set.codesTxt":"A code opens all chapters before it. Chapters from that chapter on are reset. Paste a code in \"Restore from code\", or click Go.",
-  "set.chOpen":"{c} is open ({l}).","set.newDay":"New day",
-  "set.newDayTxt":"Moves the saved dates back 1 day: the welcome, the warm-up and the daily sentence show again, today's goal starts at 0, the streak goes on. \"Reach today's goal\" sets today to 10 minutes.",
-  "set.newDayGo":"Start a new day","set.newDayToast":"New day! The welcome, the warm-up and the daily sentence are back.",
+  "set.chOpen":"{c} is open ({l}).",
+  "set.newDayToast":"New day! The welcome, the warm-up and the daily sentence are back.",
   "set.tour":"Show the tour again","set.tourHint":"or tap ❓ on the map",
   /* tour */
   "tour.go":"Let's type! ▶","tour.goA":"Start typing","tour.backT":"Back (←)","tour.nextT":"Next (→)",
@@ -1396,8 +1385,8 @@ I18N.en = {
 };
 I18N.nl = {
   "lang":"Taal","chapter":"Hoofdstuk","and":"en","space":"spatie","you":"Jij","player":"Speler","level":"Level","lv":"Lv","key":"Toets",
-  "map":"Kaart","backMap":"← Kaart","homeT":"Terug naar de kaart (Esc)","cancel":"Annuleren","close":"Sluiten","done":"Klaar","skip":"Overslaan","back":"Terug","next":"Volgende","retry":"Opnieuw",
-  "on":"Aan","off":"Uit","settings":"Instellingen","tour":"Rondleiding","badges":"Badges","goal":"Doel van vandaag","sk.h":"Reeks","go":"START!","go.btn":"Ga","letsGo":"Daar gaan we!","rematch":"Revanche?",
+  "map":"Kaart","homeT":"Terug naar de kaart (Esc)","cancel":"Annuleren","close":"Sluiten","done":"Klaar","skip":"Overslaan","back":"Terug","next":"Volgende","retry":"Opnieuw",
+  "on":"Aan","off":"Uit","settings":"Instellingen","tour":"Rondleiding","badges":"Badges","goal":"Doel van vandaag","sk.h":"Reeks","go":"START!","letsGo":"Daar gaan we!","rematch":"Revanche?",
   "days1":"{n} dag","days":"{n} dagen",
   "fingers":["linkerpink","linkerringvinger","linkermiddelvinger","linkerwijsvinger","rechterwijsvinger","rechtermiddelvinger","rechterringvinger","rechterpink","duim"],
   "f.space":"Spatie: duim","f.shiftL":" + Shift met je linkerpink","f.shiftR":" + Shift met je rechterpink",
@@ -1409,8 +1398,8 @@ I18N.nl = {
   "ob.detect":"Ik denk dat je {g} hebt. Pas het aan als ik me vergis.","ob.go":"Daar gaan we! →","kb.us":"VS","kb.usSub":"QWERTY, ook NL","kb.uk":"Brits","kb.it":"Italiaans","kb.be":"Belgisch","kb.fr":"Frans","kb.name":"{k} {f}",
   "h.streakT":"Reeks: dagen na elkaar met je doel gehaald","h.tourT":"Rondleiding (?)","h.tourA":"Start de rondleiding","h.week":"Reeks: laatste 7 dagen",
   "h.wsave":"Haal het doel van vandaag om je reeks te redden","h.toNext":"nog {x} XP tot het volgende level",
-  "tile.letters":"Letters","tile.review":"Herhaling","kpi.tileW":"Je beste run: snelheid in woorden per minuut","kpi.tileA":"Je beste run: juist getypte toetsen","st.time":"Tijd","kpi.timeAll":"Totale tijd die je oefende","kpi.timeRun":"Tijd van deze run","kpi.wpmBest":"Beste snelheid in één run, in woorden per minuut","kpi.wpmNow":"Snelheid nu, in woorden per minuut","kpi.wpmRun":"Snelheid in deze run, in woorden per minuut","kpi.accAvg":"Juist getypte toetsen: gemiddelde van je laatste 10 runs","kpi.accRun":"Juist getypte toetsen in deze run","kpi.starsAll":"Alle sterren die je in de hoofdstukken haalde","kpi.starsRun":"Sterren: 90% precisie = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.starsCh":"Sterren voor dit hoofdstuk: 90% = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.tile":"Je beste run: snelheid en juist getypte toetsen",
-  "st.best":"Beste WPM","st.acc":"Precisie","st.accT":"Gemiddelde van je laatste 10 runs","st.stars":"Sterren",
+  "tile.letters":"Letters","tile.review":"Herhaling","kpi.tileW":"Je beste run: snelheid in woorden per minuut","kpi.tileA":"Je beste run: juist getypte toetsen","kpi.timeRun":"Tijd van deze run","kpi.wpmBest":"Beste snelheid in één run, in woorden per minuut","kpi.wpmNow":"Snelheid nu, in woorden per minuut","kpi.wpmRun":"Snelheid in deze run, in woorden per minuut","kpi.accAvg":"Juist getypte toetsen: gemiddelde van je laatste 10 runs","kpi.accRun":"Juist getypte toetsen in deze run","kpi.starsAll":"Alle sterren die je in de hoofdstukken haalde","kpi.starsRun":"Sterren: 90% precisie = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.starsCh":"Sterren voor dit hoofdstuk: 90% = 1, 96% = 2, 98% en de doelsnelheid = 3",
+  "st.best":"Beste WPM","st.acc":"Precisie","st.stars":"Sterren",
   "m.warm":"Dagelijkse opwarming","m.warmS":"1\u00a0minuut · makkelijke\u00a0woorden · geen\u00a0score","m.daily":"Zin van de dag","m.dailyS":"Elke dag een nieuwe zin",
   "m.cont":"Verder","m.race":"Race tegen Keebo","m.raceS":"Versla de robot in een typrace","m.rain":"Woordenregen","m.rainS":"Stop de meteoren voor ze landen",
   "m.mar":"Woordmarathon","m.marS":"Typ de ladder in je eigen tempo. Blijf Keebo voor","m.marRec":"blijf Keebo voor",
@@ -1418,7 +1407,7 @@ I18N.nl = {
   "m.boost":"Booster","m.boostN1":"{n} hoofdstuk kan meer sterren krijgen","m.boostN":"{n} hoofdstukken kunnen meer sterren krijgen","m.boostAll":"Alle hoofdstukken hebben ★★★ 🎉","m.boostLock":"Op slot: haal eerst 1 ster op een hoofdstuk",
   "lock.ch1":"Op slot: haal eerst hoofdstuk 1","lock.bottom":"Op slot: werk eerst de onderste rij af","map.target":"doel: {a}% nauwkeurig",
   "hi.warm":"Hoi {n}! Begin de dag met 1 minuut opwarmen? ☀️","hi.daily":"De zin van vandaag is klaar, {n}. Eén poging telt! 📜",
-  "hi.goal":"Doel gehaald, {n}! 🌙 Tot morgen. De spellen blijven open, nieuwe hoofdstukken wachten tot morgen.","dw.h":"Hoi {n}!","dw.warm":"Klaar om op te warmen? Eén minuut makkelijke woorden maakt je vingers los. Daarna gaan alle spellen open.","dw.ch1":"Klaar voor hoofdstuk 1? Zet je vingers op F en J, en we gaan.","dw.go":"Opwarmen","dw.goCh1":"Start hoofdstuk 1","dw.skip":"Overslaan","soft.cont":"🌙 Morgen open","soft.toast":"Nieuwe hoofdstukken gaan morgen open. Speel een hoofdstuk opnieuw of speel een spel!","soft.xp":"XP · 25%","hi.quiet":"Het is laat, {n}! 🌙 Stille uren tot 5:00: geen XP, geen sterren. Tijd om te slapen?","qh.say":"Het is laat{name}. 🌙 Slaap maakt je vingers sneller. Nu geen XP of sterren. Tot morgen!","qh.xp":"XP · 🌙 stil","qh.toast":"Stille uren (23:00 tot 5:00): geen XP, sterren of doeltijd. Slaap lekker! 🌙","qh.lock":"Stille uren: nieuwe hoofdstukken gaan weer open na 5:00. 🌙","qh.cont":"🌙 Open na 5:00","set.quiet":"Stille uren","set.quietTxt":"Van 23:00 tot 5:00 is er geen XP, geen sterren, geen badges en geen doeltijd. Een nieuwe dag start om 5:00. Aan = test de stille uren nu.","set.quietAuto":"Auto","set.quietOn":"Aan (test)","set.goalGo":"Haal het doel van vandaag","set.goalToast":"Het doel van vandaag is gehaald. Nieuwe hoofdstukken wachten tot morgen.","hi.frozen":"Welkom terug, {n}! Haal het doel van vandaag om je reeks te redden. ❄️",
+  "hi.goal":"Doel gehaald, {n}! 🌙 Tot morgen. De spellen blijven open, nieuwe hoofdstukken wachten tot morgen.","dw.h":"Hoi {n}!","dw.warm":"Klaar om op te warmen? Eén minuut makkelijke woorden maakt je vingers los. Daarna gaan alle spellen open.","dw.ch1":"Klaar voor hoofdstuk 1? Zet je vingers op F en J, en we gaan.","dw.go":"Opwarmen","dw.goCh1":"Start hoofdstuk 1","dw.skip":"Overslaan","soft.cont":"🌙 Morgen open","soft.toast":"Nieuwe hoofdstukken gaan morgen open. Speel een hoofdstuk opnieuw of speel een spel!","soft.xp":"XP · 25%","hi.quiet":"Het is laat, {n}! 🌙 Stille uren tot 5:00: geen XP, geen sterren. Tijd om te slapen?","qh.say":"Het is laat{name}. 🌙 Slaap maakt je vingers sneller. Nu geen XP of sterren. Tot morgen!","qh.xp":"XP · 🌙 stil","qh.toast":"Stille uren (23:00 tot 5:00): geen XP, sterren of doeltijd. Slaap lekker! 🌙","qh.lock":"Stille uren: nieuwe hoofdstukken gaan weer open na 5:00. 🌙","qh.cont":"🌙 Open na 5:00","set.goalToast":"Het doel van vandaag is gehaald. Nieuwe hoofdstukken wachten tot morgen.","hi.frozen":"Welkom terug, {n}! Haal het doel van vandaag om je reeks te redden. ❄️",
   "hi.broken":"Welkom terug, {n}! Start vandaag een nieuwe reeks. 🔥",
   "sk.risk":"in gevaar","sk.wd":["Z","M","D","W","D","V","Z"],"sk.tip":{goal:"Doel gehaald",saved:"Bevroren, dan gered",frozen:"Bevroren",miss:"Gemist",today:"Vandaag"},
   "sk.ready":"❄ Bevriezing klaar","sk.back":"❄ Bevriezing terug over {d}",
@@ -1435,7 +1424,6 @@ I18N.nl = {
   "r.accRec":"🎯 Nieuw precisierecord voor dit hoofdstuk!","r.tricky":"Lastige toetsen:","r.typed":"Jouw tekst","r.noMiss":"Geen fouten. Wauw! 💎",
   "les.s3":"PERFECT! Drie sterren! Je bent een typmachine! 🤖💜","les.s2":"Goed gedaan! Twee sterren. Ga je voor drie?",
   "les.s1":"Hoofdstuk gehaald! Rustig en juist wint. Mik op {a}%.","les.s0":"Bijna! Haal 90% nauwkeurigheid om door te gaan. Ga trager en typ precies.",
-  
   "les.next":"Volgend hoofdstuk →","les.blindTip":"Tip: probeer de blinde modus in Instellingen!",
   "goal.done":"🎯 Doel gehaald, tot morgen!<small>10 minuten geoefend vandaag. De spellen blijven open, met minder XP. Nieuwe hoofdstukken gaan morgen open.</small>","goal.say":"Dagdoel gehaald{name}! 🎉 Morgen weer?",
   "lvl.up":"Level omhoog!","lvl.newTitle":"Nieuwe titel: {t}","lvl.toNext":"nog {x} XP tot level {l}","lvl.sayTitle":"Level {l}! Je bent nu een <b>{t}</b>! 🤖💃","lvl.say":"Level {l}! Ga zo door! 🚀",
@@ -1495,14 +1483,12 @@ I18N.nl = {
   "k.typing":"Tijdens het typen","k.stop":"Stop en ga terug naar de kaart","k.again":"Start dezelfde run opnieuw","k.escRain":"<kbd>Esc</kbd> in Woordenregen",
   "k.letGo":"Laat het huidige woord los","k.result":"Resultaat","k.main":"Hoofdknop (volgende of opnieuw)","k.mEsc":"<kbd>M</kbd> of <kbd>Esc</kbd>",
   "k.pop":"Pop-ups","k.pick":"Kies in Race tegen Keebo en Booster",
-  "set.gPlayer":"Speler","set.gHelp":"Typhulp","set.gSound":"Geluid","set.gGuide":"Hulp","set.gData":"Je gegevens","set.gTest":"Test",
+  "set.gPlayer":"Speler","set.gHelp":"Typhulp","set.gSound":"Geluid","set.gGuide":"Hulp","set.gData":"Je gegevens",
   "set.backup":"Back-up","set.export":"Kopieer back-upcode","set.import":"Herstel met code","set.reset":"Alles wissen","set.restore":"Herstel",
   "set.resetSure":"Klik nog eens om ALLE voortgang te wissen","set.copied":"Back-upcode gekopieerd. Plak hem in een notitie of mail.","set.copyBox":"Kopieer de code in het vak (Ctrl+C).",
   "set.pastePh":"Plak hier je back-upcode","set.restored":"Voortgang hersteld!","set.badCode":"Die code werkt niet. Kijk of je alles gekopieerd hebt.",
-  "set.codes":"Hoofdstukcodes","set.codesTxt":"Een code opent alle hoofdstukken ervoor. Vanaf dat hoofdstuk begint alles opnieuw. Plak een code in \"Herstel met code\", of klik op Ga.",
-  "set.chOpen":"{c} is open ({l}).","set.newDay":"Nieuwe dag",
-  "set.newDayTxt":"Zet de bewaarde datums 1 dag terug: het welkom, de opwarming en de zin van de dag komen terug, het dagdoel start op 0, de reeks loopt door. \"Haal het doel van vandaag\" zet vandaag op 10 minuten.",
-  "set.newDayGo":"Start een nieuwe dag","set.newDayToast":"Nieuwe dag! Het welkom, de opwarming en de zin van de dag zijn terug.",
+  "set.chOpen":"{c} is open ({l}).",
+  "set.newDayToast":"Nieuwe dag! Het welkom, de opwarming en de zin van de dag zijn terug.",
   "set.tour":"Toon de rondleiding opnieuw","set.tourHint":"of tik op ❓ op de kaart",
   "tour.go":"Typen maar! ▶","tour.goA":"Begin met typen","tour.backT":"Terug (←)","tour.nextT":"Volgende (→)",
   "lay.warn":"⌨️ Je toetsenbord lijkt <b>{g}</b>, maar de app staat op {a}.","lay.later":"Niet nu","lay.fix":"Wissel",
@@ -1542,8 +1528,8 @@ I18N.nl = {
 };
 I18N.fr = {
   "lang":"Langue","chapter":"Chapitre","and":"et","space":"espace","you":"Toi","player":"Joueur","level":"Niveau","lv":"Niv.","key":"Touche",
-  "map":"Carte","backMap":"← Carte","homeT":"Retour à la carte (Esc)","cancel":"Annuler","close":"Fermer","done":"OK","skip":"Passer","back":"Retour","next":"Suivant","retry":"Recommencer",
-  "on":"Oui","off":"Non","settings":"Réglages","tour":"Visite","badges":"Badges","goal":"Objectif du jour","sk.h":"Série","go":"PARTEZ !","go.btn":"Aller","letsGo":"C'est parti !","rematch":"Revanche ?",
+  "map":"Carte","homeT":"Retour à la carte (Esc)","cancel":"Annuler","close":"Fermer","done":"OK","skip":"Passer","back":"Retour","next":"Suivant","retry":"Recommencer",
+  "on":"Oui","off":"Non","settings":"Réglages","tour":"Visite","badges":"Badges","goal":"Objectif du jour","sk.h":"Série","go":"PARTEZ !","letsGo":"C'est parti !","rematch":"Revanche ?",
   "days1":"{n} jour","days":"{n} jours",
   "fingers":["auriculaire gauche","annulaire gauche","majeur gauche","index gauche","index droit","majeur droit","annulaire droit","auriculaire droit","pouce"],
   "f.space":"Espace : pouce","f.shiftL":" + Maj avec ton auriculaire gauche","f.shiftR":" + Maj avec ton auriculaire droit",
@@ -1555,8 +1541,8 @@ I18N.fr = {
   "ob.detect":"Je pense que tu as un {g}. Change-le si je me trompe.","ob.go":"C'est parti ! →","kb.us":"américain","kb.usSub":"QWERTY, aussi NL","kb.uk":"britannique","kb.it":"italien","kb.be":"belge","kb.fr":"français","kb.name":"{f} {k}",
   "h.streakT":"Série : jours d'affilée avec l'objectif atteint","h.tourT":"Visite (?)","h.tourA":"Lancer la visite","h.week":"Série : 7 derniers jours",
   "h.wsave":"Atteins l'objectif du jour pour sauver ta série","h.toNext":"encore {x} XP jusqu'au niveau suivant",
-  "tile.letters":"Lettres","tile.review":"Révision","kpi.tileW":"Ta meilleure partie : vitesse en mots par minute","kpi.tileA":"Ta meilleure partie : touches justes","st.time":"Temps","kpi.timeAll":"Temps total d'entraînement","kpi.timeRun":"Temps de cette partie","kpi.wpmBest":"Meilleure vitesse en une partie, en mots par minute","kpi.wpmNow":"Vitesse actuelle, en mots par minute","kpi.wpmRun":"Vitesse de cette partie, en mots par minute","kpi.accAvg":"Touches justes : moyenne de tes 10 dernières parties","kpi.accRun":"Touches justes dans cette partie","kpi.starsAll":"Toutes les étoiles gagnées dans les chapitres","kpi.starsRun":"Étoiles : 90 % de précision = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.starsCh":"Étoiles de ce chapitre : 90 % = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.tile":"Ta meilleure partie : vitesse et touches justes",
-  "st.best":"Meilleur WPM","st.acc":"Précision","st.accT":"Moyenne de tes 10 dernières parties","st.stars":"Étoiles",
+  "tile.letters":"Lettres","tile.review":"Révision","kpi.tileW":"Ta meilleure partie : vitesse en mots par minute","kpi.tileA":"Ta meilleure partie : touches justes","kpi.timeRun":"Temps de cette partie","kpi.wpmBest":"Meilleure vitesse en une partie, en mots par minute","kpi.wpmNow":"Vitesse actuelle, en mots par minute","kpi.wpmRun":"Vitesse de cette partie, en mots par minute","kpi.accAvg":"Touches justes : moyenne de tes 10 dernières parties","kpi.accRun":"Touches justes dans cette partie","kpi.starsAll":"Toutes les étoiles gagnées dans les chapitres","kpi.starsRun":"Étoiles : 90 % de précision = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.starsCh":"Étoiles de ce chapitre : 90 % = 1, 96 % = 2, 98 % et la vitesse cible = 3",
+  "st.best":"Meilleur WPM","st.acc":"Précision","st.stars":"Étoiles",
   "m.warm":"Échauffement du jour","m.warmS":"1\u00a0minute · mots\u00a0faciles · sans\u00a0score","m.daily":"Phrase du jour","m.dailyS":"Une nouvelle phrase chaque jour",
   "m.cont":"Continuer","m.race":"Course contre Keebo","m.raceS":"Bats le robot dans une course de frappe","m.rain":"Pluie de mots","m.rainS":"Arrête les météores avant qu'ils tombent",
   "m.mar":"Marathon de mots","m.marS":"Tape l'échelle à ton rythme. Garde ton avance sur Keebo","m.marRec":"garde ton avance sur Keebo",
@@ -1564,7 +1550,7 @@ I18N.fr = {
   "m.boost":"Booster","m.boostN1":"{n} chapitre peut gagner des étoiles","m.boostN":"{n} chapitres peuvent gagner des étoiles","m.boostAll":"Tous les chapitres ont ★★★ 🎉","m.boostLock":"Verrouillé : gagne d'abord 1 étoile sur un chapitre",
   "lock.ch1":"Verrouillé : réussis d'abord le chapitre 1","lock.bottom":"Verrouillé : termine d'abord la rangée du bas","map.target":"objectif : {a} % de précision",
   "hi.warm":"Salut {n} ! On commence la journée par 1 minute d'échauffement ? ☀️","hi.daily":"La phrase du jour est prête, {n}. Un seul essai compte ! 📜",
-  "hi.goal":"Objectif atteint, {n} ! 🌙 À demain. Les jeux restent ouverts, les nouveaux chapitres attendent demain.","dw.h":"Salut {n} !","dw.warm":"Prêt pour l'échauffement ? Une minute de mots faciles pour délier tes doigts. Ensuite, tous les jeux s'ouvrent.","dw.ch1":"Prêt pour le chapitre 1 ? Mets tes doigts sur F et J, et c'est parti.","dw.go":"S'échauffer","dw.goCh1":"Commencer le chapitre 1","dw.skip":"Passer","soft.cont":"🌙 Ouvre demain","soft.toast":"Les nouveaux chapitres s'ouvrent demain. Rejoue un chapitre ou joue à un jeu !","soft.xp":"XP · 25 %","hi.quiet":"Il est tard, {n} ! 🌙 Heures calmes jusqu'à 5:00 : pas d'XP, pas d'étoiles. C'est l'heure de dormir ?","qh.say":"Il est tard{name}. 🌙 Le sommeil rend tes doigts plus rapides. Pas d'XP ni d'étoiles maintenant. À demain !","qh.xp":"XP · 🌙 calme","qh.toast":"Heures calmes (23:00 à 5:00) : pas d'XP, d'étoiles ni de temps pour l'objectif. Dors bien ! 🌙","qh.lock":"Heures calmes : les nouveaux chapitres rouvrent après 5:00. 🌙","qh.cont":"🌙 Ouvre après 5:00","set.quiet":"Heures calmes","set.quietTxt":"De 23:00 à 5:00, pas d'XP, pas d'étoiles, pas de badges et pas de temps pour l'objectif. Un nouveau jour commence à 5:00. Activé = tester les heures calmes maintenant.","set.quietAuto":"Auto","set.quietOn":"Activé (test)","set.goalGo":"Atteindre l'objectif du jour","set.goalToast":"L'objectif du jour est atteint. Les nouveaux chapitres attendent demain.","hi.frozen":"Re-bonjour, {n} ! Atteins l'objectif du jour pour sauver ta série. ❄️",
+  "hi.goal":"Objectif atteint, {n} ! 🌙 À demain. Les jeux restent ouverts, les nouveaux chapitres attendent demain.","dw.h":"Salut {n} !","dw.warm":"Prêt pour l'échauffement ? Une minute de mots faciles pour délier tes doigts. Ensuite, tous les jeux s'ouvrent.","dw.ch1":"Prêt pour le chapitre 1 ? Mets tes doigts sur F et J, et c'est parti.","dw.go":"S'échauffer","dw.goCh1":"Commencer le chapitre 1","dw.skip":"Passer","soft.cont":"🌙 Ouvre demain","soft.toast":"Les nouveaux chapitres s'ouvrent demain. Rejoue un chapitre ou joue à un jeu !","soft.xp":"XP · 25 %","hi.quiet":"Il est tard, {n} ! 🌙 Heures calmes jusqu'à 5:00 : pas d'XP, pas d'étoiles. C'est l'heure de dormir ?","qh.say":"Il est tard{name}. 🌙 Le sommeil rend tes doigts plus rapides. Pas d'XP ni d'étoiles maintenant. À demain !","qh.xp":"XP · 🌙 calme","qh.toast":"Heures calmes (23:00 à 5:00) : pas d'XP, d'étoiles ni de temps pour l'objectif. Dors bien ! 🌙","qh.lock":"Heures calmes : les nouveaux chapitres rouvrent après 5:00. 🌙","qh.cont":"🌙 Ouvre après 5:00","set.goalToast":"L'objectif du jour est atteint. Les nouveaux chapitres attendent demain.","hi.frozen":"Re-bonjour, {n} ! Atteins l'objectif du jour pour sauver ta série. ❄️",
   "hi.broken":"Re-bonjour, {n} ! On commence une nouvelle série aujourd'hui. 🔥",
   "sk.risk":"en danger","sk.wd":["D","L","M","M","J","V","S"],"sk.tip":{goal:"Objectif atteint",saved:"Gelé, puis sauvé",frozen:"Gelé",miss:"Manqué",today:"Aujourd'hui"},
   "sk.ready":"❄ Gel prêt","sk.back":"❄ Gel de retour dans {d}",
@@ -1581,7 +1567,6 @@ I18N.fr = {
   "r.accRec":"🎯 Nouveau record de précision pour ce chapitre !","r.tricky":"Touches difficiles :","r.typed":"Ton texte","r.noMiss":"Aucune faute. Waouh ! 💎",
   "les.s3":"PARFAIT ! Trois étoiles ! Tu es une machine à écrire ! 🤖💜","les.s2":"Bravo ! Deux étoiles. Tu tentes les trois ?",
   "les.s1":"Chapitre réussi ! Lent et précis, c'est gagné. Vise {a} %.","les.s0":"Presque ! Il faut 90 % de précision pour réussir. Va plus lentement et sois précis.",
-  
   "les.next":"Chapitre suivant →","les.blindTip":"Astuce : essaie le mode aveugle dans les Réglages !",
   "goal.done":"🎯 Objectif atteint, à demain !<small>10 minutes d'entraînement aujourd'hui. Les jeux restent ouverts, avec moins d'XP. Les nouveaux chapitres s'ouvrent demain.</small>","goal.say":"Objectif du jour atteint{name} ! 🎉 À demain, même heure ?",
   "lvl.up":"Niveau supérieur !","lvl.newTitle":"Nouveau titre : {t}","lvl.toNext":"encore {x} XP jusqu'au niveau {l}","lvl.sayTitle":"Niveau {l} ! Tu es maintenant <b>{t}</b> ! 🤖💃","lvl.say":"Niveau {l} ! Continue ! 🚀",
@@ -1641,14 +1626,12 @@ I18N.fr = {
   "k.typing":"Pendant la frappe","k.stop":"Arrêter et revenir à la carte","k.again":"Relancer la même partie","k.escRain":"<kbd>Échap</kbd> dans Pluie de mots",
   "k.letGo":"Lâcher le mot en cours","k.result":"Résultat","k.main":"Bouton principal (suivant ou recommencer)","k.mEsc":"<kbd>M</kbd> ou <kbd>Échap</kbd>",
   "k.pop":"Fenêtres","k.pick":"Choisir dans Course contre Keebo et Booster",
-  "set.gPlayer":"Joueur","set.gHelp":"Aide à la frappe","set.gSound":"Sons","set.gGuide":"Aide","set.gData":"Tes données","set.gTest":"Test",
+  "set.gPlayer":"Joueur","set.gHelp":"Aide à la frappe","set.gSound":"Sons","set.gGuide":"Aide","set.gData":"Tes données",
   "set.backup":"Sauvegarde","set.export":"Copier le code de sauvegarde","set.import":"Restaurer avec un code","set.reset":"Tout effacer","set.restore":"Restaurer",
   "set.resetSure":"Clique encore pour effacer TOUTE la progression","set.copied":"Code copié. Colle-le dans une note ou un e-mail.","set.copyBox":"Copie le code dans la case (Ctrl+C).",
   "set.pastePh":"Colle ici ton code de sauvegarde","set.restored":"Progression restaurée !","set.badCode":"Ce code ne marche pas. Vérifie que tu as tout copié.",
-  "set.codes":"Codes de chapitre","set.codesTxt":"Un code ouvre tous les chapitres avant lui. À partir de ce chapitre, tout recommence. Colle un code dans \"Restaurer avec un code\", ou clique sur Aller.",
-  "set.chOpen":"{c} est ouvert ({l}).","set.newDay":"Nouveau jour",
-  "set.newDayTxt":"Recule les dates enregistrées d'1 jour : l'accueil, l'échauffement et la phrase du jour reviennent, l'objectif du jour repart de 0, la série continue. « Atteindre l'objectif du jour » met aujourd'hui à 10 minutes.",
-  "set.newDayGo":"Commencer un nouveau jour","set.newDayToast":"Nouveau jour ! L'accueil, l'échauffement et la phrase du jour sont de retour.",
+  "set.chOpen":"{c} est ouvert ({l}).",
+  "set.newDayToast":"Nouveau jour ! L'accueil, l'échauffement et la phrase du jour sont de retour.",
   "set.tour":"Revoir la visite","set.tourHint":"ou touche ❓ sur la carte",
   "tour.go":"On tape ! ▶","tour.goA":"Commencer à taper","tour.backT":"Retour (←)","tour.nextT":"Suivant (→)",
   "lay.warn":"⌨️ Ton clavier ressemble à un <b>{g}</b>, mais l'appli est réglée sur {a}.","lay.later":"Pas maintenant","lay.fix":"Changer",
@@ -1688,8 +1671,8 @@ I18N.fr = {
 };
 I18N.it = {
   "lang":"Lingua","chapter":"Capitolo","and":"e","space":"spazio","you":"Tu","player":"Giocatore","level":"Livello","lv":"Liv.","key":"Tasto",
-  "map":"Mappa","backMap":"← Mappa","homeT":"Torna alla mappa (Esc)","cancel":"Annulla","close":"Chiudi","done":"Fatto","skip":"Salta","back":"Indietro","next":"Avanti","retry":"Riprova",
-  "on":"Sì","off":"No","settings":"Impostazioni","tour":"Tour","badges":"Medaglie","goal":"Obiettivo di oggi","sk.h":"Serie","go":"VIA!","go.btn":"Vai","letsGo":"Andiamo!","rematch":"Rivincita?",
+  "map":"Mappa","homeT":"Torna alla mappa (Esc)","cancel":"Annulla","close":"Chiudi","done":"Fatto","skip":"Salta","back":"Indietro","next":"Avanti","retry":"Riprova",
+  "on":"Sì","off":"No","settings":"Impostazioni","tour":"Tour","badges":"Medaglie","goal":"Obiettivo di oggi","sk.h":"Serie","go":"VIA!","letsGo":"Andiamo!","rematch":"Rivincita?",
   "days1":"{n} giorno","days":"{n} giorni",
   "fingers":["mignolo sinistro","anulare sinistro","medio sinistro","indice sinistro","indice destro","medio destro","anulare destro","mignolo destro","pollice"],
   "f.space":"Spazio: pollice","f.shiftL":" + Maiusc con il mignolo sinistro","f.shiftR":" + Maiusc con il mignolo destro",
@@ -1701,8 +1684,8 @@ I18N.it = {
   "ob.detect":"Penso che tu abbia una {g}. Cambiala se sbaglio.","ob.go":"Andiamo! →","kb.us":"americana","kb.usSub":"QWERTY, anche NL","kb.uk":"britannica","kb.it":"italiana","kb.be":"belga","kb.fr":"francese","kb.name":"{f} {k}",
   "h.streakT":"Serie: giorni di fila con l'obiettivo raggiunto","h.tourT":"Tour (?)","h.tourA":"Avvia il tour","h.week":"Serie: ultimi 7 giorni",
   "h.wsave":"Raggiungi l'obiettivo di oggi per salvare la serie","h.toNext":"ancora {x} XP al prossimo livello",
-  "tile.letters":"Lettere","tile.review":"Ripasso","kpi.tileW":"La tua partita migliore: velocità in parole al minuto","kpi.tileA":"La tua partita migliore: tasti giusti","st.time":"Tempo","kpi.timeAll":"Tempo totale di pratica","kpi.timeRun":"Tempo di questa partita","kpi.wpmBest":"Velocità migliore in una partita, in parole al minuto","kpi.wpmNow":"Velocità adesso, in parole al minuto","kpi.wpmRun":"Velocità in questa partita, in parole al minuto","kpi.accAvg":"Tasti giusti: media delle tue ultime 10 partite","kpi.accRun":"Tasti giusti in questa partita","kpi.starsAll":"Tutte le stelle vinte nei capitoli","kpi.starsRun":"Stelle: 90% di precisione = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.starsCh":"Stelle di questo capitolo: 90% = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.tile":"La tua partita migliore: velocità e tasti giusti",
-  "st.best":"WPM migliore","st.acc":"Precisione","st.accT":"Media delle tue ultime 10 partite","st.stars":"Stelle",
+  "tile.letters":"Lettere","tile.review":"Ripasso","kpi.tileW":"La tua partita migliore: velocità in parole al minuto","kpi.tileA":"La tua partita migliore: tasti giusti","kpi.timeRun":"Tempo di questa partita","kpi.wpmBest":"Velocità migliore in una partita, in parole al minuto","kpi.wpmNow":"Velocità adesso, in parole al minuto","kpi.wpmRun":"Velocità in questa partita, in parole al minuto","kpi.accAvg":"Tasti giusti: media delle tue ultime 10 partite","kpi.accRun":"Tasti giusti in questa partita","kpi.starsAll":"Tutte le stelle vinte nei capitoli","kpi.starsRun":"Stelle: 90% di precisione = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.starsCh":"Stelle di questo capitolo: 90% = 1, 96% = 2, 98% e la velocità obiettivo = 3",
+  "st.best":"WPM migliore","st.acc":"Precisione","st.stars":"Stelle",
   "m.warm":"Riscaldamento del giorno","m.warmS":"1\u00a0minuto · parole\u00a0facili · senza\u00a0punteggio","m.daily":"Frase del giorno","m.dailyS":"Una frase nuova ogni giorno",
   "m.cont":"Continua","m.race":"Gara con Keebo","m.raceS":"Batti il robot in una gara di scrittura","m.rain":"Pioggia di parole","m.rainS":"Ferma i meteoriti prima che cadano",
   "m.mar":"Maratona di parole","m.marS":"Scrivi la scala al tuo ritmo. Resta davanti a Keebo","m.marRec":"resta davanti a Keebo",
@@ -1710,7 +1693,7 @@ I18N.it = {
   "m.boost":"Booster","m.boostN1":"{n} capitolo può avere più stelle","m.boostN":"{n} capitoli possono avere più stelle","m.boostAll":"Tutti i capitoli hanno ★★★ 🎉","m.boostLock":"Bloccato: prendi prima 1 stella in un capitolo",
   "lock.ch1":"Bloccato: supera prima il capitolo 1","lock.bottom":"Bloccato: finisci prima la fila in basso","map.target":"obiettivo: {a}% di precisione",
   "hi.warm":"Ciao {n}! Iniziamo la giornata con 1 minuto di riscaldamento? ☀️","hi.daily":"La frase di oggi è pronta, {n}. Conta un solo tentativo! 📜",
-  "hi.goal":"Obiettivo raggiunto, {n}! 🌙 A domani. I giochi restano aperti, i nuovi capitoli aspettano domani.","dw.h":"Ciao {n}!","dw.warm":"Pronto per il riscaldamento? Un minuto di parole facili scioglie le dita. Poi si aprono tutti i giochi.","dw.ch1":"Pronto per il capitolo 1? Metti le dita su F e J, e via.","dw.go":"Riscaldamento","dw.goCh1":"Inizia il capitolo 1","dw.skip":"Salta","soft.cont":"🌙 Apre domani","soft.toast":"I nuovi capitoli si aprono domani. Rigioca un capitolo o fai un gioco!","soft.xp":"XP · 25%","hi.quiet":"È tardi, {n}! 🌙 Ore tranquille fino alle 5:00: niente XP, niente stelle. Ora di dormire?","qh.say":"È tardi{name}. 🌙 Il sonno rende le dita più veloci. Ora niente XP né stelle. A domani!","qh.xp":"XP · 🌙 tranquillo","qh.toast":"Ore tranquille (23:00-5:00): niente XP, stelle o tempo per l'obiettivo. Dormi bene! 🌙","qh.lock":"Ore tranquille: i nuovi capitoli si riaprono dopo le 5:00. 🌙","qh.cont":"🌙 Apre dopo le 5:00","set.quiet":"Ore tranquille","set.quietTxt":"Dalle 23:00 alle 5:00 niente XP, niente stelle, niente badge e niente tempo per l'obiettivo. Un nuovo giorno inizia alle 5:00. Attivo = prova ora le ore tranquille.","set.quietAuto":"Auto","set.quietOn":"Attivo (test)","set.goalGo":"Raggiungi l'obiettivo di oggi","set.goalToast":"L'obiettivo di oggi è raggiunto. I nuovi capitoli aspettano domani.","hi.frozen":"Bentornato, {n}! Raggiungi l'obiettivo di oggi per salvare la serie. ❄️",
+  "hi.goal":"Obiettivo raggiunto, {n}! 🌙 A domani. I giochi restano aperti, i nuovi capitoli aspettano domani.","dw.h":"Ciao {n}!","dw.warm":"Pronto per il riscaldamento? Un minuto di parole facili scioglie le dita. Poi si aprono tutti i giochi.","dw.ch1":"Pronto per il capitolo 1? Metti le dita su F e J, e via.","dw.go":"Riscaldamento","dw.goCh1":"Inizia il capitolo 1","dw.skip":"Salta","soft.cont":"🌙 Apre domani","soft.toast":"I nuovi capitoli si aprono domani. Rigioca un capitolo o fai un gioco!","soft.xp":"XP · 25%","hi.quiet":"È tardi, {n}! 🌙 Ore tranquille fino alle 5:00: niente XP, niente stelle. Ora di dormire?","qh.say":"È tardi{name}. 🌙 Il sonno rende le dita più veloci. Ora niente XP né stelle. A domani!","qh.xp":"XP · 🌙 tranquillo","qh.toast":"Ore tranquille (23:00-5:00): niente XP, stelle o tempo per l'obiettivo. Dormi bene! 🌙","qh.lock":"Ore tranquille: i nuovi capitoli si riaprono dopo le 5:00. 🌙","qh.cont":"🌙 Apre dopo le 5:00","set.goalToast":"L'obiettivo di oggi è raggiunto. I nuovi capitoli aspettano domani.","hi.frozen":"Bentornato, {n}! Raggiungi l'obiettivo di oggi per salvare la serie. ❄️",
   "hi.broken":"Bentornato, {n}! Oggi iniziamo una nuova serie. 🔥",
   "sk.risk":"a rischio","sk.wd":["D","L","M","M","G","V","S"],"sk.tip":{goal:"Obiettivo raggiunto",saved:"Congelato, poi salvato",frozen:"Congelato",miss:"Mancato",today:"Oggi"},
   "sk.ready":"❄ Congelamento pronto","sk.back":"❄ Congelamento di nuovo tra {d}",
@@ -1727,7 +1710,6 @@ I18N.it = {
   "r.accRec":"🎯 Nuovo record di precisione per questo capitolo!","r.tricky":"Tasti difficili:","r.typed":"Il tuo testo","r.noMiss":"Nessun errore. Wow! 💎",
   "les.s3":"PERFETTO! Tre stelle! Sei una macchina da scrivere! 🤖💜","les.s2":"Bravo! Due stelle. Provi a prenderne tre?",
   "les.s1":"Capitolo superato! Piano e preciso vince. Punta al {a}%.","les.s0":"Quasi! Serve il 90% di precisione per passare. Vai più piano e sii preciso.",
-  
   "les.next":"Capitolo successivo →","les.blindTip":"Consiglio: prova la modalità cieca nelle Impostazioni!",
   "goal.done":"🎯 Obiettivo raggiunto, a domani!<small>10 minuti di pratica oggi. I giochi restano aperti, con meno XP. I nuovi capitoli si aprono domani.</small>","goal.say":"Obiettivo del giorno raggiunto{name}! 🎉 Domani alla stessa ora?",
   "lvl.up":"Livello su!","lvl.newTitle":"Nuovo titolo: {t}","lvl.toNext":"ancora {x} XP al livello {l}","lvl.sayTitle":"Livello {l}! Ora sei <b>{t}</b>! 🤖💃","lvl.say":"Livello {l}! Continua così! 🚀",
@@ -1787,14 +1769,12 @@ I18N.it = {
   "k.typing":"Mentre scrivi","k.stop":"Fermati e torna alla mappa","k.again":"Rifai la stessa partita","k.escRain":"<kbd>Esc</kbd> in Pioggia di parole",
   "k.letGo":"Lascia la parola attuale","k.result":"Risultato","k.main":"Pulsante principale (avanti o riprova)","k.mEsc":"<kbd>M</kbd> o <kbd>Esc</kbd>",
   "k.pop":"Finestre","k.pick":"Scegli in Gara con Keebo e Booster",
-  "set.gPlayer":"Giocatore","set.gHelp":"Aiuto per digitare","set.gSound":"Suoni","set.gGuide":"Aiuto","set.gData":"I tuoi dati","set.gTest":"Test",
+  "set.gPlayer":"Giocatore","set.gHelp":"Aiuto per digitare","set.gSound":"Suoni","set.gGuide":"Aiuto","set.gData":"I tuoi dati",
   "set.backup":"Backup","set.export":"Copia il codice di backup","set.import":"Ripristina con un codice","set.reset":"Cancella tutto","set.restore":"Ripristina",
   "set.resetSure":"Clicca ancora per cancellare TUTTI i progressi","set.copied":"Codice copiato. Incollalo in una nota o in un'e-mail.","set.copyBox":"Copia il codice nella casella (Ctrl+C).",
   "set.pastePh":"Incolla qui il codice di backup","set.restored":"Progressi ripristinati!","set.badCode":"Questo codice non funziona. Controlla di averlo copiato tutto.",
-  "set.codes":"Codici capitolo","set.codesTxt":"Un codice apre tutti i capitoli prima. Da quel capitolo in poi si riparte da zero. Incolla un codice in \"Ripristina con un codice\", o clicca Vai.",
-  "set.chOpen":"{c} è aperto ({l}).","set.newDay":"Nuovo giorno",
-  "set.newDayTxt":"Sposta indietro di 1 giorno le date salvate: tornano il benvenuto, il riscaldamento e la frase del giorno, l'obiettivo di oggi riparte da 0, la serie continua. «Raggiungi l'obiettivo di oggi» porta oggi a 10 minuti.",
-  "set.newDayGo":"Inizia un nuovo giorno","set.newDayToast":"Nuovo giorno! Il benvenuto, il riscaldamento e la frase del giorno sono tornati.",
+  "set.chOpen":"{c} è aperto ({l}).",
+  "set.newDayToast":"Nuovo giorno! Il benvenuto, il riscaldamento e la frase del giorno sono tornati.",
   "set.tour":"Rivedi il tour","set.tourHint":"o tocca ❓ sulla mappa",
   "tour.go":"Scriviamo! ▶","tour.goA":"Inizia a scrivere","tour.backT":"Indietro (←)","tour.nextT":"Avanti (→)",
   "lay.warn":"⌨️ La tua tastiera sembra una <b>{g}</b>, ma l'app è impostata su {a}.","lay.later":"Non ora","lay.fix":"Cambia",
@@ -3238,7 +3218,7 @@ function ladderRecOf(key, lv, make){
 function rainBestOf(lv){ return lv==="normal" ? state.rainBest||0 : (state.rainLv||{})[lv]||0; }
 
 /* =========================================================================
-   LONGEST WORD (word ladder against Keebo)
+   WORD MARATHON (word ladder against Keebo)
    One word per sublevel: 2 letters, then 3, ... up to 15, then the boss word.
    Keebo types each word too. If Keebo finishes first, the game ends.
    Errors do not end the game. Only Keebo's time does.
