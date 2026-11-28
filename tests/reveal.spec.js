@@ -294,3 +294,20 @@ test("the stars are not there at the start; they come after the KPI row; tricky 
   expect(log.n).toBeGreaterThan(1);
   expect(log.tk1 - log.tk0).toBeGreaterThan(150);                           // one by one
 });
+
+test("no XP gain: no bursts on the XP bar", async ({ page }) => {
+  await openApp(page, player({ xp: 5 }), { reveal: true });
+  await page.evaluate(() => showResult({ title: "Zero", stars: 1, res: { acc: 95, wpm: 20, secs: 60, miss: {} }, xp: 0, msg: "hi", retry: () => {}, next: null }));
+  await expect(page.locator("#result")).toBeVisible();
+  const n = await page.evaluate(() => new Promise((ok) => {
+    const seen = new Set(), t0 = performance.now();
+    const f = () => {
+      $("#rLvlBurst").getAnimations().forEach((a) => seen.add(a));
+      if ($("#rLvlNew").classList.contains("burn")) seen.add("burn");
+      if ($("#result").classList.contains("reveal") && performance.now() - t0 < 12000) requestAnimationFrame(f); else ok(seen.size);
+    };
+    f();
+  }));
+  expect(n).toBe(0);
+  await expect(page.locator("#rXp")).toHaveText("+0");
+});
