@@ -241,6 +241,14 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 .kbar > .pill + .pill{box-shadow:inset 1px 0 0 var(--line)}
 .kbar > .pill.hearts{font-size:15px;letter-spacing:2px}
 #type.wumode .kbar > .pill.wuclock{box-shadow:none}
+.kbar .ki{font-style:normal;margin-right:5px;line-height:1}
+.kbar .ku{font-size:.8em;margin-left:3px;opacity:.85}
+.kbar span{font-variant-numeric:tabular-nums}
+/* Run screens keep the logo (same place as on home) and Keebo. */
+.runlogo{font-size:22px;margin-right:6px;white-space:nowrap}
+.hud .bot.hudbot{width:40px;height:40px}
+/* Shared move home -> run: ghost copies of the home logo, KPIs and Keebo fly to their new place (transform + opacity only). */
+.sharedghost{position:fixed;left:0;top:0;margin:0;z-index:50;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
 .textbox{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px 22px;font-family:var(--mono);font-size:26px;line-height:1.55;
   height:calc(4.65em + 28px);overflow:hidden;white-space:pre-wrap;word-break:normal;margin:10px 0}
 .textbox span{border-radius:4px;transition:background .1s}
@@ -730,13 +738,14 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   <!-- ============ TYPING ============ -->
   <section id="type" class="screen">
     <div class="tbar">
+      <div class="logo runlogo" aria-hidden="true">Typ<span>oo</span> ⌨️</div>
       <button class="btn ghost" id="tBack" data-t="backMap">← Map</button>
       <h2 id="tTitle">Chapter</h2>
       <div class="spacer"></div>
       <div class="live kbar" role="group" aria-label="Your score" data-ta="aria-label=kpi.bar">
-        <div class="pill" id="lTimeP" title="Time of this run" data-ta="title=kpi.timeRun,aria-label=kpi.timeRun">⏱ <span id="lTime">0:00</span></div>
-        <div class="pill kW" title="Speed now, in words per minute" data-ta="title=kpi.wpmNow,aria-label=kpi.wpmNow">⚡ <span id="lWpm">0</span> WPM</div>
-        <div class="pill main" title="Keys typed right in this run" data-ta="title=kpi.accRun,aria-label=kpi.accRun">🎯 <span id="lAcc">100</span>%</div>
+        <div class="pill" id="lTimeP" title="Time of this run" data-ta="title=kpi.timeRun,aria-label=kpi.timeRun"><i class="ki">⏱</i><span id="lTime">0:00</span></div>
+        <div class="pill kW" title="Speed now, in words per minute" data-ta="title=kpi.wpmNow,aria-label=kpi.wpmNow"><i class="ki">⚡</i><span id="lWpm">0</span><small class="ku">WPM</small></div>
+        <div class="pill main" title="Keys typed right in this run" data-ta="title=kpi.accRun,aria-label=kpi.accRun"><i class="ki">🎯</i><span id="lAcc">100</span>%</div>
         <div class="pill wuclock" id="wuClock" role="timer" aria-live="off" title="Time left in the warm-up" data-ta="title=kpi.wuT,aria-label=kpi.wuT"><i class="ring" id="wuRing"></i><span id="wuLeft">1:00 left</span></div>
       </div>
       <button class="btn ghost" id="tBlind" title="Change how much of the keyboard you see" data-ta="title=t.blindT">👀 Keys: on</button>
@@ -802,13 +811,15 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   <!-- ============ METEOR ============ -->
   <section id="meteor" class="screen">
     <div class="hud">
+      <div class="logo runlogo" aria-hidden="true">Typ<span>oo</span> ⌨️</div>
       <button class="btn ghost" id="mBack" data-t="backMap">← Map</button>
+      <svg class="bot hudbot" viewBox="0 0 120 120" aria-hidden="true"></svg>
       <h2>Word Rain</h2>
       <div class="spacer"></div>
       <div class="kbar" role="group" aria-label="Your score" data-ta="aria-label=kpi.bar">
         <div class="pill hearts" id="mLives" title="Lives: a meteor that lands costs one" data-ta="title=rain.livesT,aria-label=rain.livesT">❤️❤️❤️</div>
-        <div class="pill" title="Score of this game" data-ta="title=rain.scoreT,aria-label=rain.scoreT">⭐ <span id="mScore">0</span></div>
-        <div class="pill" title="Your record" data-ta="title=rain.bestT,aria-label=rain.bestT">🏆 <span id="mBest">0</span></div>
+        <div class="pill" title="Score of this game" data-ta="title=rain.scoreT,aria-label=rain.scoreT"><i class="ki">⭐</i><span id="mScore">0</span></div>
+        <div class="pill" title="Your record" data-ta="title=rain.bestT,aria-label=rain.bestT"><i class="ki">🏆</i><span id="mBest">0</span></div>
       </div>
     </div>
     <div class="sky" id="sky"><div class="ground"></div></div>
@@ -818,13 +829,15 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   <!-- ============ LINGO ============ -->
   <section id="lingo" class="screen">
     <div class="hud">
+      <div class="logo runlogo" aria-hidden="true">Typ<span>oo</span> ⌨️</div>
       <button class="btn ghost" id="lgBack" data-t="backMap">← Map</button>
+      <svg class="bot hudbot" viewBox="0 0 120 120" aria-hidden="true"></svg>
       <h2>🟩 <span data-t="m.lingo">Lingo</span><span id="lgLv"></span></h2>
       <div class="spacer"></div>
       <div class="kbar" role="group" aria-label="Your score" data-ta="aria-label=kpi.bar">
         <div class="pill hearts" id="lgLives" title="Lives: a word you do not find costs one" data-ta="title=lg.livesT,aria-label=lg.livesT">❤️❤️❤️</div>
-        <div class="pill" title="Words found" data-ta="title=lg.wordsT,aria-label=lg.wordsT">✅ <span id="lgScore">0</span></div>
-        <div class="pill" title="Record" data-ta="title=lg.recT,aria-label=lg.recT">🏆 <span id="lgBest">0</span></div>
+        <div class="pill" title="Words found" data-ta="title=lg.wordsT,aria-label=lg.wordsT"><i class="ki">✅</i><span id="lgScore">0</span></div>
+        <div class="pill" title="Record" data-ta="title=lg.recT,aria-label=lg.recT"><i class="ki">🏆</i><span id="lgBest">0</span></div>
       </div>
     </div>
     <div class="lgwrap">
@@ -2163,12 +2176,34 @@ function chime(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.15,"
 let screen="";
 /* The result shows over the run or game it belongs to: that screen stays behind it, blurred, with no clicks. */
 const RUN_SCREENS=["type","meteor","lingo"];
+/* Home -> chapter/game: logo, KPIs and Keebo stay on screen and move to their place in the run (FLIP, transform + opacity only).
+   Off with reduced motion and in tests (window.TYPOO_SHARED=false). */
+const SHARED=[["#home .top .logo",".runlogo"],["#home .stats3",".kbar"],["#home .profile .bot",".bot"]];
+function sharedMove(id){
+  if(window.TYPOO_SHARED===false || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  const from=SHARED.map(([a])=>{ const e=$(a); const r=e&&e.getBoundingClientRect(); return r&&r.width&&r.bottom>0&&r.top<innerHeight ? {e,r} : null; });
+  return ()=>SHARED.forEach(([,b],i)=>{
+    const f=from[i], to=$("#"+id+" "+b); if(!f||!to) return;
+    const r=to.getBoundingClientRect(); if(!r.width) return;
+    const g=f.e.cloneNode(true); g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+    g.classList.add("sharedghost"); g.setAttribute("aria-hidden","true"); g.style.width=f.r.width+"px"; g.style.height=f.r.height+"px";
+    document.body.appendChild(g);
+    // One scale (no stretch): the centres meet, the ghost fades out while the new element fades in.
+    const k=Math.min(r.width/f.r.width, r.height/f.r.height) || 1, D=620, E="cubic-bezier(.45,0,.2,1)";
+    const fx=f.r.left+f.r.width/2, fy=f.r.top+f.r.height/2, tx=r.left+r.width/2, ty=r.top+r.height/2;
+    const ga=g.animate([{transform:`translate(${f.r.left}px,${f.r.top}px)`,opacity:1},{opacity:1,offset:.45},
+      {transform:`translate(${tx-f.r.width*k/2}px,${ty-f.r.height*k/2}px) scale(${k})`,opacity:0}],{duration:D,easing:E});
+    ga.onfinish=ga.oncancel=()=>g.remove();
+    to.animate([{transform:`translate(${fx-tx}px,${fy-ty}px) scale(${1/k})`,opacity:0},{opacity:0,offset:.4},{transform:"none",opacity:1}],{duration:D,easing:E});
+  });
+}
 function show(id){
   const prev=screen, old=$(".screen.behind");
+  const fly = prev==="home" && RUN_SCREENS.includes(id) ? sharedMove(id) : null;
   const behind = id!=="result" ? null : RUN_SCREENS.includes(prev) ? prev : prev==="result" && old ? old.id : null;
   $$(".screen").forEach(s=>{ s.classList.toggle("on", s.id===id); s.classList.toggle("behind", s.id===behind); s.inert = s.id===behind; });
   $("#result").classList.toggle("over", !!behind);
-  screen=id; document.body.classList.toggle("fx-off", id==="type"||id==="meteor"||id==="lingo"); window.scrollTo(0,0); applyFrame(); }   // fx-off: no hover or press effects during typing runs
+  screen=id; document.body.classList.toggle("fx-off", id==="type"||id==="meteor"||id==="lingo"); window.scrollTo(0,0); applyFrame(); if(fly) fly(); }   // fx-off: no hover or press effects during typing runs
 
 /* =========================================================================
    TYPING SESSION
