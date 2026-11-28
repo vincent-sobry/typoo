@@ -80,7 +80,7 @@ test("the last step starts the next chapter", async ({ page }) => {
   await page.click("#tourNext");
   await expect(page.locator("#tour")).toBeHidden();
   await expect(page.locator("#type")).toBeVisible();
-  await expect(page.locator("#tTitle")).toHaveText(/^1\. /);
+  await expect(page.locator("#tTitle")).toHaveText(/^Chapter 1 · /);
   expect((await saved(page)).flags.tour).toBe(1);
 });
 

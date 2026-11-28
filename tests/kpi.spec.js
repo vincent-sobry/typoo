@@ -132,3 +132,28 @@ test("chapter tiles: line 1 only the chapter number; line 2 letters / review key
   expect(m.titles).toContain("Review: F J D K");                       // first review: chapters 1 and 2
   expect(m.titles).toContain("Boss level");
 });
+
+test("run screens: no Map button, the logo goes home, full chapter title next to the logo", async ({ page }) => {
+  await openApp(page, player());
+  for (const sc of ["#type", "#meteor", "#lingo"]) {
+    await expect(page.locator(`${sc} .btn`, { hasText: "Map" })).toHaveCount(0);
+    const logo = page.locator(`${sc} button.runlogo`);
+    await expect(logo).toHaveCount(1);
+    await expect(logo).toHaveAttribute("title", "Back to the map (Esc)");
+    await expect(logo).toHaveAttribute("aria-label", "Back to the map (Esc)");
+  }
+  await page.click("#mContinue");
+  const title = page.locator("#tTitle");
+  await expect(title).toHaveText(await page.evaluate("`Chapter 1 · ${lessonsFlat()[0].title}`"));
+  const [l, h] = await page.evaluate(() => [document.querySelector("#type .runlogo").getBoundingClientRect(), document.querySelector("#tTitle").getBoundingClientRect()].map((r) => ({ x: r.x, r: r.right, cy: r.y + r.height / 2 })));
+  expect(h.x).toBeGreaterThan(l.r);                 // right of the logo
+  expect(h.x - l.r).toBeLessThan(30);               // close to it
+  expect(Math.abs(h.cy - l.cy)).toBeLessThan(8);    // on the same line
+  await page.click("#type .runlogo");
+  await expect(page.locator("#home")).toBeVisible();
+  // other languages
+  await page.evaluate(() => { state.lang = "nl"; applyLang(); });
+  await expect(page.locator("#tBack")).toHaveAttribute("title", "Terug naar de kaart (Esc)");
+  await page.click("#mContinue");
+  await expect(title).toHaveText(/^Hoofdstuk 1 · /);
+});

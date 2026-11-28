@@ -104,7 +104,7 @@ test("Next on the result opens the current chapter; live score is back", async (
   await page.click("#mWarm");
   await typeAll(page);
   await page.click("#rNext");
-  await expect(page.locator("#tTitle")).toHaveText(await page.evaluate("`5. ${lessonsFlat()[4].title}`"));   // after old chapter 3 (new 4) comes a review
+  await expect(page.locator("#tTitle")).toHaveText(await page.evaluate("`Chapter 5 · ${lessonsFlat()[4].title}`"));   // after old chapter 3 (new 4) comes a review
   await expect(page.locator("#lWpm")).toBeVisible();
   await expect(page.locator("#wuClock"), "the clock is only for the warm-up").toBeHidden();
 });
