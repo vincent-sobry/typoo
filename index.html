@@ -107,7 +107,7 @@ h1,h2,h3{margin:0}
 .stat .kv b{display:inline}
 .stat .ki{font-style:normal;font-size:15px;line-height:1}
 .rstats .stat .ki{font-size:20px}
-.stats3.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stats3.kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats3.kpis .kv{flex-direction:column;gap:3px}
 .stats3.kpis .ki{font-size:16px}
 .stats3.kpis .stat{padding:8px 3px}
@@ -708,7 +708,6 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
             <div class="wsave" id="wSave" data-t="h.wsave" hidden>Reach today's goal to save your streak</div>
           </div>
           <div class="stats3 kpis">
-            <div class="stat kpi kT" role="group" title="Total time you practised" data-ta="title=kpi.timeAll,aria-label=kpi.timeAll"><div class="kv"><i class="ki" aria-hidden="true">⏱</i><b id="sTime">0 min</b></div><small data-t="st.time">Time</small></div>
             <div class="stat kpi kW" role="group" title="Best speed in one run, in words per minute" data-ta="title=kpi.wpmBest,aria-label=kpi.wpmBest"><div class="kv"><i class="ki" aria-hidden="true">⚡</i><b id="sBest">0</b></div><small data-t="st.best">Best WPM</small></div>
             <div class="stat kpi kA main" role="group" title="Keys typed right: average of your last 10 runs" data-ta="title=kpi.accAvg,aria-label=kpi.accAvg"><div class="kv"><i class="ki" aria-hidden="true">🎯</i><b id="sAcc">–</b></div><small data-t="st.acc">Accuracy</small></div>
             <div class="stat kpi kS" role="group" title="All stars you earned on the chapters" data-ta="title=kpi.starsAll,aria-label=kpi.starsAll"><div class="kv"><i class="ki" aria-hidden="true">⭐</i><b id="sStars">0</b></div><small data-t="st.stars">Stars</small></div>
@@ -2336,12 +2335,11 @@ function endSessionEarly(){
 /* Today's practice time. Returns true when this run reaches the daily goal (10 min) for the first time today. */
 const GOAL_SECS=600;
 let goalPending=false;
-/* Total practice time (home KPI). Old saves have none: start from the goal days (10 min each) + today. */
+/* Total practice time (kept for a later statistics page; not shown now). Old saves have none: start from the goal days (10 min each) + today. */
 function totalTime(){
   if(typeof state.totalSecs!=="number"){ const td=state.today?.date||""; state.totalSecs=(state.days||[]).filter(d=>d!==td).length*GOAL_SECS + (state.today?.secs||0); }
   return state.totalSecs;
 }
-function fmtDur(s){ const m=Math.floor(s/60); return m<100 ? m+" min" : (s/3600).toLocaleString(LOCALES[state.lang]||"en",{maximumFractionDigits:1})+" h"; }
 function addToday(secs){
   state.totalSecs=totalTime()+secs;
   if(runQuiet) return false;                           // quiet hours: the time does not count
@@ -3932,7 +3930,7 @@ function renderHome(){
   renderStreak(sk);
   $("#gTxt").textContent=`${Math.min(10,Math.floor(secs/60))} / 10 min`+(secs>=GOAL_SECS?" ✅":"");
   $("#gBar").style.width=Math.min(100,secs/600*100)+"%";
-  $("#sTime").textContent=fmtDur(totalTime()); $("#sBest").textContent=state.bestWpm; $("#sAcc").textContent=state.history.length ? avgAcc()+"%" : "–"; $("#sStars").textContent=totalStars();
+  totalTime(); $("#sBest").textContent=state.bestWpm; $("#sAcc").textContent=state.history.length ? avgAcc()+"%" : "–"; $("#sStars").textContent=totalStars();
   const cur=currentLessonIdx(); const L=lessonsFlat();
   const rest=softLocked(cur);
   $("#mContText").textContent= rest ? t(isQuiet() && !goalDone() ? "qh.cont" : "soft.cont") : `${cur+1}. ${L[cur].title}`;

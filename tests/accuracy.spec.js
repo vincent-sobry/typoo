@@ -8,12 +8,12 @@ test("star rules: ★ 90%, ★★ 96% at any speed, ★★★ 98% and the target
   expect(r).toEqual([0, 1, 2, 2, 3, 2]);
 });
 
-test("home: KPI order Time, WPM, Accuracy, Stars; accuracy = last 10 runs", async ({ page }) => {
+test("home: KPI order WPM, Accuracy, Stars; accuracy = last 10 runs", async ({ page }) => {
   const history = [90, 94, 96, 98, 100, 95, 97, 93, 99, 98, 50].map((a) => ({ d: "x", wpm: 20, acc: a }));
   await openApp(page, player({ bestWpm: 31, history }));
   const stats = page.locator("#home .stats3 .stat b");
-  await expect(stats.first()).toHaveAttribute("id", "sTime");              // KPI order: Time, WPM, Accuracy, Stars
-  expect(await stats.evaluateAll(b => b.map(e => e.id))).toEqual(["sTime", "sBest", "sAcc", "sStars"]);
+  // KPI order: Time, WPM, Accuracy, Stars (home has no Time box for now)
+  expect(await stats.evaluateAll(b => b.map(e => e.id))).toEqual(["sBest", "sAcc", "sStars"]);
   await expect(page.locator("#sAcc")).toHaveText(Math.round([94, 96, 98, 100, 95, 97, 93, 99, 98, 50].reduce((a, b) => a + b) / 10) + "%");
   await expect(page.locator("#sBest")).toHaveText("31");
 });
