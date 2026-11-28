@@ -32,7 +32,7 @@ test("old saved progress still loads", async ({ page }) => {
   await expect(page.locator("#home")).toBeVisible();
   await expect(page.locator("#pXp")).toHaveText("250 XP");
   await expect(page.locator("#sBest")).toHaveText("18");
-  await expect(page.locator("#map .lesson").nth(0).locator(".s .on")).toHaveCount(2);
+  await expect(page.locator("#map .lesson").nth(0).locator(".k.s b")).toHaveText("2");
 });
 
 test("a full chapter gives stars and XP", async ({ page }) => {
