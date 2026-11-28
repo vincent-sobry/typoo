@@ -255,6 +255,10 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 .kbar span{font-variant-numeric:tabular-nums}
 /* Run screens keep the logo (same place as on home) and Keebo. */
 .runlogo{margin-right:6px;white-space:nowrap}   /* same size as on home: the logo only moves */
+/* On run screens the logo is the home button (the old "← Map" button is gone). */
+button.runlogo{background:none;border:0;padding:0;font-family:inherit;color:inherit;cursor:pointer;line-height:inherit;border-radius:8px}
+button.runlogo:hover{filter:brightness(1.15)}
+button.runlogo:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
 .screen.leaving{display:block;position:fixed;z-index:45;margin:0;pointer-events:none}
 #result.screen.leaving{display:flex;flex-direction:column;justify-content:center;padding:16px 20px;overflow:hidden}
 .hud .bot.hudbot{width:40px;height:40px}
@@ -749,8 +753,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   <!-- ============ TYPING ============ -->
   <section id="type" class="screen">
     <div class="tbar">
-      <div class="logo runlogo" aria-hidden="true">Typ<span>oo</span> ⌨️</div>
-      <button class="btn ghost" id="tBack" data-t="backMap">← Map</button>
+      <button class="logo runlogo" id="tBack" type="button" title="Back to the map (Esc)" aria-label="Back to the map (Esc)" data-ta="title=homeT,aria-label=homeT" data-nofx>Typ<span>oo</span> ⌨️</button>
       <h2 id="tTitle">Chapter</h2>
       <div class="spacer"></div>
       <div class="live kbar" role="group" aria-label="Your score" data-ta="aria-label=kpi.bar">
@@ -822,8 +825,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   <!-- ============ METEOR ============ -->
   <section id="meteor" class="screen">
     <div class="hud">
-      <div class="logo runlogo" aria-hidden="true">Typ<span>oo</span> ⌨️</div>
-      <button class="btn ghost" id="mBack" data-t="backMap">← Map</button>
+      <button class="logo runlogo" id="mBack" type="button" title="Back to the map (Esc)" aria-label="Back to the map (Esc)" data-ta="title=homeT,aria-label=homeT" data-nofx>Typ<span>oo</span> ⌨️</button>
       <svg class="bot hudbot" viewBox="0 0 120 120" aria-hidden="true"></svg>
       <h2>Word Rain</h2>
       <div class="spacer"></div>
@@ -840,8 +842,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   <!-- ============ LINGO ============ -->
   <section id="lingo" class="screen">
     <div class="hud">
-      <div class="logo runlogo" aria-hidden="true">Typ<span>oo</span> ⌨️</div>
-      <button class="btn ghost" id="lgBack" data-t="backMap">← Map</button>
+      <button class="logo runlogo" id="lgBack" type="button" title="Back to the map (Esc)" aria-label="Back to the map (Esc)" data-ta="title=homeT,aria-label=homeT" data-nofx>Typ<span>oo</span> ⌨️</button>
       <svg class="bot hudbot" viewBox="0 0 120 120" aria-hidden="true"></svg>
       <h2>🟩 <span data-t="m.lingo">Lingo</span><span id="lgLv"></span></h2>
       <div class="spacer"></div>
@@ -1255,7 +1256,7 @@ it: [
 const I18N = {};
 I18N.en = {
   "lang":"Language","chapter":"Chapter","and":"and","space":"space","you":"You","player":"Player","level":"Level","lv":"Lv","key":"Key",
-  "map":"Map","backMap":"← Map","cancel":"Cancel","close":"Close","done":"Done","skip":"Skip","back":"Back","next":"Next","retry":"Retry",
+  "map":"Map","backMap":"← Map","homeT":"Back to the map (Esc)","cancel":"Cancel","close":"Close","done":"Done","skip":"Skip","back":"Back","next":"Next","retry":"Retry",
   "on":"On","off":"Off","settings":"Settings","tour":"Tour","badges":"Badges","goal":"Today's goal","sk.h":"Streak","go":"GO!","go.btn":"Go","letsGo":"Let's go!","rematch":"Rematch?",
   "days1":"{n} day","days":"{n} days",
   "fingers":["left pinky","left ring finger","left middle finger","left index finger","right index finger","right middle finger","right ring finger","right pinky","thumb"],
@@ -1387,7 +1388,7 @@ I18N.en = {
 };
 I18N.nl = {
   "lang":"Taal","chapter":"Hoofdstuk","and":"en","space":"spatie","you":"Jij","player":"Speler","level":"Level","lv":"Lv","key":"Toets",
-  "map":"Kaart","backMap":"← Kaart","cancel":"Annuleren","close":"Sluiten","done":"Klaar","skip":"Overslaan","back":"Terug","next":"Volgende","retry":"Opnieuw",
+  "map":"Kaart","backMap":"← Kaart","homeT":"Terug naar de kaart (Esc)","cancel":"Annuleren","close":"Sluiten","done":"Klaar","skip":"Overslaan","back":"Terug","next":"Volgende","retry":"Opnieuw",
   "on":"Aan","off":"Uit","settings":"Instellingen","tour":"Rondleiding","badges":"Badges","goal":"Doel van vandaag","sk.h":"Reeks","go":"START!","go.btn":"Ga","letsGo":"Daar gaan we!","rematch":"Revanche?",
   "days1":"{n} dag","days":"{n} dagen",
   "fingers":["linkerpink","linkerringvinger","linkermiddelvinger","linkerwijsvinger","rechterwijsvinger","rechtermiddelvinger","rechterringvinger","rechterpink","duim"],
@@ -1535,7 +1536,7 @@ I18N.nl = {
 };
 I18N.fr = {
   "lang":"Langue","chapter":"Chapitre","and":"et","space":"espace","you":"Toi","player":"Joueur","level":"Niveau","lv":"Niv.","key":"Touche",
-  "map":"Carte","backMap":"← Carte","cancel":"Annuler","close":"Fermer","done":"OK","skip":"Passer","back":"Retour","next":"Suivant","retry":"Recommencer",
+  "map":"Carte","backMap":"← Carte","homeT":"Retour à la carte (Esc)","cancel":"Annuler","close":"Fermer","done":"OK","skip":"Passer","back":"Retour","next":"Suivant","retry":"Recommencer",
   "on":"Oui","off":"Non","settings":"Réglages","tour":"Visite","badges":"Badges","goal":"Objectif du jour","sk.h":"Série","go":"PARTEZ !","go.btn":"Aller","letsGo":"C'est parti !","rematch":"Revanche ?",
   "days1":"{n} jour","days":"{n} jours",
   "fingers":["auriculaire gauche","annulaire gauche","majeur gauche","index gauche","index droit","majeur droit","annulaire droit","auriculaire droit","pouce"],
@@ -1683,7 +1684,7 @@ I18N.fr = {
 };
 I18N.it = {
   "lang":"Lingua","chapter":"Capitolo","and":"e","space":"spazio","you":"Tu","player":"Giocatore","level":"Livello","lv":"Liv.","key":"Tasto",
-  "map":"Mappa","backMap":"← Mappa","cancel":"Annulla","close":"Chiudi","done":"Fatto","skip":"Salta","back":"Indietro","next":"Avanti","retry":"Riprova",
+  "map":"Mappa","backMap":"← Mappa","homeT":"Torna alla mappa (Esc)","cancel":"Annulla","close":"Chiudi","done":"Fatto","skip":"Salta","back":"Indietro","next":"Avanti","retry":"Riprova",
   "on":"Sì","off":"No","settings":"Impostazioni","tour":"Tour","badges":"Medaglie","goal":"Obiettivo di oggi","sk.h":"Serie","go":"VIA!","go.btn":"Vai","letsGo":"Andiamo!","rematch":"Rivincita?",
   "days1":"{n} giorno","days":"{n} giorni",
   "fingers":["mignolo sinistro","anulare sinistro","medio sinistro","indice sinistro","indice destro","medio destro","anulare destro","mignolo destro","pollice"],
@@ -2542,7 +2543,7 @@ function startLesson(i){
   if(softLocked(i)){ if(screen!=="home") goHome(); toast("🌙",t(isQuiet() ? "qh.lock" : "soft.toast")); return; }
   nextAgain=()=>startLesson(i);
   lastLesson=i;
-  startSession({mode:"lesson", title:`${i+1}. ${L.title}`, text:genForLesson(L), target:L.target, onFinish:res=>lessonDone(L,res)});
+  startSession({mode:"lesson", title:`${chapterWord()} ${i+1} · ${L.title}`, text:genForLesson(L), target:L.target, onFinish:res=>lessonDone(L,res)});
   say("#type", lessonIntro(L), "happy");
 }
 function lessonDone(L,res){
@@ -2870,7 +2871,7 @@ function startBoost(i){
   if(!L || s<1 || s>=3) return openBoost();
   nextAgain=()=>startBoost(i);
   const {text,focus}=genBoost(L);
-  startSession({mode:"boost", title:`⚡ ${t("m.boost")} · ${i+1}. ${L.title}`, text, target:L.target, onFinish:res=>boostDone(L,res)});
+  startSession({mode:"boost", title:`⚡ ${t("m.boost")} · ${chapterWord()} ${i+1} · ${L.title}`, text, target:L.target, onFinish:res=>boostDone(L,res)});
   const keys = focus.length ? " "+t("b.focus",{keys:focus.map(k=>`<b>${esc(k.toUpperCase())}</b>`).join(" ")}) : "";
   say("#type", t("b.say",{s:"★".repeat(s+1),g:boostGoal(L)})+keys, "think");
 }
