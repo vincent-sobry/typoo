@@ -2637,10 +2637,13 @@ function revealResult(o, main){
     countUp($("#rLvlXp"), b.into, to, 600, v=>`${v} / ${b.need} XP`);
   });
   // 12. Three yellow bursts: each one pushes the bar further, until it covers the gold gain. Then both are one bar.
-  const B0=t+700, BS=450;
-  for(let k=1;k<=3;k++) at(B0+(k-1)*BS, ()=>lvlBurst(k));
-  at(B0+2*BS+550, lvlPhase3);
-  t=B0+2*BS+800;
+  //     No XP gain (for example quiet hours): no bursts.
+  if(o.xp>0){
+    const B0=t+700, BS=450;
+    for(let k=1;k<=3;k++) at(B0+(k-1)*BS, ()=>lvlBurst(k));
+    at(B0+2*BS+550, lvlPhase3);
+    t=B0+2*BS+800;
+  } else { at(t+750, lvlPhase3); t+=1000; }
   // 12. Record chip, only when it is true
   if(o.accRec){ at(t, ()=>showIn("#rRec")); t+=250; }
   // 13. The buttons, then a soft glow on the main button
