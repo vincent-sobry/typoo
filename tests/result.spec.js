@@ -64,3 +64,26 @@ test("result lock: a click works after 1 s", async ({ page }) => {
   await page.click("#rRetry");
   await expect(page.locator("#type")).toBeVisible();
 });
+
+test("Keebo: the balloon is tight around its text, Keebo stays inside the KPI row, 1 or 2 rows keep the same space", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openApp(page, player());
+  const look = (msg) => page.evaluate((m) => {
+    showResult({ title: "Keebo", stars: 1, res: { acc: 95, wpm: 20, secs: 60, miss: { e: 2 } }, xp: 30, msg: m, retry: () => {}, next: null });
+    const b = $("#rBubble"), k = $("#result .botbox"), r = document.createRange(); r.selectNodeContents(b);
+    const rows = [...r.getClientRects()], L = Math.min(...rows.map((x) => x.left)), R = Math.max(...rows.map((x) => x.right));
+    const bb = b.getBoundingClientRect(), bot = $("#result .botbox .bot").getBoundingClientRect(), kpi = $("#result .rstats").getBoundingClientRect();
+    const above = k.getBoundingClientRect().top - $("#rWeak").getBoundingClientRect().bottom, below = kpi.top - k.getBoundingClientRect().bottom;
+    return { slack: bb.width - (R - L), h: bb.height, left: bot.left - kpi.left, right: kpi.right - bb.right, above, below };
+  }, msg);
+  const one = await look("Nice run!");
+  const two = await look("It's late, dev. 🌙 Sleep makes your fingers faster. No XP or stars now. See you tomorrow!");
+  expect(two.h).toBeGreaterThan(one.h + 10);                                // 2 rows
+  for (const v of [one, two]) {
+    expect(v.slack).toBeLessThan(40);                                       // padding (28) + a few px: tight
+    expect(v.left).toBeGreaterThanOrEqual(-0.5);                            // Keebo inside the KPI row
+    expect(v.right).toBeGreaterThanOrEqual(-0.5);
+  }
+  expect(Math.abs(two.above - one.above)).toBeLessThan(1);                  // the same space above
+  expect(Math.abs(two.below - one.below)).toBeLessThan(1);                  // and below
+});

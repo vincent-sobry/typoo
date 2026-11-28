@@ -29,7 +29,7 @@ test("steps come in order: name, text box, tricky keys, Keebo, time, WPM, accura
     const seen = {}, t0 = performance.now(), n = Object.keys(sel).length + 1;
     const f = () => {
       const now = performance.now() - t0;
-      for (const [k, s] of Object.entries(sel)) if (seen[k] === undefined && +getComputedStyle($(s)).opacity > 0.5) seen[k] = now;
+      for (const [k, s] of Object.entries(sel)) if (seen[k] === undefined && +getComputedStyle($(s), k === "text" ? "::before" : null).opacity > 0.5) seen[k] = now;
       if (seen.stars === undefined && $("#rStars span.on, #rStars span.dim")) seen.stars = now;
       if (Object.keys(seen).length < n && now < 10000) requestAnimationFrame(f); else ok(seen);
     };
@@ -65,7 +65,24 @@ test("XP bar: old value, then the gain slides out from under it with no gap, +XP
     const f = () => { v.add($("#rXp").textContent + "|" + $("#rLvlXp").textContent); if (performance.now() - t0 < 700) requestAnimationFrame(f); else ok([...v]); };
     f();
   }));
-  expect(xps.length).toBeGreaterThan(3);                                    // both count up
+  expect(xps.length).toBeGreaterThan(2);                                    // both count up (start, steps, end)
+  // 3 yellow bursts: each one starts a glow run and pushes the bar further (its clip gets smaller).
+  const burst = await page.evaluate(() => new Promise((ok) => {
+    const g = $("#rLvlBurst"), n = $("#rLvlNew"), clips = [], t0 = performance.now(), seenA = new Set(); let after = 0;
+    const f = () => {
+      g.getAnimations().forEach((x) => seenA.add(x));
+      if ($("#rLvlAfter").getAnimations().length) after++;
+      const c = n.style.clipPath; if (c && clips[clips.length - 1] !== c) clips.push(c);
+      if (!n.classList.contains("on") && performance.now() - t0 < 5000) requestAnimationFrame(f); else ok({ runs: seenA.size, clips, after });
+    };
+    f();
+  }));
+  expect(burst.runs).toBe(3);
+  expect(burst.clips.length).toBeGreaterThanOrEqual(3);                     // the bar grows in steps (3 steps after the start)
+  const right = burst.clips.map((c) => parseFloat(c.split(" ")[1]));
+  for (let i = 1; i < right.length; i++) expect(right[i]).toBeLessThan(right[i - 1]);
+  expect(right[right.length - 1]).toBeLessThan(0.5);                                       // the last burst covers the gold gain
+  expect(burst.after).toBeGreaterThan(0);                                   // a cyan afterburn
   await expect(merged).toHaveClass(/on/, { timeout: 2000 });                // phase 3
   const end = await page.evaluate(() => ({ g: $("#rLvlGain").getBoundingClientRect().right, n: $("#rLvlNew").getBoundingClientRect().right }));
   expect(Math.abs(end.g - end.n)).toBeLessThan(1);                          // the merged bar ends where the gain ends
@@ -82,10 +99,15 @@ test("the card starts empty; the box opens (width, then height), the text flows 
   const log = await page.evaluate(() => new Promise((ok) => {
     const box = $("#rText"), seen = {}, t0 = performance.now(), ms = $$("#rText .ms");
     seen.emptyTitle = +getComputedStyle($("#rTitle")).opacity;
-    seen.emptyBox = +getComputedStyle(box).opacity;
+    seen.emptyBox = +getComputedStyle(box, "::before").opacity;
     const f = () => {
       const now = performance.now() - t0;
-      for (const c of ["o1", "o2", "o3"]) if (seen[c] === undefined && box.classList.contains(c)) seen[c] = now;
+      for (const c of ["o0", "o1", "o2", "o3"]) if (seen[c] === undefined && box.classList.contains(c)) {
+        seen[c] = now; const b = getComputedStyle(box, "::before");
+        seen[c + "w"] = parseFloat(b.width); seen[c + "r"] = parseFloat(b.borderTopRightRadius);
+        seen[c + "txt"] = Math.max(...$$("#rText .ok, #rText .ms").map((e) => +getComputedStyle(e).opacity));
+      }
+      ms.forEach((e) => { if (e.classList.contains("e")) seen.minE = Math.min(seen.minE ?? 1, +getComputedStyle(e).opacity); });
       ms.forEach((e, i) => { if (seen["e" + i] === undefined && e.classList.contains("e")) seen["e" + i] = now; });
       if (seen.weak === undefined && $("#rWeak").classList.contains("in")) seen.weak = now;
       if (seen.weak === undefined && now < 8000) requestAnimationFrame(f); else ok({ ...seen, n: ms.length });
@@ -94,11 +116,16 @@ test("the card starts empty; the box opens (width, then height), the text flows 
   }));
   expect(log.emptyTitle).toBe(0);                                           // the card starts empty
   expect(log.emptyBox).toBe(0);
+  expect(log.o0w).toBeLessThan(50);                                         // a small box first,
+  expect(log.o0r).toBe(18);                                                 // with all its round corners
+  expect(log.o1).toBeGreaterThan(log.o0);
   expect(log.o2).toBeGreaterThan(log.o1);                                   // width first, then height
-  expect(log.o3).toBeGreaterThan(log.o2);                                   // then the text
+  expect(log.o3 - log.o2).toBeGreaterThan(400);                             // the text only when the box is open
+  expect(Math.max(log.o0txt, log.o1txt, log.o2txt)).toBe(0);                // no text while the box opens
   expect(log.n).toBe(2);
   expect(log.e0).toBeGreaterThan(log.o3);                                   // errors after the text
   expect(log.e1).toBeGreaterThan(log.e0);                                   // in reading direction
+  expect(log.minE).toBe(1);                                                 // no flash: an error letter never fades
   expect(log.weak).toBeGreaterThan(log.e1);                                 // tricky keys after the errors
 });
 
@@ -129,7 +156,7 @@ test("accuracy counts up from 0", async ({ page }) => {
   await toResult(page);
   const seen = await page.evaluate(() => new Promise((ok) => {
     const v = new Set(), t0 = performance.now();
-    const f = () => { v.add($("#rAcc").textContent); if (performance.now() - t0 < 4000) requestAnimationFrame(f); else ok([...v]); };
+    const f = () => { v.add($("#rAcc").textContent); if (performance.now() - t0 < 5500) requestAnimationFrame(f); else ok([...v]); };
     f();
   }));
   expect(seen.length).toBeGreaterThan(3);
@@ -190,19 +217,11 @@ test("the result shows over the blurred run; the run is back when it starts agai
   await expect(page.locator("#result")).toBeHidden();
 });
 
-test("the goal line with the small stars comes after the KPI row", async ({ page }) => {
-  await toResult(page);
-  const t = await page.evaluate(() => new Promise((ok) => {
-    const seen = {}, t0 = performance.now();
-    const f = () => {
-      const now = performance.now() - t0;
-      if (seen.acc === undefined && $("#result .stat.main").classList.contains("in")) seen.acc = now;
-      if (seen.need === undefined && $("#rNeed").classList.contains("in")) seen.need = now;
-      if (seen.need === undefined && now < 9000) requestAnimationFrame(f); else ok(seen);
-    };
-    f();
-  }));
-  expect(t.need - t.acc).toBeGreaterThan(500);                              // after the accuracy count-up
+test("a chapter result has no goal line and no Enter hint", async ({ page }) => {
+  await toResult(page, {});
+  await expect(page.locator("#rNeed")).toBeHidden();
+  await expect(page.locator("#result")).not.toContainText("For ★");
+  await expect(page.locator("#result")).not.toContainText("Press Enter");
 });
 
 test("a level-up does not make the card jump: its space is there from the start", async ({ page }) => {
