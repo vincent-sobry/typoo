@@ -23,7 +23,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .wrap{max-width:1180px;margin:0 auto;padding:16px 20px 40px}
 .screen{display:none}.screen.on{display:block}
-.btn{background:var(--accent);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;box-shadow:0 4px 0 #4b33b8;transition:transform .08s}
+.btn{background:var(--accent);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;box-shadow:0 4px 0 #4b33b8;transition:transform .08s,translate .16s ease-out,scale .2s ease-out}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #4b33b8}
 .btn.ghost{background:var(--card2);box-shadow:0 4px 0 #161a3a}
 .btn.cyan{background:#0ea5c6;box-shadow:0 4px 0 #0a6e85}
@@ -106,8 +106,8 @@ h1,h2,h3{margin:0}
 .accrec[hidden]{display:none}
 .lesson .w .acc{color:var(--good)}
 .modes{display:grid;gap:10px;margin-top:14px}
-.mode{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;transition:transform .1s,border-color .1s}
-.mode:hover{transform:translateY(-2px);border-color:var(--accent)}
+.mode{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;transition:transform .1s,border-color .1s,translate .16s ease-out,scale .2s ease-out}
+.mode:hover{border-color:var(--accent)}
 .mode .ic{font-size:28px;width:44px;text-align:center}
 .mode b{display:block}
 .mode small{color:var(--muted)}
@@ -137,8 +137,8 @@ h1,h2,h3{margin:0}
 .stage h3 .tgt{font-size:12px;text-transform:none;letter-spacing:0;background:var(--bg2);padding:2px 8px;border-radius:99px}
 .lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 /* Chapter tile: label and title at the top, stars and score at the bottom, so tiles in one row line up. */
-.lesson{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-height:92px;transition:transform .1s,border-color .1s;display:flex;flex-direction:column;justify-content:flex-start}
-.lesson:hover:not(.locked){transform:translateY(-2px);border-color:var(--accent2)}
+.lesson{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-height:92px;transition:transform .1s,border-color .1s,translate .16s ease-out,scale .2s ease-out;display:flex;flex-direction:column;justify-content:flex-start}
+.lesson:hover:not(.locked){border-color:var(--accent2)}
 .lesson .n{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px;height:16px;line-height:16px}
 .lesson .t{font-weight:800;margin:3px 0 6px}
 .lesson .s{font-size:18px;letter-spacing:2px;color:#4a5288;margin-top:auto;line-height:1.2}
@@ -152,8 +152,7 @@ h1,h2,h3{margin:0}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .badge{width:44px;height:44px;border-radius:12px;background:var(--bg2);display:grid;place-items:center;font-size:22px;filter:grayscale(1);opacity:.35;position:relative}
 .badge.got{filter:none;opacity:1;background:#2c2560;box-shadow:inset 0 0 0 1px #7c5cff}
-button.badge{cursor:pointer;transition:transform .1s}
-button.badge:hover,button.badge:focus-visible{transform:translateY(-2px);outline:2px solid var(--accent2);outline-offset:1px}
+button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,scale .2s ease-out}
 /* Badge card */
 .bcard .bic{font-size:64px;line-height:1;margin:4px 0 8px}
 .bcard .bic.off{filter:grayscale(1);opacity:.45}
@@ -552,21 +551,45 @@ body{text-wrap:pretty}
 #tourDots i.done{background:var(--accent)}
 #tourDots i.cur{background:var(--accent2);width:16px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){#tourHole,#tourCard{transition:none}}
-/* Press feedback (all buttons): a short squish, a border glow + a soft ripple from the press point. Big home tiles also bounce their title letters.
+/* Hover feedback (all buttons, mouse or touchpad only, and keyboard focus). Only transform and opacity animate.
+   A cyan ring with a soft outer glow fades in and the button lifts 2 px. Style from <html data-hov>:
+   ring (default) | shine (ring + a light sweep) | pop (ring + a small spring zoom). The dev test menu switches it.
+   Not on locked or disabled buttons, data-nofx buttons, or during typing runs (body.fx-off). Reduced motion: ring only, no move. */
+button{transition:translate .16s ease-out,scale .2s ease-out}
+:where(button){position:relative}
+button::before{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--accent2);box-shadow:0 0 16px #22d3ee59;
+  opacity:0;transform:scale(.96);transition:opacity .18s ease-out,transform .18s ease-out;pointer-events:none;z-index:1}
+:where(button:not(:disabled,.locked,[data-nofx],.fx-off *)):focus-visible::before{opacity:1;transform:none}
+@media (hover:hover){
+  :where(button:not(:disabled,.locked,[data-nofx],.fx-off *)):hover::before{opacity:1;transform:none}
+  :where(button:not(:disabled,.locked,[data-nofx],.fx-off *)):hover{translate:0 -2px}
+  html[data-hov="pop"] button:not(:disabled,.locked,[data-nofx],.fx-off *):hover{translate:none;scale:1.04;transition:scale .28s cubic-bezier(.3,1.8,.5,1)}
+}
+.fx-shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.fx-shine>i{position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(100deg,transparent,#ffffff40,transparent);
+  transform:translateX(-120%) skewX(-18deg);animation:fxShine .55s ease-out forwards}
+@keyframes fxShine{100%{transform:translateX(320%) skewX(-18deg)}}
+/* Press feedback (all buttons): a deep squish with a small spring back, a border glow, the hover ring bursts out,
+   and a ripple from the press point. Big home tiles also bounce their title letters.
    Never during typing runs (see pressFx). Reduced motion: only a short highlight. Opt out with data-nofx. */
 button.fx-host{position:relative}
-button.fx-press{animation:fxSquish .22s ease-out,fxGlow .28s ease-out}
-@keyframes fxSquish{35%{scale:.95}100%{scale:1}}
-@keyframes fxGlow{0%{outline:2px solid #22d3eecc;outline-offset:0}100%{outline:2px solid #22d3ee00;outline-offset:5px}}
+button.fx-press{animation:fxSquish .26s ease-out,fxGlow .3s ease-out}
+button.fx-press::before{animation:fxBurst .3s ease-out}
+@keyframes fxSquish{30%{scale:.92}65%{scale:1.03}100%{scale:1}}
+@keyframes fxGlow{0%{outline:3px solid #22d3eee6;outline-offset:0}100%{outline:3px solid #22d3ee00;outline-offset:8px}}
+@keyframes fxBurst{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
 .fx-wave{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.fx-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .28s ease-out forwards}
-@keyframes fxRipple{0%{opacity:.35;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-.fx-l{display:inline-block;animation:fxHop .18s ease-out both;white-space:pre}
-@keyframes fxHop{50%{transform:translateY(-4px)}}
+.fx-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:0;transform:translate(-50%,-50%) scale(0);animation:fxRipple .3s ease-out forwards}
+@keyframes fxRipple{0%{opacity:.5;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.fx-l{display:inline-block;animation:fxHop .2s ease-out both;white-space:pre}
+@keyframes fxHop{50%{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){
+  button,button::before{transition:none!important}
+  button:hover,button.fx-press{translate:none!important;scale:none!important}
   button.fx-press{animation:fxFlash .15s ease-out}
+  button.fx-press::before{animation:none}
   @keyframes fxFlash{0%{filter:brightness(1.3)}100%{filter:none}}
-  .fx-wave,.fx-l{animation:none!important}
+  .fx-wave,.fx-l,.fx-shine{animation:none!important;display:none}
 }
 </style>
 </head>
@@ -903,6 +926,7 @@ button.fx-press{animation:fxSquish .22s ease-out,fxGlow .28s ease-out}
       <button data-fin="rec" title="High + record (accuracy record chip, game best)">🏆</button>
     </div>
     <div class="dmRow dmNav"><button id="dmBack" title="Back 1 step: close pop-up. Result: the run again. Run: the result before it (or home). No score is undone">⏮ Back</button><button id="dmRestart" title="Restart this phase: a run starts again (new text, no score). Result: the reveal plays again">↺ Restart</button><button id="dmSkip" title="Next step: close pop-up, end reveal, next run. In a run: leave it (no score). Home: Continue">⏭ Skip</button><button id="dmHome" title="Home" style="flex:0 0 28px">🏠</button></div>
+    <div class="dmRow"><select id="dmHover" aria-label="Button hover style"><option value="ring">Hover: A ring</option><option value="shine">Hover: B shine</option><option value="pop">Hover: C pop</option></select></div>
     <div class="dmRow"><select id="dmReveal" aria-label="Result reveal"><option value="on">Reveal: normal</option><option value="slow">Reveal: slow ×3</option><option value="off">Reveal: off</option></select></div>
     <div class="dmLbl">Day</div>
     <div class="dmRow"><button id="setNewDayGo" title="Move saved dates back 1 day">🌅 New day</button><button id="setGoalGo" title="Set today to 10 minutes">🎯 Goal</button></div>
@@ -2084,7 +2108,7 @@ function chime(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.15,"
    SCREENS
    ========================================================================= */
 let screen="";
-function show(id){ $$(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); screen=id; window.scrollTo(0,0); applyFrame(); }
+function show(id){ $$(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); screen=id; document.body.classList.toggle("fx-off", id==="type"||id==="meteor"||id==="lingo"); window.scrollTo(0,0); applyFrame(); }   // fx-off: no hover or press effects during typing runs
 
 /* =========================================================================
    TYPING SESSION
@@ -4162,6 +4186,8 @@ if(IS_DEV){
   $("#dmQuiet").value=state.quietTest===1?"1":"0";
   $$("#devMenu select").forEach(sel=>sel.addEventListener("change", ()=>sel.blur()));
   $("#dmReveal").onchange=e=>devReveal(e.target.value);
+  $("#dmHover").value=devPrefs.hov||"ring"; document.documentElement.dataset.hov=$("#dmHover").value;
+  $("#dmHover").onchange=e=>{ devPrefs.hov=e.target.value; devSave(); document.documentElement.dataset.hov=e.target.value; };
   $("#dmQuiet").onchange=e=>{ state.quietTest=+e.target.value; save(); if(screen==="home") renderHome(); };
   renderChapterCodes();
   devStatus(); setInterval(devStatus, 400);
@@ -4292,6 +4318,15 @@ function pressFx(btn, x, y){
 }
 document.addEventListener("pointerdown", e=>{ if(e.button===0) pressFx(e.target.closest("button"), e.clientX, e.clientY); }, true);
 document.addEventListener("click", e=>{ if(e.detail===0) pressFx(e.target.closest("button")); }, true); // keyboard (Enter/Space)
+// Hover style "shine" (dev test menu): a light sweeps once across the button when the pointer comes in.
+document.addEventListener("pointerover", e=>{
+  if(document.documentElement.dataset.hov!=="shine" || e.pointerType!=="mouse" || FX_RM.matches) return;
+  const btn=e.target.closest("button");
+  if(!btn || btn.contains(e.relatedTarget) || btn.disabled || btn.classList.contains("locked") || btn.hasAttribute("data-nofx") || btn.closest(".fx-off")) return;
+  if(btn.querySelector(":scope>.fx-shine")) return;
+  const sh=document.createElement("span"); sh.className="fx-shine"; sh.innerHTML="<i></i>";
+  btn.appendChild(sh); setTimeout(()=>sh.remove(), 600);
+});
 
 /* =========================================================================
    GLOBAL KEYS
