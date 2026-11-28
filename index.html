@@ -1384,7 +1384,7 @@ I18N.en = {
   "set.gPlayer":"Player","set.gHelp":"Typing help","set.gSound":"Sounds","set.gGuide":"Help","set.gData":"Your data","set.gTest":"Test",
   "set.backup":"Backup","set.export":"Copy backup code","set.import":"Restore from code","set.reset":"Reset all","set.restore":"Restore",
   "set.resetSure":"Click again to delete ALL progress","set.copied":"Backup code copied. Paste it in a note or email.","set.copyBox":"Copy the code in the box (Ctrl+C).",
-  "set.pastePh":"Paste your backup code or chapter code here","set.restored":"Progress restored!","set.badCode":"That code does not work. Check that you copied all of it.",
+  "set.pastePh":"Paste your backup code here","set.restored":"Progress restored!","set.badCode":"That code does not work. Check that you copied all of it.",
   "set.codes":"Chapter codes","set.codesTxt":"A code opens all chapters before it. Chapters from that chapter on are reset. Paste a code in \"Restore from code\", or click Go.",
   "set.chOpen":"{c} is open ({l}).","set.newDay":"New day",
   "set.newDayTxt":"Moves the saved dates back 1 day: the welcome, the warm-up and the daily sentence show again, today's goal starts at 0, the streak goes on. \"Reach today's goal\" sets today to 10 minutes.",
@@ -1498,7 +1498,7 @@ I18N.nl = {
   "set.gPlayer":"Speler","set.gHelp":"Typhulp","set.gSound":"Geluid","set.gGuide":"Hulp","set.gData":"Je gegevens","set.gTest":"Test",
   "set.backup":"Back-up","set.export":"Kopieer back-upcode","set.import":"Herstel met code","set.reset":"Alles wissen","set.restore":"Herstel",
   "set.resetSure":"Klik nog eens om ALLE voortgang te wissen","set.copied":"Back-upcode gekopieerd. Plak hem in een notitie of mail.","set.copyBox":"Kopieer de code in het vak (Ctrl+C).",
-  "set.pastePh":"Plak hier je back-upcode of hoofdstukcode","set.restored":"Voortgang hersteld!","set.badCode":"Die code werkt niet. Kijk of je alles gekopieerd hebt.",
+  "set.pastePh":"Plak hier je back-upcode","set.restored":"Voortgang hersteld!","set.badCode":"Die code werkt niet. Kijk of je alles gekopieerd hebt.",
   "set.codes":"Hoofdstukcodes","set.codesTxt":"Een code opent alle hoofdstukken ervoor. Vanaf dat hoofdstuk begint alles opnieuw. Plak een code in \"Herstel met code\", of klik op Ga.",
   "set.chOpen":"{c} is open ({l}).","set.newDay":"Nieuwe dag",
   "set.newDayTxt":"Zet de bewaarde datums 1 dag terug: het welkom, de opwarming en de zin van de dag komen terug, het dagdoel start op 0, de reeks loopt door. \"Haal het doel van vandaag\" zet vandaag op 10 minuten.",
@@ -1644,7 +1644,7 @@ I18N.fr = {
   "set.gPlayer":"Joueur","set.gHelp":"Aide à la frappe","set.gSound":"Sons","set.gGuide":"Aide","set.gData":"Tes données","set.gTest":"Test",
   "set.backup":"Sauvegarde","set.export":"Copier le code de sauvegarde","set.import":"Restaurer avec un code","set.reset":"Tout effacer","set.restore":"Restaurer",
   "set.resetSure":"Clique encore pour effacer TOUTE la progression","set.copied":"Code copié. Colle-le dans une note ou un e-mail.","set.copyBox":"Copie le code dans la case (Ctrl+C).",
-  "set.pastePh":"Colle ici ton code de sauvegarde ou de chapitre","set.restored":"Progression restaurée !","set.badCode":"Ce code ne marche pas. Vérifie que tu as tout copié.",
+  "set.pastePh":"Colle ici ton code de sauvegarde","set.restored":"Progression restaurée !","set.badCode":"Ce code ne marche pas. Vérifie que tu as tout copié.",
   "set.codes":"Codes de chapitre","set.codesTxt":"Un code ouvre tous les chapitres avant lui. À partir de ce chapitre, tout recommence. Colle un code dans \"Restaurer avec un code\", ou clique sur Aller.",
   "set.chOpen":"{c} est ouvert ({l}).","set.newDay":"Nouveau jour",
   "set.newDayTxt":"Recule les dates enregistrées d'1 jour : l'accueil, l'échauffement et la phrase du jour reviennent, l'objectif du jour repart de 0, la série continue. « Atteindre l'objectif du jour » met aujourd'hui à 10 minutes.",
@@ -1790,7 +1790,7 @@ I18N.it = {
   "set.gPlayer":"Giocatore","set.gHelp":"Aiuto per digitare","set.gSound":"Suoni","set.gGuide":"Aiuto","set.gData":"I tuoi dati","set.gTest":"Test",
   "set.backup":"Backup","set.export":"Copia il codice di backup","set.import":"Ripristina con un codice","set.reset":"Cancella tutto","set.restore":"Ripristina",
   "set.resetSure":"Clicca ancora per cancellare TUTTI i progressi","set.copied":"Codice copiato. Incollalo in una nota o in un'e-mail.","set.copyBox":"Copia il codice nella casella (Ctrl+C).",
-  "set.pastePh":"Incolla qui il codice di backup o di capitolo","set.restored":"Progressi ripristinati!","set.badCode":"Questo codice non funziona. Controlla di averlo copiato tutto.",
+  "set.pastePh":"Incolla qui il codice di backup","set.restored":"Progressi ripristinati!","set.badCode":"Questo codice non funziona. Controlla di averlo copiato tutto.",
   "set.codes":"Codici capitolo","set.codesTxt":"Un codice apre tutti i capitoli prima. Da quel capitolo in poi si riparte da zero. Incolla un codice in \"Ripristina con un codice\", o clicca Vai.",
   "set.chOpen":"{c} è aperto ({l}).","set.newDay":"Nuovo giorno",
   "set.newDayTxt":"Sposta indietro di 1 giorno le date salvate: tornano il benvenuto, il riscaldamento e la frase del giorno, l'obiettivo di oggi riparte da 0, la serie continua. «Raggiungi l'obiettivo di oggi» porta oggi a 10 minuti.",
@@ -1889,6 +1889,9 @@ function migrateReviews(){
   state.flags=Object.assign({}, state.flags, {rev:1});
 }
 migrateReviews();
+/* A saved player from before the tour has no tour flag. The day welcome waits for that flag, so set it. The ? button still starts the tour. */
+function migrateTour(){ if(state.name && state.layout && !state.flags?.tour) state.flags=Object.assign({}, state.flags, {tour:1}); }
+migrateTour();
 function save(){ storage.set(JSON.stringify(state)); }
 
 /* =========================================================================
@@ -2445,7 +2448,7 @@ function streakInfo(t=todayStr()){
     broken: count===0 && goals.size>0 && !done, mark, T};
 }
 /* Saved data from before UX-26 has only {count,last} (1 run per day). Keep the count: those days become streak days. */
-(function migrateStreak(){
+function migrateStreak(){
   if(state.flags.days2) return;
   const t=todayStr(), T=dayNum(t), s=state.streak||{}, set=new Set(state.days||[]);
   const goalToday = state.today && state.today.date===t && state.today.secs>=GOAL_SECS;
@@ -2459,7 +2462,8 @@ function streakInfo(t=todayStr()){
   if(goalToday) set.add(t);
   state.days=[...set].sort().slice(-400);
   state.flags.days2=1;
-})();
+}
+migrateStreak();
 function finishSession(){
   S.done=true; S.end=performance.now(); clearInterval(liveTimer); updateLive(); clearHighlights();
   $("#tProg").style.width="100%";
@@ -4154,12 +4158,6 @@ function chapterCode(layout,i){
   let h=7; for(const c of "typoo|"+base) h=Math.imul(h^c.charCodeAt(0),2654435761)>>>0;
   return "CH-"+base+"-"+(h%1296).toString(36).toUpperCase().padStart(2,"0");
 }
-function parseChapterCode(txt){
-  const m=/^CH-([AQ])(\d{2})-[0-9A-Z]{2}$/.exec(txt.trim().toUpperCase()); if(!m) return null;
-  const layout=m[1]==="A"?"azerty":"qwerty", i=+m[2]-1;
-  if(i<0 || i>=lessonsFlat(layout).length || chapterCode(layout,i)!==m[0]) return null;
-  return {layout,i};
-}
 function applyChapterCode(c){
   state.layout=c.layout;
   const old=state.lessons[c.layout]||{}, recs={};
@@ -4338,8 +4336,8 @@ if(IS_DEV){
   devStatus(); setInterval(devStatus, 400);
 }
 $("#setCodeGo").onclick=()=>{
-  const cc=parseChapterCode($("#setCode").value); if(cc) return applyChapterCode(cc);
-  try{ state=Object.assign(freshState(), JSON.parse(decodeURIComponent(escape(atob($("#setCode").value.trim()))))); if(!LANGS.includes(state.lang)) state.lang="en"; save(); applyLang(); buildKeyboard();
+  try{ state=Object.assign(freshState(), JSON.parse(decodeURIComponent(escape(atob($("#setCode").value.trim()))))); if(!LANGS.includes(state.lang)) state.lang="en";
+    migrateReviews(); migrateTour(); migrateStreak(); save(); applyLang(); buildKeyboard();
     $("#setCode").style.display="none"; $("#setCodeRow").style.display="none"; $("#settings").classList.remove("on"); goHome(); toast("✅",t("set.restored")); }
   catch(e){ $("#setCodeMsg").textContent=t("set.badCode"); }
 };
