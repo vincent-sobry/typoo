@@ -86,13 +86,13 @@ test("dev menu: race lost at 0★, won at ★★★", async ({ page }) => {
   expect(s.races).toEqual({ won: 1, played: 2 });
 });
 
-test("dev menu: games finish (Longest Word, Word Rain)", async ({ page }) => {
+test("dev menu: games finish (Word Marathon, Word Rain)", async ({ page }) => {
   await openDev(page, vet({ history: [{ d: "2026-01-01", wpm: 20, acc: 95 }] }));
-  await page.selectOption("#dmStart", "ladder");
+  await page.selectOption("#dmStart", "marathon");
   await page.click("#dmGo");
   await page.click('#dmFin [data-fin="3"]');
   await expect(page.locator("#result")).toBeVisible();
-  expect((await devSaved(page)).ladder.boss).toBe(1);
+  expect((await devSaved(page)).marathon.boss).toBe(1);
   await page.selectOption("#dmStart", "rain");
   await page.click("#dmGo");
   await expect(page.locator("#meteor")).toBeVisible();

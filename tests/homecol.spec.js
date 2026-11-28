@@ -55,9 +55,17 @@ test("badges: 24 badges in a full grid of 4 rows of 6", async ({ page }) => {
   await expect(page.locator("#badges .badge").last()).toBeInViewport();
 });
 
-test("Word Legend: a win in Longest Word or Word Marathon, any level", async ({ page }) => {
+test("Word Legend: a win in Word Marathon, any level", async ({ page }) => {
   await openApp(page, player({ marathon: { best: 0, played: 1, boss: 0, lv: { fun: { best: 8, played: 1, boss: 1 } } } }));
   expect(await page.evaluate("ladderWins()")).toBe(1);
   await page.evaluate("checkBadges(); save()");
   expect((await page.evaluate("state.badges")).ladder).toBeTruthy();
+  expect(await page.evaluate("bDesc(BADGES.find(b=>b.id==='ladder'))")).toBe("Win Word Marathon");
+});
+
+test("Word Legend: old saves keep the badge and old Longest Word wins still count", async ({ page }) => {
+  await openApp(page, player({ ladder: { best: 15, played: 2, boss: 1 }, badges: { ladder: "2026-11-20" } }));
+  expect(await page.evaluate("ladderWins()")).toBe(1);
+  await expect(page.locator('#badges .badge[data-id="ladder"]')).toHaveClass(/got/);
+  await expect(page.locator("#mLadder")).toHaveCount(0);                 // the Longest Word tile is gone
 });
