@@ -245,7 +245,9 @@ button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,sca
 .kbar .ku{font-size:.8em;margin-left:3px;opacity:.85}
 .kbar span{font-variant-numeric:tabular-nums}
 /* Run screens keep the logo (same place as on home) and Keebo. */
-.runlogo{font-size:22px;margin-right:6px;white-space:nowrap}
+.runlogo{margin-right:6px;white-space:nowrap}   /* same size as on home: the logo only moves */
+.screen.leaving{display:block;position:fixed;z-index:45;margin:0;pointer-events:none}
+#result.screen.leaving{display:flex;flex-direction:column;justify-content:center;padding:16px 20px;overflow:hidden}
 .hud .bot.hudbot{width:40px;height:40px}
 /* Shared move home -> run: ghost copies of the home logo, KPIs and Keebo fly to their new place (transform + opacity only). */
 .sharedghost{position:fixed;left:0;top:0;margin:0;z-index:50;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
@@ -990,6 +992,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
     </div>
     <div class="dmRow dmNav"><button id="dmBack" title="Back 1 step: close pop-up. Result: the run again. Run: the result before it (or home). No score is undone">⏮ Back</button><button id="dmRestart" title="Restart this phase: a run starts again (new text, no score). Result: the reveal plays again">↺ Restart</button><button id="dmSkip" title="Next step: close pop-up, end reveal, next run. In a run: leave it (no score). Home: Continue">⏭ Skip</button><button id="dmHome" title="Home" style="flex:0 0 28px">🏠</button></div>
     <div class="dmRow"><select id="dmReveal" aria-label="Result reveal"><option value="on">Reveal: normal</option><option value="slow">Reveal: slow ×3</option><option value="off">Reveal: off</option></select></div>
+    <div class="dmRow"><select id="dmView" aria-label="View transitions speed" title="Speed of the screen changes (home, runs, result)"><option value="1">Views: normal</option><option value="3">Views: slow ×3</option><option value="8">Views: super slow ×8</option></select></div>
     <div class="dmLbl">Day</div>
     <div class="dmRow"><button id="setNewDayGo" title="Move saved dates back 1 day">🌅 New day</button><button id="setGoalGo" title="Set today to 10 minutes">🎯 Goal</button></div>
     <div class="dmRow"><select id="dmQuiet" aria-label="Quiet hours"><option value="0">Quiet hours: auto</option><option value="1">Quiet hours: on</option></select></div>
@@ -2176,30 +2179,63 @@ function chime(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.15,"
 let screen="";
 /* The result shows over the run or game it belongs to: that screen stays behind it, blurred, with no clicks. */
 const RUN_SCREENS=["type","meteor","lingo"];
-/* Home -> chapter/game: logo, KPIs and Keebo stay on screen and move to their place in the run (FLIP, transform + opacity only).
-   Off with reduced motion and in tests (window.TYPOO_SHARED=false). */
+/* View change home <-> chapter/game (transform + opacity only, off with reduced motion and in tests: window.TYPOO_SHARED=false).
+   1. Shared: logo, KPIs and Keebo stay on screen and move to their new place (FLIP: a ghost copy fades out, the new element fades in).
+   2. Out: the old screen stays on top for a moment (.leaving) and fades out; its shared elements are hidden there.
+   3. In: the parts of the new screen come in one by one from a little lower. */
 const SHARED=[["#home .top .logo",".runlogo"],["#home .stats3",".kbar"],["#home .profile .bot",".bot"]];
-function sharedMove(id){
+const VT_E="cubic-bezier(.45,0,.2,1)";
+let VT_K=1;   // speed factor from the test menu: 1 normal, 3 slow, 8 super slow
+function viewMove(prev, id){
   if(window.TYPOO_SHARED===false || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
-  const from=SHARED.map(([a])=>{ const e=$(a); const r=e&&e.getBoundingClientRect(); return r&&r.width&&r.bottom>0&&r.top<innerHeight ? {e,r} : null; });
-  return ()=>SHARED.forEach(([,b],i)=>{
-    const f=from[i], to=$("#"+id+" "+b); if(!f||!to) return;
-    const r=to.getBoundingClientRect(); if(!r.width) return;
-    const g=f.e.cloneNode(true); g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
-    g.classList.add("sharedghost"); g.setAttribute("aria-hidden","true"); g.style.width=f.r.width+"px"; g.style.height=f.r.height+"px";
-    document.body.appendChild(g);
-    // One scale (no stretch): the centres meet, the ghost fades out while the new element fades in.
-    const k=Math.min(r.width/f.r.width, r.height/f.r.height) || 1, D=620, E="cubic-bezier(.45,0,.2,1)";
-    const fx=f.r.left+f.r.width/2, fy=f.r.top+f.r.height/2, tx=r.left+r.width/2, ty=r.top+r.height/2;
-    const ga=g.animate([{transform:`translate(${f.r.left}px,${f.r.top}px)`,opacity:1},{opacity:1,offset:.45},
-      {transform:`translate(${tx-f.r.width*k/2}px,${ty-f.r.height*k/2}px) scale(${k})`,opacity:0}],{duration:D,easing:E});
-    ga.onfinish=ga.oncancel=()=>g.remove();
-    to.animate([{transform:`translate(${fx-tx}px,${fy-ty}px) scale(${1/k})`,opacity:0},{opacity:0,offset:.4},{transform:"none",opacity:1}],{duration:D,easing:E});
-  });
+  // All screen switches except "to result" (the result card has its own staged reveal).
+  if(!prev || prev===id || id==="result") return null;
+  const toRun=prev==="home" && RUN_SCREENS.includes(id), toHome=id==="home" && RUN_SCREENS.includes(prev);
+  const inView=e=>{ const r=e&&e.getBoundingClientRect(); return r&&r.width&&r.bottom>0&&r.top<innerHeight ? r : null; };
+  const pairs = !toRun && !toHome ? [] : SHARED.map(([h,r])=> toRun ? [$(h), "#"+id+" "+r] : [$("#"+prev+" "+r), h]);
+  const from=pairs.map(([e,sel])=>{ const r=inView(e); return r ? {e,r,sel} : null; }).filter(Boolean);
+  // Leaving: the old screen; from the result also the blurred run behind it (unless that run comes back, as with Retry).
+  const bh=prev==="result" ? $(".screen.behind") : null;
+  const olds=[$("#"+prev), bh && bh.id!==id ? bh : null].filter(Boolean).map(e=>({e, r:e.getBoundingClientRect(), behind:e===bh}));
+  return ()=>{
+    // 2. Out
+    olds.forEach(({e,r,behind},n)=>{
+      e.classList.add("leaving"); if(behind) e.classList.add("behind"); e.inert=true; if(n===0) e.style.zIndex=46;
+      Object.assign(e.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:e.id==="result"?r.height+"px":""});
+      const out=e.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-10px) scale(.985)"}],{duration:260*VT_K,easing:"ease-in",fill:"forwards"});
+      out.onfinish=out.oncancel=()=>{ out.cancel(); e.classList.remove("leaving"); if(behind) e.classList.remove("behind"); e.inert=false; e.style.left=e.style.top=e.style.width=e.style.height=e.style.zIndex=""; if(n===0) from.forEach(f=>f.e.style.visibility=""); };
+    });
+    from.forEach(f=>f.e.style.visibility="hidden");
+    // 1. Shared
+    const shared=[];
+    from.forEach(f=>{
+      const to=$(f.sel), r=inView(to); if(!r) return; shared.push(to);
+      const g=f.e.cloneNode(true); g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+      g.classList.add("sharedghost"); g.setAttribute("aria-hidden","true"); g.style.visibility="visible";
+      g.style.width=f.r.width+"px"; g.style.height=f.r.height+"px"; document.body.appendChild(g);
+      // One scale (no stretch): the centres meet. Same size (the logo) = only a move.
+      const k=Math.min(r.width/f.r.width, r.height/f.r.height) || 1, D=620*VT_K;
+      const fx=f.r.left+f.r.width/2, fy=f.r.top+f.r.height/2, tx=r.left+r.width/2, ty=r.top+r.height/2;
+      const same=Math.abs(k-1)<.04;
+      const ga=g.animate([{transform:`translate(${f.r.left}px,${f.r.top}px)`,opacity:1},{opacity:1,offset:same?.9:.45},
+        {transform:`translate(${tx-f.r.width*k/2}px,${ty-f.r.height*k/2}px) scale(${k})`,opacity:same?1:0}],{duration:D,easing:VT_E,fill:"forwards"});
+      ga.onfinish=ga.oncancel=()=>g.remove(); setTimeout(()=>g.remove(), D+3000);   // safety: a ghost never stays
+      to.animate(same ? [{opacity:0},{opacity:0,offset:.99},{opacity:1}]
+        : [{transform:`translate(${fx-tx}px,${fy-ty}px) scale(${1/k})`,opacity:0},{opacity:0,offset:.4},{transform:"none",opacity:1}],{duration:D,easing:VT_E});
+    });
+    // 3. In: walk down into blocks that hold a shared element, animate the rest.
+    const parts=[], walk=el=>[...el.children].forEach(c=>{
+      if(shared.includes(c) || c.matches(".sharedghost,script,style")) return;
+      if(shared.some(x=>c.contains(x))) walk(c); else if(c.getClientRects().length) parts.push(c);
+    });
+    walk($("#"+id));
+    parts.slice(0,14).forEach((c,n)=>c.animate([{opacity:0,transform:"translateY(14px)"},{opacity:0,transform:"translateY(14px)",offset:.01},{opacity:1,transform:"none"}],
+      {duration:380*VT_K,delay:(140+n*35)*VT_K,easing:"cubic-bezier(.2,.8,.3,1)",fill:"backwards"}));
+  };
 }
 function show(id){
   const prev=screen, old=$(".screen.behind");
-  const fly = prev==="home" && RUN_SCREENS.includes(id) ? sharedMove(id) : null;
+  const fly = viewMove(prev, id);
   const behind = id!=="result" ? null : RUN_SCREENS.includes(prev) ? prev : prev==="result" && old ? old.id : null;
   $$(".screen").forEach(s=>{ s.classList.toggle("on", s.id===id); s.classList.toggle("behind", s.id===behind); s.inert = s.id===behind; });
   $("#result").classList.toggle("over", !!behind);
@@ -4194,6 +4230,7 @@ const DEV_ACC=[85,92,97,99], DEV_PACE=[0.6,0.8,0.9,1.15];
 const DEV_KEY="typo.dev.tools";
 const devPrefs=(()=>{ try{ return JSON.parse(localStorage.getItem(DEV_KEY))||{}; }catch(e){ return {}; } })();
 const devSave=()=>{ try{ localStorage.setItem(DEV_KEY, JSON.stringify(devPrefs)); }catch(e){} };
+function devView(v){ devPrefs.view=v; devSave(); VT_K=+v||1; }
 function devReveal(v){ devPrefs.reveal=v; devSave(); window.TYPOO_REVEAL = v==="off" ? false : undefined; REVEAL.k = v==="slow" ? 3 : 1; }
 /* Stop what runs now (no score), close pop-ups. */
 function devStop(){
@@ -4318,9 +4355,11 @@ if(IS_DEV){
   $("#dmRestart").onclick=()=>{ devRestart(); devStatus(); };
   $("#dmHome").onclick=()=>{ devStop(); goHome(); };
   $("#dmReveal").value=devPrefs.reveal||"on"; devReveal($("#dmReveal").value);
+  $("#dmView").value=devPrefs.view||"1"; devView($("#dmView").value);
   $("#dmQuiet").value=state.quietTest===1?"1":"0";
   $$("#devMenu select").forEach(sel=>sel.addEventListener("change", ()=>sel.blur()));
   $("#dmReveal").onchange=e=>devReveal(e.target.value);
+  $("#dmView").onchange=e=>devView(e.target.value);
   $("#dmQuiet").onchange=e=>{ state.quietTest=+e.target.value; save(); if(screen==="home") renderHome(); };
   renderChapterCodes();
   devStatus(); setInterval(devStatus, 400);
