@@ -111,3 +111,17 @@ test("result -> Retry and result -> Map: the result fades out, the next screen c
   await expect(page.locator(".screen.behind")).toHaveCount(0);
   await expect(page.locator("#home")).toBeVisible();
 });
+
+test("chapter tiles: stars centred; KPI icons on the left edge of the first star; one KPI per line", async ({ page }) => {
+  await openApp(page, player({ lessons: { qwerty: { 0: { stars: 2, wpm: 104, acc: 97 } }, azerty: {} } }));
+  const m = await page.locator("#map .lesson").nth(0).evaluate((t) => {
+    const r = (e) => e.getBoundingClientRect(), tile = r(t), s = r(t.querySelector(".s")), star = r(t.querySelector(".s span"));
+    const ic = [...t.querySelectorAll(".w .k i")].map(r), nums = [...t.querySelectorAll(".w .k b")].map(r);
+    return { mid: tile.left + tile.width / 2, smid: s.left + s.width / 2, star: star.left, ic: ic.map((x) => x.left), tops: ic.map((x) => x.top), numR: nums.map((x) => x.right), tileR: tile.right, wR: Math.max(...[...t.querySelectorAll(".w .k small")].map((x) => r(x).right)) };
+  });
+  expect(Math.abs(m.smid - m.mid)).toBeLessThanOrEqual(3);                  // stars centred
+  for (const x of m.ic) expect(Math.abs(x - m.star)).toBeLessThanOrEqual(1); // icons under the first star
+  expect(m.tops[1]).toBeGreaterThan(m.tops[0]);                             // WPM line, then accuracy line
+  expect(Math.abs(m.numR[0] - m.numR[1])).toBeLessThanOrEqual(1);           // numbers right-aligned in a column
+  expect(m.wR).toBeLessThan(m.tileR);                                       // the line stays inside the tile
+});
