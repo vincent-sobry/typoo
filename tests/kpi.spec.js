@@ -57,6 +57,22 @@ test("run screens keep the logo and Keebo; home -> run moves logo, KPIs and Keeb
   await page.waitForTimeout(800);
   await expect(page.locator(".sharedghost")).toHaveCount(0);
   await expect(page.locator("#type .runlogo")).toBeVisible();
+  // and back: the run screen fades out on top, the shared parts move back
+  await page.click("#tBack");
+  expect(await page.locator(".sharedghost").count()).toBe(3);
+  expect(await page.locator("#type.leaving").count()).toBe(1);
+  await page.waitForTimeout(800);
+  await expect(page.locator(".sharedghost")).toHaveCount(0);
+  await expect(page.locator(".screen.leaving")).toHaveCount(0);
+  expect(await page.evaluate(() => document.querySelector("#home .stats3").style.visibility)).toBe("");
+});
+
+test("the logo has the same size on home and in a run (it only moves)", async ({ page }) => {
+  await openApp(page, player());
+  const h = await page.locator("#home .top .logo").evaluate((e) => [e.getBoundingClientRect().height, getComputedStyle(e).fontSize]);
+  await page.click("#mContinue");
+  const r = await page.locator("#type .runlogo").evaluate((e) => [e.getBoundingClientRect().height, getComputedStyle(e).fontSize]);
+  expect(r).toEqual(h);
 });
 
 test("reduced motion: no move, the run opens at once", async ({ page }) => {
@@ -74,4 +90,24 @@ test("KPI bar: no wide gaps between icon, number and unit", async ({ page }) => 
     return n.left - i.right;
   }));
   for (const g of gaps) expect(g).toBeLessThanOrEqual(8);
+});
+
+test("result -> Retry and result -> Map: the result fades out, the next screen comes in, nothing stays behind", async ({ page }) => {
+  await openApp(page, player(), { shared: true });
+  await page.click("#mContinue");
+  await page.waitForTimeout(700);
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  await page.click("#rRetry");
+  expect(await page.locator("#result.leaving").count()).toBe(1);
+  await page.waitForTimeout(600);
+  await expect(page.locator(".screen.leaving")).toHaveCount(0);
+  await expect(page.locator("#type")).toBeVisible();
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  await page.click("#rMap");
+  await page.waitForTimeout(900);
+  await expect(page.locator(".screen.leaving, .sharedghost")).toHaveCount(0);
+  await expect(page.locator(".screen.behind")).toHaveCount(0);
+  await expect(page.locator("#home")).toBeVisible();
 });
