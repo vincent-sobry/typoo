@@ -44,21 +44,22 @@ h1,h2,h3{margin:0}
 .pbx{margin-top:12px;border-radius:10px;outline:none}
 .pbx:focus-visible{outline:2px solid var(--line);outline-offset:4px}
 .pbx .ph b{font-size:14px}
-/* Details under a bar show on hover or focus (tap). XP: the line under the bar has room (level line at the right), the text slides in.
-   Streak: the row opens (grid rows 0fr -> 1fr), then the text slides in. */
+/* Details under a bar show on hover or focus (tap), right-aligned under the value. XP: the line under the bar has room (level line at the left), the text slides in.
+   Today's goal and streak: the row opens (grid rows 0fr -> 1fr), then the text slides in. */
 .pbx .hov{display:block;font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap;opacity:0;translate:0 -6px;transition:opacity .25s,translate .25s}
 .pbx:hover .hov,.pbx:focus-within .hov{opacity:1;translate:0 0;transition-delay:.08s}
 .pmore{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease-out}
 .pmore>div{min-height:0;overflow:hidden}
 .pmore>div>.hov{padding-top:4px}
 .pbx:hover .pmore,.pbx:focus-within .pmore{grid-template-rows:1fr}
-.pmore.in{display:block;align-self:start}
+.pmore.in{display:flex;justify-content:flex-end;align-self:start;min-width:0}   /* flex end: a long text grows to the left */
+.pmore .hov{text-align:right}
 @media (prefers-reduced-motion:reduce){.pbx .hov,.pmore{transition:none}.pbx .hov{translate:none}}
 .prow{display:grid;grid-template-columns:172px 1fr;gap:2px 10px;align-items:center;margin-top:6px}
 .prow .bar{margin-top:0}
 .prow .pv{justify-self:end;text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
 .prow .pv.sk.risk{color:var(--warn)}
-.profile .pbx .lvl{justify-self:end;text-align:right;margin-top:0;white-space:nowrap}
+.profile .pbx .lvl{justify-self:start;margin-top:0;white-space:nowrap}
 /* Streak week strip (UX-26) */
 .week .days{display:flex;gap:3px}
 .week .wd{width:22px;display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -126,6 +127,19 @@ h1,h2,h3{margin:0}
 .stats3.kpis .stat b{font-size:18px;white-space:nowrap}
 .stats3.kpis .stat.main b{font-size:22px}
 .stats3.kpis .stat small{font-size:10px;letter-spacing:.3px;display:block;line-height:1.25}
+/* Home KPIs: icon and value only. On hover or focus (tap) the box grows, the other two shrink, then the name shows.
+   The boxes keep one height (room for the name), so nothing under them moves. */
+#home .stats3.kpis{transition:grid-template-columns .3s ease-in-out}
+#home .stats3.kpis:has(.kW:is(:hover,:focus)){grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+#home .stats3.kpis:has(.kA:is(:hover,:focus)){grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+#home .stats3.kpis:has(.kS:is(:hover,:focus)){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
+#home .stats3.kpis .stat{display:flex;flex-direction:column;justify-content:center;outline:none;cursor:default}
+/* The name keeps its place (no height change); icon and value sit in the middle until the name shows. */
+#home .stats3.kpis .stat .kv{translate:0 .65em;transition:scale .3s ease-in-out,translate .3s ease-in-out}
+#home .stats3.kpis .stat:is(:hover,:focus) .kv{scale:1.12;translate:0 0}
+#home .stats3.kpis .stat small{white-space:nowrap;overflow:hidden;text-overflow:clip;opacity:0;translate:0 4px;transition:opacity .2s,translate .2s}
+#home .stats3.kpis .stat:is(:hover,:focus) small{opacity:1;translate:0 0;transition-delay:.18s}
+@media (prefers-reduced-motion:reduce){#home .stats3.kpis,#home .stats3.kpis .stat .kv,#home .stats3.kpis .stat small{transition:none}#home .stats3.kpis .stat .kv{scale:none}}
 .live .pill.main{color:var(--good)}
 .accrec{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#3ee0891f;border:1px solid #3ee08955;color:var(--good);font-weight:700;font-size:14px}
 .accrec[hidden]{display:none}
@@ -768,12 +782,13 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
           <div class="pbx" id="pLevelBox" tabindex="0">
             <div class="row ph"><b data-t="h.xpl">XP level</b></div>
             <div class="prow"><div class="bar"><i id="pBar" style="width:0"></i></div><span class="pv" id="pXp">0 XP</span>
-              <div class="pmore in"><span class="hov" id="pNext"></span></div><div class="lvl" id="pTitle">1 Key Rookie</div></div>
+              <div class="lvl" id="pTitle">1 Key Rookie</div><div class="pmore in"><span class="hov" id="pNext"></span></div></div>
           </div>
           <div id="gBox">
-            <div class="pbx">
+            <div class="pbx" id="gGoalBox" tabindex="0">
               <div class="row ph"><b data-t="goal">Today's goal</b></div>
               <div class="prow"><div class="bar green"><i id="gBar" style="width:0"></i></div><span class="pv" id="gTxt">0 / 10 min</span></div>
+              <div class="pmore"><div><span class="hov" id="gLeft"></span></div></div>
             </div>
             <div class="pbx" id="skBox" tabindex="0">
               <div class="row ph"><b data-t="sk.h">Streak</b></div>
@@ -783,9 +798,9 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
             <div class="wsave" id="wSave" data-t="h.wsave" hidden>Reach today's goal to save your streak</div>
           </div>
           <div class="stats3 kpis">
-            <div class="stat kpi kW" role="group" title="Best speed in one run, in words per minute" data-ta="title=kpi.wpmBest,aria-label=kpi.wpmBest"><div class="kv"><i class="ki" aria-hidden="true">⚡</i><b id="sBest">0</b></div><small data-t="st.best">Best WPM</small></div>
-            <div class="stat kpi kA main" role="group" title="Keys typed right: average of your last 10 runs" data-ta="title=kpi.accAvg,aria-label=kpi.accAvg"><div class="kv"><i class="ki" aria-hidden="true">🎯</i><b id="sAcc">–</b></div><small data-t="st.acc">Accuracy</small></div>
-            <div class="stat kpi kS" role="group" title="All stars you earned on the chapters" data-ta="title=kpi.starsAll,aria-label=kpi.starsAll"><div class="kv"><i class="ki" aria-hidden="true">⭐</i><b id="sStars">0</b></div><small data-t="st.stars">Stars</small></div>
+            <div class="stat kpi kW" role="group" tabindex="0" title="Best speed in one run, in words per minute" data-ta="title=kpi.wpmBest,aria-label=kpi.wpmBest"><div class="kv"><i class="ki" aria-hidden="true">⚡</i><b id="sBest">0</b></div><small data-t="st.best">Best WPM</small></div>
+            <div class="stat kpi kA main" role="group" tabindex="0" title="Keys typed right: average of your last 10 runs" data-ta="title=kpi.accAvg,aria-label=kpi.accAvg"><div class="kv"><i class="ki" aria-hidden="true">🎯</i><b id="sAcc">–</b></div><small data-t="st.acc">Accuracy</small></div>
+            <div class="stat kpi kS" role="group" tabindex="0" title="All stars you earned on the chapters" data-ta="title=kpi.starsAll,aria-label=kpi.starsAll"><div class="kv"><i class="ki" aria-hidden="true">⭐</i><b id="sStars">0</b></div><small data-t="st.stars">Stars</small></div>
           </div>
           <div class="modes">
             <button class="mode warm" id="mWarm"><span class="ic">☀️</span><span><b data-t="m.warm">Daily warm-up</b><small id="mWarmText">1 minute · easy words · no score</small></span></button>
@@ -1329,7 +1344,7 @@ I18N.en = {
   "ob.detect":"I think you have {g}. Change it if I'm wrong.","ob.go":"Let's go! →","kb.us":"US","kb.usSub":"QWERTY, also NL","kb.uk":"UK","kb.it":"Italian","kb.be":"Belgian","kb.fr":"French","kb.name":"{k} {f}",
   /* home */
   "h.streakT":"Streak: days in a row with today's goal reached","h.tourT":"Tour (?)","h.tourA":"Start the tour","h.week":"Streak: last 7 days",
-  "h.wsave":"Reach today's goal to save your streak","h.xpl":"XP level","h.toLv":"{x} XP to level {n}",
+  "h.wsave":"Reach today's goal to save your streak","h.xpl":"XP level","h.goalLeft":"{n} min to today's goal","h.goalDone":"Today's goal reached ✅","h.toLv":"{x} XP to level {n}",
   "tile.letters":"Letters","tile.review":"Review","kpi.tileW":"Your best run: speed in words per minute","kpi.tileA":"Your best run: keys typed right","kpi.timeRun":"Time of this run","kpi.wpmBest":"Best speed in one run, in words per minute","kpi.wpmNow":"Speed now, in words per minute","kpi.wpmRun":"Speed in this run, in words per minute","kpi.accAvg":"Keys typed right: average of your last 10 runs","kpi.accRun":"Keys typed right in this run","kpi.starsAll":"All stars you earned on the chapters","kpi.starsRun":"Stars: 90% accuracy = 1, 96% = 2, 98% and the target speed = 3","kpi.starsCh":"Stars on this chapter: 90% = 1, 96% = 2, 98% and the target speed = 3",
   "st.best":"Best WPM","st.acc":"Accuracy","st.stars":"Stars",
   "m.warm":"Daily warm-up","m.warmS":"1\u00a0minute · easy\u00a0words · no\u00a0score","m.daily":"Daily sentence","m.dailyS":"One new sentence each day",
@@ -1342,7 +1357,7 @@ I18N.en = {
   "hi.goal":"Goal reached, {n}! 🌙 See you tomorrow. The games stay open, new chapters wait until tomorrow.","dw.h":"Hi {n}!","dw.warm":"Ready to warm up? One minute of easy words gets your fingers loose. Then all games open.","dw.ch1":"Ready for chapter 1? Put your fingers on F and J, and let's go.","dw.go":"Warm up","dw.goCh1":"Start chapter 1","dw.skip":"Skip","soft.cont":"🌙 Opens tomorrow","soft.toast":"New chapters open tomorrow. Replay a chapter or play a game!","soft.xp":"XP · 25%","hi.quiet":"It's late, {n}! 🌙 Quiet hours until 5:00: no XP, no stars. Time to sleep?","qh.say":"It's late{name}. 🌙 Sleep makes your fingers faster. No XP or stars now. See you tomorrow!","qh.xp":"XP · 🌙 quiet","qh.toast":"Quiet hours (23:00 to 5:00): no XP, stars or goal time. Sleep well! 🌙","qh.lock":"Quiet hours: new chapters open again after 5:00. 🌙","qh.cont":"🌙 Opens after 5:00","set.goalToast":"Today's goal is reached. New chapters wait until tomorrow.","hi.frozen":"Welcome back, {n}! Reach today's goal to save your streak. ❄️",
   "hi.broken":"Welcome back, {n}! Let's start a new streak today. 🔥",
   "sk.risk":"at risk","sk.wd":["S","M","T","W","T","F","S"],"sk.tip":{goal:"Goal reached",saved:"Frozen, then saved",frozen:"Frozen",miss:"Missed",today:"Today"},
-  "sk.ready":"❄ Freeze ready","sk.back":"❄ Freeze back in {d}",
+  "sk.ready":"❄️ Freeze ready","sk.back":"❄️ Freeze back in {d}",
   /* rules */
   "rules.h":"Keebo's golden rules","rules.tap":"Tap a rule to see why","rules.prev":"Previous rule","rules.next":"Next rule","rules.more":"Show more",
   "rules.all":"All","rules.allT":"Show all rules","rules.smaller":"Make smaller","rules.rule":"Rule",
@@ -1454,7 +1469,7 @@ I18N.nl = {
   "ob.name":"Hoe heet je?","ob.namePh":"Je naam","ob.kb":"Welk toetsenbord heb je?","ob.kbHint":"Kijk naar de eerste letters op de bovenste rij.",
   "ob.detect":"Ik denk dat je {g} hebt. Pas het aan als ik me vergis.","ob.go":"Daar gaan we! →","kb.us":"VS","kb.usSub":"QWERTY, ook NL","kb.uk":"Brits","kb.it":"Italiaans","kb.be":"Belgisch","kb.fr":"Frans","kb.name":"{k} {f}",
   "h.streakT":"Reeks: dagen na elkaar met je doel gehaald","h.tourT":"Rondleiding (?)","h.tourA":"Start de rondleiding","h.week":"Reeks: laatste 7 dagen",
-  "h.wsave":"Haal het doel van vandaag om je reeks te redden","h.xpl":"XP-niveau","h.toLv":"{x} XP tot niveau {n}",
+  "h.wsave":"Haal het doel van vandaag om je reeks te redden","h.xpl":"XP-niveau","h.goalLeft":"nog {n} min tot je doel","h.goalDone":"Doel van vandaag gehaald ✅","h.toLv":"{x} XP tot niveau {n}",
   "tile.letters":"Letters","tile.review":"Herhaling","kpi.tileW":"Je beste ronde: snelheid in woorden per minuut","kpi.tileA":"Je beste ronde: precisie (juist getypte toetsen)","kpi.timeRun":"Tijd van deze ronde","kpi.wpmBest":"Beste snelheid in één ronde, in woorden per minuut","kpi.wpmNow":"Snelheid nu, in woorden per minuut","kpi.wpmRun":"Snelheid in deze ronde, in woorden per minuut","kpi.accAvg":"Precisie: gemiddelde van je laatste 10 rondes","kpi.accRun":"Precisie in deze ronde","kpi.starsAll":"Alle sterren die je in de hoofdstukken haalde","kpi.starsRun":"Sterren: 90% precisie = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.starsCh":"Sterren voor dit hoofdstuk: 90% = 1, 96% = 2, 98% en de doelsnelheid = 3",
   "st.best":"Beste WPM","st.acc":"Precisie","st.stars":"Sterren",
   "m.warm":"Dagelijkse opwarming","m.warmS":"1\u00a0minuut · makkelijke\u00a0woorden · geen\u00a0score","m.daily":"Zin van de dag","m.dailyS":"Elke dag een nieuwe zin",
@@ -1467,7 +1482,7 @@ I18N.nl = {
   "hi.goal":"Doel gehaald, {n}! 🌙 Tot morgen. De spellen blijven open, nieuwe hoofdstukken wachten tot morgen.","dw.h":"Hoi {n}!","dw.warm":"Klaar om op te warmen? Eén minuut makkelijke woorden maakt je vingers los. Daarna gaan alle spellen open.","dw.ch1":"Klaar voor hoofdstuk 1? Zet je vingers op F en J, en we gaan.","dw.go":"Opwarmen","dw.goCh1":"Start hoofdstuk 1","dw.skip":"Overslaan","soft.cont":"🌙 Morgen open","soft.toast":"Nieuwe hoofdstukken gaan morgen open. Speel een hoofdstuk opnieuw of speel een spel!","soft.xp":"XP · 25%","hi.quiet":"Het is laat, {n}! 🌙 Stille uren tot 5:00: geen XP, geen sterren. Tijd om te slapen?","qh.say":"Het is laat{name}. 🌙 Slaap maakt je vingers sneller. Nu geen XP of sterren. Tot morgen!","qh.xp":"XP · 🌙 stil","qh.toast":"Stille uren (23:00 tot 5:00): geen XP, sterren of doeltijd. Slaap lekker! 🌙","qh.lock":"Stille uren: nieuwe hoofdstukken gaan weer open na 5:00. 🌙","qh.cont":"🌙 Open na 5:00","set.goalToast":"Het doel van vandaag is gehaald. Nieuwe hoofdstukken wachten tot morgen.","hi.frozen":"Welkom terug, {n}! Haal het doel van vandaag om je reeks te redden. ❄️",
   "hi.broken":"Welkom terug, {n}! Start vandaag een nieuwe reeks. 🔥",
   "sk.risk":"in gevaar","sk.wd":["Z","M","D","W","D","V","Z"],"sk.tip":{goal:"Doel gehaald",saved:"Bevroren, dan gered",frozen:"Bevroren",miss:"Gemist",today:"Vandaag"},
-  "sk.ready":"❄ IJsjoker klaar","sk.back":"❄ IJsjoker terug over {d}",
+  "sk.ready":"❄️ IJsjoker klaar","sk.back":"❄️ IJsjoker terug over {d}",
   "rules.h":"Keebo's gouden regels","rules.tap":"Tik op een regel om te zien waarom","rules.prev":"Vorige regel","rules.next":"Volgende regel","rules.more":"Toon meer",
   "rules.all":"Alle","rules.allT":"Toon alle regels","rules.smaller":"Kleiner maken","rules.rule":"Regel",
   "t.blindT":"Kies hoeveel van het toetsenbord je ziet","t.blind":["👀 Toetsen: aan","🙈 Toetsen: blind","😎 Toetsen: weg"],"t.caps":"⚠️ Caps Lock staat AAN. Zet hem uit.",
@@ -1597,7 +1612,7 @@ I18N.fr = {
   "ob.name":"Comment tu t'appelles ?","ob.namePh":"Ton prénom","ob.kb":"Quel clavier as-tu ?","ob.kbHint":"Regarde les premières lettres de la rangée du haut.",
   "ob.detect":"Je pense que tu as un {g}. Change-le si je me trompe.","ob.go":"C'est parti ! →","kb.us":"américain","kb.usSub":"QWERTY, aussi NL","kb.uk":"britannique","kb.it":"italien","kb.be":"belge","kb.fr":"français","kb.name":"{f} {k}",
   "h.streakT":"Série : jours d'affilée avec l'objectif atteint","h.tourT":"Visite (?)","h.tourA":"Lancer la visite","h.week":"Série : 7 derniers jours",
-  "h.wsave":"Atteins l'objectif du jour pour sauver ta série","h.xpl":"Niveau XP","h.toLv":"{x} XP avant le niveau {n}",
+  "h.wsave":"Atteins l'objectif du jour pour sauver ta série","h.xpl":"Niveau XP","h.goalLeft":"encore {n} min pour l'objectif","h.goalDone":"Objectif du jour atteint ✅","h.toLv":"{x} XP avant niv. {n}",
   "tile.letters":"Lettres","tile.review":"Révision","kpi.tileW":"Ta meilleure partie : vitesse en mots par minute","kpi.tileA":"Ta meilleure partie : touches justes","kpi.timeRun":"Temps de cette partie","kpi.wpmBest":"Meilleure vitesse en une partie, en mots par minute","kpi.wpmNow":"Vitesse actuelle, en mots par minute","kpi.wpmRun":"Vitesse de cette partie, en mots par minute","kpi.accAvg":"Touches justes : moyenne de tes 10 dernières parties","kpi.accRun":"Touches justes dans cette partie","kpi.starsAll":"Toutes les étoiles gagnées dans les chapitres","kpi.starsRun":"Étoiles : 90 % de précision = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.starsCh":"Étoiles de ce chapitre : 90 % = 1, 96 % = 2, 98 % et la vitesse cible = 3",
   "st.best":"Meilleur MPM","st.acc":"Précision","st.stars":"Étoiles",
   "m.warm":"Échauffement du jour","m.warmS":"1\u00a0minute · mots\u00a0faciles · sans\u00a0score","m.daily":"Phrase du jour","m.dailyS":"Une nouvelle phrase chaque jour",
@@ -1610,7 +1625,7 @@ I18N.fr = {
   "hi.goal":"Objectif atteint, {n} ! 🌙 À demain. Les jeux restent ouverts, les nouveaux chapitres attendent demain.","dw.h":"Salut {n} !","dw.warm":"On s'échauffe ? Une minute de mots faciles pour délier tes doigts. Ensuite, tous les jeux s'ouvrent.","dw.ch1":"Chapitre 1, on y va ? Mets tes doigts sur F et J, et c'est parti.","dw.go":"S'échauffer","dw.goCh1":"Commencer le chapitre 1","dw.skip":"Passer","soft.cont":"🌙 Ouvre demain","soft.toast":"Les nouveaux chapitres s'ouvrent demain. Rejoue un chapitre ou joue à un jeu !","soft.xp":"XP · 25 %","hi.quiet":"Il est tard, {n} ! 🌙 Heures calmes jusqu'à 5:00 : pas d'XP, pas d'étoiles. C'est l'heure de dormir ?","qh.say":"Il est tard{name}. 🌙 Le sommeil rend tes doigts plus rapides. Pas d'XP ni d'étoiles maintenant. À demain !","qh.xp":"XP · 🌙 calme","qh.toast":"Heures calmes (23:00 à 5:00) : pas d'XP, d'étoiles ni de temps pour l'objectif. Dors bien ! 🌙","qh.lock":"Heures calmes : les nouveaux chapitres rouvrent après 5:00. 🌙","qh.cont":"🌙 Ouvre après 5:00","set.goalToast":"L'objectif du jour est atteint. Les nouveaux chapitres attendent demain.","hi.frozen":"Re-bonjour, {n} ! Atteins l'objectif du jour pour sauver ta série. ❄️",
   "hi.broken":"Re-bonjour, {n} ! On commence une nouvelle série aujourd'hui. 🔥",
   "sk.risk":"en danger","sk.wd":["D","L","M","M","J","V","S"],"sk.tip":{goal:"Objectif atteint",saved:"Gelé, puis sauvé",frozen:"Gelé",miss:"Manqué",today:"Aujourd'hui"},
-  "sk.ready":"❄ Gel prêt","sk.back":"❄ Gel de retour dans {d}",
+  "sk.ready":"❄️ Gel prêt","sk.back":"❄️ Gel de retour dans {d}",
   "rules.h":"Les règles d'or de Keebo","rules.tap":"Touche une règle pour voir pourquoi","rules.prev":"Règle précédente","rules.next":"Règle suivante","rules.more":"Voir plus",
   "rules.all":"Toutes","rules.allT":"Voir toutes les règles","rules.smaller":"Réduire","rules.rule":"Règle",
   "t.blindT":"Choisis combien du clavier tu vois","t.blind":["👀 Touches : affichées","🙈 Touches : à l'aveugle","😎 Touches : cachées"],"t.caps":"⚠️ Verr. Maj est ACTIVÉ. Désactive-le.",
@@ -1740,7 +1755,7 @@ I18N.it = {
   "ob.name":"Come ti chiami?","ob.namePh":"Il tuo nome","ob.kb":"Che tastiera hai?","ob.kbHint":"Guarda le prime lettere della fila in alto.",
   "ob.detect":"Penso che tu abbia una {g}. Cambiala se sbaglio.","ob.go":"Andiamo! →","kb.us":"americana","kb.usSub":"QWERTY, anche NL","kb.uk":"britannica","kb.it":"italiana","kb.be":"belga","kb.fr":"francese","kb.name":"{f} {k}",
   "h.streakT":"Serie: giorni di fila con l'obiettivo raggiunto","h.tourT":"Tour (?)","h.tourA":"Avvia il tour","h.week":"Serie: ultimi 7 giorni",
-  "h.wsave":"Raggiungi l'obiettivo di oggi per salvare la serie","h.xpl":"Livello XP","h.toLv":"{x} XP al livello {n}",
+  "h.wsave":"Raggiungi l'obiettivo di oggi per salvare la serie","h.xpl":"Livello XP","h.goalLeft":"ancora {n} min all'obiettivo","h.goalDone":"Obiettivo di oggi raggiunto ✅","h.toLv":"{x} XP al liv. {n}",
   "tile.letters":"Lettere","tile.review":"Ripasso","kpi.tileW":"La tua partita migliore: velocità in parole al minuto","kpi.tileA":"La tua partita migliore: tasti giusti","kpi.timeRun":"Tempo di questa partita","kpi.wpmBest":"Velocità migliore in una partita, in parole al minuto","kpi.wpmNow":"Velocità adesso, in parole al minuto","kpi.wpmRun":"Velocità in questa partita, in parole al minuto","kpi.accAvg":"Tasti giusti: media delle tue ultime 10 partite","kpi.accRun":"Tasti giusti in questa partita","kpi.starsAll":"Tutte le stelle vinte nei capitoli","kpi.starsRun":"Stelle: 90% di precisione = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.starsCh":"Stelle di questo capitolo: 90% = 1, 96% = 2, 98% e la velocità obiettivo = 3",
   "st.best":"WPM migliore","st.acc":"Precisione","st.stars":"Stelle",
   "m.warm":"Riscaldamento del giorno","m.warmS":"1\u00a0minuto · parole\u00a0facili · senza\u00a0punteggio","m.daily":"Frase del giorno","m.dailyS":"Una frase nuova ogni giorno",
@@ -1753,7 +1768,7 @@ I18N.it = {
   "hi.goal":"Obiettivo raggiunto, {n}! 🌙 A domani. I giochi restano aperti, i nuovi capitoli aspettano domani.","dw.h":"Ciao {n}!","dw.warm":"Pronto per il riscaldamento? Un minuto di parole facili scioglie le dita. Poi si aprono tutti i giochi.","dw.ch1":"Pronto per il capitolo 1? Metti le dita su F e J, e via.","dw.go":"Riscaldamento","dw.goCh1":"Inizia il capitolo 1","dw.skip":"Salta","soft.cont":"🌙 Apre domani","soft.toast":"I nuovi capitoli si aprono domani. Rigioca un capitolo o fai un gioco!","soft.xp":"XP · 25%","hi.quiet":"È tardi, {n}! 🌙 Ore tranquille fino alle 5:00: niente XP, niente stelle. Ora di dormire?","qh.say":"È tardi{name}. 🌙 Il sonno rende le dita più veloci. Ora niente XP né stelle. A domani!","qh.xp":"XP · 🌙 tranquillo","qh.toast":"Ore tranquille (23:00-5:00): niente XP, stelle o tempo per l'obiettivo. Dormi bene! 🌙","qh.lock":"Ore tranquille: i nuovi capitoli si riaprono dopo le 5:00. 🌙","qh.cont":"🌙 Apre dopo le 5:00","set.goalToast":"L'obiettivo di oggi è raggiunto. I nuovi capitoli aspettano domani.","hi.frozen":"Bentornato, {n}! Raggiungi l'obiettivo di oggi per salvare la serie. ❄️",
   "hi.broken":"Bentornato, {n}! Oggi iniziamo una nuova serie. 🔥",
   "sk.risk":"a rischio","sk.wd":["D","L","M","M","G","V","S"],"sk.tip":{goal:"Obiettivo raggiunto",saved:"Congelato, poi salvato",frozen:"Congelato",miss:"Mancato",today:"Oggi"},
-  "sk.ready":"❄ Congelamento pronto","sk.back":"❄ Congelamento di nuovo tra {d}",
+  "sk.ready":"❄️ Congelamento pronto","sk.back":"❄️ Congelamento di nuovo tra {d}",
   "rules.h":"Le regole d'oro di Keebo","rules.tap":"Tocca una regola per vedere perché","rules.prev":"Regola precedente","rules.next":"Regola successiva","rules.more":"Mostra di più",
   "rules.all":"Tutte","rules.allT":"Mostra tutte le regole","rules.smaller":"Rimpicciolisci","rules.rule":"Regola",
   "t.blindT":"Scegli quanta tastiera vedi","t.blind":["👀 Tasti: sì","🙈 Tasti: alla cieca","😎 Tasti: nascosti"],"t.caps":"⚠️ Bloc Maiusc è ATTIVO. Disattivalo.",
@@ -4040,6 +4055,7 @@ function renderHome(){
   renderStreak(sk);
   $("#gTxt").textContent=`${Math.min(10,Math.floor(secs/60))} / 10 min`+(secs>=GOAL_SECS?" ✅":"");
   $("#gBar").style.width=Math.min(100,secs/600*100)+"%";
+  $("#gLeft").textContent = secs>=GOAL_SECS ? t("h.goalDone") : t("h.goalLeft",{n:Math.ceil((GOAL_SECS-secs)/60)});
   totalTime(); $("#sBest").textContent=state.bestWpm; $("#sAcc").textContent=state.history.length ? avgAcc()+"%" : "–"; $("#sStars").textContent=totalStars();
   const cur=currentLessonIdx(); const L=lessonsFlat();
   const rest=softLocked(cur);
