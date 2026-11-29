@@ -10,9 +10,9 @@ It is one file (`index.html`). It needs no install, no account and no server.
 - **Four languages: Dutch, English, French and Italian.** The player picks the language at the first start, and can change it in Settings. One language for all screens, Keebo and all typing texts. A letter with an accent (é, à, ç) also takes its base letter, so French and Italian texts work on every keyboard.
 - **Keebo the robot coach** gives tips, cheers and corrections.
 - **Accuracy first**: a chapter passes at 90% accuracy. The stars are at 90%, 96% and 98% plus the target speed.
-- **Gamification**: XP and levels, 1–3 stars per chapter, daily goal (10 min), day streak with a freeze, 24 badges.
+- **Gamification**: XP and levels, 1–3 stars per chapter, daily goal (10 min), day streak with a freeze, 24 badges (the WPM badges need 95%+ accuracy).
 - **Daily flow**: a welcome opens the day with a 1-minute warm-up. After the daily goal, new chapters wait until the next day.
-- **Daily sentence**: one new sentence each day.
+- **Daily sentence**: one new sentence each day. The record goes by accuracy first, WPM breaks a tie.
 - **Race Keebo**: a typing race against the bot.
 - **Word Rain**: an arcade game. Type the falling words before they land.
 - **Word Marathon**: a word ladder from 2 to 15 letters, then a boss word. Stay ahead of Keebo.
