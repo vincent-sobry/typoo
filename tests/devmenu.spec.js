@@ -181,39 +181,3 @@ test("dev menu: typing in a run is not caught by the menu", async ({ page }) => 
   expect(await page.evaluate("S.pos")).toBe(3);
 });
 
-test("dev menu: tile border off hides the cyan hover border and ring of chapter tiles, and is saved", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await openDev(page, vet());
-  const tile = page.locator(".lesson").first();
-  const look = () => tile.evaluate((t) => ({ border: getComputedStyle(t).borderTopColor, ring: getComputedStyle(t, "::before").display }));
-  await tile.hover();
-  expect((await look()).border).toBe("rgb(34, 211, 238)");
-  await page.selectOption("#dmTileB", "off");
-  await tile.hover();
-  const off = await look();
-  expect(off.border).not.toBe("rgb(34, 211, 238)");
-  expect(off.ring).toBe("none");
-  await page.reload();
-  await expect(page.locator("#dmTileB")).toHaveValue("off");
-  await expect(page.locator("html")).toHaveAttribute("data-tileb", "off");
-  await page.selectOption("#dmTileB", "on");
-  await tile.hover();
-  expect((await look()).border).toBe("rgb(34, 211, 238)");
-});
-
-test("dev menu: tile shine off hides the moving shine on chapter tiles, and is saved", async ({ page }) => {
-  await openDev(page, vet());
-  const tile = page.locator(".lesson").first();
-  const shine = () => tile.evaluate((t) => { const s = t.querySelector(":scope>.fx-shine"); return s ? getComputedStyle(s).display : "gone"; });
-  await page.mouse.move(5, 5);
-  await tile.hover();
-  expect(await shine(), "shine layer is there and shows").toBe("block");
-  await page.selectOption("#dmTileS", "off");
-  await page.mouse.move(5, 5);
-  await page.waitForTimeout(650);
-  await tile.hover();
-  expect(await shine()).toBe("none");
-  await page.reload();
-  await expect(page.locator("#dmTileS")).toHaveValue("off");
-  await expect(page.locator("html")).toHaveAttribute("data-tiles", "off");
-});

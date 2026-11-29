@@ -149,3 +149,17 @@ test("chapter tile KPIs: muted grey and small dim icons at rest, full colours on
   expect(hov.wpm).not.toBe(hov.unit);
   expect(+hov.icon).toBe(1);
 });
+
+test("chapter tiles: cyan hover border and ring, no moving shine; game tiles keep their shine", async ({ page }) => {
+  await openApp(page, player({ lessons: { qwerty: { 0: { stars: 2, wpm: 22, acc: 97 } }, azerty: {} } }));
+  const tile = page.locator(".lesson").first();
+  await page.mouse.move(5, 5);
+  await tile.hover();
+  await expect(tile).toHaveCSS("border-top-color", "rgb(34, 211, 238)");
+  expect(await tile.evaluate((t) => getComputedStyle(t, "::before").opacity)).not.toBe("0");
+  await expect(tile.locator(":scope>.fx-shine, :scope>.fx-shring")).toHaveCount(0);
+  const game = page.locator(".modes .mode:visible").first();
+  await page.mouse.move(5, 5);
+  await game.hover();
+  await expect(game.locator(":scope>.fx-shine")).toHaveCount(1);
+});
