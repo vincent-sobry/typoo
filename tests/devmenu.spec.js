@@ -180,3 +180,24 @@ test("dev menu: typing in a run is not caught by the menu", async ({ page }) => 
   await page.keyboard.type(text.slice(0, 3), { delay: 5 });
   expect(await page.evaluate("S.pos")).toBe(3);
 });
+
+test("dev menu: XP bursts crescendo is on by default; even switches it off and is kept", async ({ page }) => {
+  await openDev(page, vet());
+  await expect(page.locator("#dmCresc")).toHaveValue("on");
+  expect(await page.evaluate("REVEAL.cresc")).toBe(true);
+  await page.selectOption("#dmCresc", "off");
+  expect(await page.evaluate("REVEAL.cresc")).toBe(false);
+  await page.reload();
+  await expect(page.locator("#dmCresc")).toHaveValue("off");
+  expect(await page.evaluate("REVEAL.cresc")).toBe(false);
+});
+
+test("dev menu: cyan afterburn is off by default on dev; on brings it back", async ({ page }) => {
+  await openDev(page, vet());
+  await expect(page.locator("#dmAfter")).toHaveValue("off");
+  expect(await page.evaluate("REVEAL.after")).toBe(false);
+  await page.selectOption("#dmAfter", "on");
+  expect(await page.evaluate("REVEAL.after")).toBe(true);
+  await page.reload();
+  await expect(page.locator("#dmAfter")).toHaveValue("on");
+});
