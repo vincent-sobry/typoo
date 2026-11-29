@@ -129,17 +129,24 @@ h1,h2,h3{margin:0}
 .stats3.kpis .stat small{font-size:10px;letter-spacing:.3px;display:block;line-height:1.25}
 /* Home KPIs: icon and value only. On hover or focus (tap) the box grows, the other two shrink, then the name shows.
    The boxes keep one height (room for the name), so nothing under them moves. */
-#home .stats3.kpis{transition:grid-template-columns .3s ease-in-out}
-#home .stats3.kpis:has(.kW:is(:hover,:focus)){grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
-#home .stats3.kpis:has(.kA:is(:hover,:focus)){grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
-#home .stats3.kpis:has(.kS:is(:hover,:focus)){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
-#home .stats3.kpis .stat{display:flex;flex-direction:column;justify-content:center;outline:none;cursor:default}
-/* The name keeps its place (no height change); icon and value sit in the middle until the name shows. */
-#home .stats3.kpis .stat .kv{translate:0 .65em;transition:scale .3s ease-in-out,translate .3s ease-in-out}
-#home .stats3.kpis .stat:is(:hover,:focus) .kv{scale:1.12;translate:0 0}
-#home .stats3.kpis .stat small{white-space:nowrap;overflow:hidden;text-overflow:clip;opacity:0;translate:0 4px;transition:opacity .2s,translate .2s}
-#home .stats3.kpis .stat:is(:hover,:focus) small{opacity:1;translate:0 0;transition-delay:.18s}
-@media (prefers-reduced-motion:reduce){#home .stats3.kpis,#home .stats3.kpis .stat .kv,#home .stats3.kpis .stat small{transition:none}#home .stats3.kpis .stat .kv{scale:none}}
+/* The row has 8 px white space above and below: the open box grows into it (wider and higher), the other two get a bit smaller.
+   The open box is set in JS (data-on on the row, from pointer and focus), with a short wait on leave: moving over a gap
+   or an edge does not close and open again. One soft curve for all moves. */
+#home .stats3.kpis{--kE:cubic-bezier(.22,1,.36,1);padding:5px 0;margin-top:4px;margin-bottom:-4px;transition:grid-template-columns .45s var(--kE)}
+#home .stats3.kpis[data-on=kW]{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+#home .stats3.kpis[data-on=kA]{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+#home .stats3.kpis[data-on=kS]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
+/* The box layout never changes height: the visible box is a ::before layer that grows into the white space. */
+#home .stats3.kpis .stat{display:flex;flex-direction:column;justify-content:center;outline:none;cursor:default;background:none;position:relative;isolation:isolate}
+#home .stats3.kpis .stat::before{content:"";position:absolute;inset:3px 0;z-index:-1;border-radius:inherit;background:var(--bg2);transition:inset .45s var(--kE),background-color .3s}
+#home .stats3.kpis .stat.on::before{inset:-5px 0;background:var(--card2)}
+/* The name keeps its place (no height change of the content); icon and value sit in the middle until the name shows. */
+#home .stats3.kpis .stat .kv{translate:0 .65em;transition:scale .45s var(--kE),translate .45s var(--kE)}
+#home .stats3.kpis[data-on] .stat:not(.on) .kv{scale:.92}
+#home .stats3.kpis .stat.on .kv{scale:1.25;translate:0 -.1em}
+#home .stats3.kpis .stat small{white-space:nowrap;overflow:hidden;text-overflow:clip;opacity:0;translate:0 4px;transition:opacity .2s,translate .3s var(--kE)}
+#home .stats3.kpis .stat.on small{opacity:1;translate:0 .2em;transition-delay:.15s}
+@media (prefers-reduced-motion:reduce){#home .stats3.kpis,#home .stats3.kpis .stat::before,#home .stats3.kpis .stat .kv,#home .stats3.kpis .stat small{transition:none}#home .stats3.kpis .stat .kv{scale:none!important}}
 .live .pill.main{color:var(--good)}
 .accrec{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#3ee0891f;border:1px solid #3ee08955;color:var(--good);font-weight:700;font-size:14px}
 .accrec[hidden]{display:none}
@@ -4017,6 +4024,16 @@ function nextRuleVisit(){ state.ruleI=ruleIdx()+1; ruleFade=true; }
 })();
 
 /* Games list: hide the bottom fade when the list is at its end (or does not scroll). */
+/* Home KPIs: one open box at a time (data-on on the row). Pointer or focus opens; leaving the row closes after 150 ms,
+   so a gap between boxes or the edge of a growing box does not close it and open it again. */
+(function(){
+  const row=$("#home .stats3.kpis"); if(!row) return; let tm=0;
+  const set=(e)=>{ clearTimeout(tm); const k=e && ["kW","kA","kS"].find(c=>e.classList.contains(c));
+    row.querySelectorAll(".stat").forEach(x=>x.classList.toggle("on", x===e)); if(k) row.dataset.on=k; else delete row.dataset.on; };
+  row.querySelectorAll(".stat").forEach(e=>{ e.addEventListener("pointerenter",()=>set(e)); e.addEventListener("focus",()=>set(e)); });
+  row.addEventListener("pointerleave",()=>{ clearTimeout(tm); if(row.contains(document.activeElement)) return; tm=setTimeout(()=>set(null),150); });
+  row.addEventListener("focusout",(ev)=>{ if(!row.contains(ev.relatedTarget) && !row.matches(":hover")) set(null); });
+})();
 function modesEnd(){ const m=$("#home .modes"); if(m) m.classList.toggle("end", m.scrollTop+m.clientHeight>=m.scrollHeight-4); }
 $("#home .modes").addEventListener("scroll", modesEnd, {passive:true});
 addEventListener("resize", modesEnd);
@@ -4587,6 +4604,7 @@ document.addEventListener("pointerover", e=>{
   if(e.pointerType!=="mouse" || FX_RM.matches) return;
   const btn=e.target.closest("button");
   if(!btn || btn.contains(e.relatedTarget) || btn.disabled || btn.classList.contains("locked") || btn.hasAttribute("data-nofx") || btn.closest(".fx-off")) return;
+  if(btn.classList.contains("badge")) return;   // badges: only the scale up, no shine
   if(btn.querySelector(":scope>.fx-shine")) return;
   const sh=document.createElement("span"); sh.className="fx-shine"; sh.innerHTML="<i></i>";
   const rg=document.createElement("span"); rg.className="fx-shring"; rg.innerHTML="<i></i>"; btn.appendChild(rg); setTimeout(()=>rg.remove(), 600);
