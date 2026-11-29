@@ -301,7 +301,8 @@ button.runlogo:focus-visible{outline:2px solid var(--accent2);outline-offset:4px
 
 /* keyboard */
 .kbwrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
-.kb{display:flex;flex-direction:column;gap:5px;padding:10px;background:#0b0e20;border-radius:16px;border:1px solid var(--line);width:calc(var(--u) * 15 + 20px + 70px)}
+/* Concentric corners: kb radius 20 = key radius 9 + padding 10 + border 1. */
+.kb{display:flex;flex-direction:column;gap:5px;padding:10px;background:#0b0e20;border-radius:20px;border:1px solid var(--line);width:calc(var(--u) * 15 + 20px + 70px)}
 .krow{display:flex;gap:5px}
 .key{--fc:#666;height:var(--u);width:var(--u);flex:none;border-radius:9px;background:#22284f;box-shadow:inset 0 -4px 0 var(--fc);display:flex;flex-direction:column;align-items:center;justify-content:center;
   font-family:var(--mono);font-size:calc(var(--u) * .36);font-weight:700;color:#dfe3ff;position:relative;transition:transform .06s,background .1s;line-height:1}
@@ -650,6 +651,9 @@ button::before{content:"";position:absolute;inset:-4px;border-radius:inherit;bor
   :where(button:not(:disabled,.locked,[data-nofx],.fx-off *)):hover::before{opacity:1;transform:none}
   :where(button:not(:disabled,.locked,[data-nofx],.fx-off *)):hover{translate:0 -2px}
 }
+/* Concentric corners: the ring sits 4 px outside the button, so its radius is the button radius + 4 px (same centre).
+   ringRadius() sets --rr on hover or focus. Round (%) radii stay as they are: they already scale. */
+button.rr::before,button.rr>.fx-shring{border-radius:var(--rr)}
 .fx-shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .fx-shine>i,.fx-shring>i{position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(100deg,transparent,var(--fxs,#ffffff40),transparent);
   transform:translateX(-120%) skewX(-18deg);animation:fxShine .55s ease-out forwards}
@@ -4451,6 +4455,16 @@ function clickTick(){
     window.__clicks=(window.__clicks||0)+1; // for tests
   }catch(e){}
 }
+/* Concentric hover ring: outer radius = button radius + the 4 px gap (CSS button.rr). */
+function ringRadius(e){
+  const b=e.target.closest && e.target.closest("button"); if(!b || b._rr) return;
+  b._rr=1; const cs=getComputedStyle(b), rad=cs.borderTopLeftRadius;
+  if(!rad || rad.includes("%") || rad.includes(" ")) return;
+  const px=parseFloat(rad); if(!(px>0)) return;
+  b.style.setProperty("--rr", (px+4)+"px"); b.classList.add("rr");
+}
+document.addEventListener("pointerover", ringRadius, true);
+document.addEventListener("focusin", ringRadius, true);
 /* Game tiles: wrap the explainer words in spans on hover or focus, so they come in one by one (CSS .tw). Back to plain text on leave. */
 function tileWords(sm){
   if(!sm || sm.querySelector(".tw") || FX_RM.matches) return;
