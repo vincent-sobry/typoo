@@ -92,7 +92,7 @@ test("home KPIs: icon and value only; hover grows the box and shows the name, no
 });
 
 for (const [w, h] of [[1366, 657], [1440, 900], [1920, 1080]]) {
-  test(`home KPIs: 16 px white space above and below the boxes (${w}x${h})`, async ({ page }) => {
+  test(`home KPIs: 20 px white space above and below the boxes (${w}x${h})`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await openApp(page, player({ xp: 300, flags: { tour: 1, rev: 1, days2: 1 } }));
     const g = await page.evaluate(() => {
@@ -101,6 +101,6 @@ for (const [w, h] of [[1366, 657], [1440, 900], [1920, 1080]]) {
       const m = [...document.querySelectorAll("#home .modes > *")].find((e) => e.getBoundingClientRect().height > 0);
       return [Math.round(top - document.querySelector("#skBox .prow").getBoundingClientRect().bottom), Math.round(m.getBoundingClientRect().top - bot)];
     });
-    expect(g).toEqual([16, 16]);
+    expect(g).toEqual([20, 20]);
   });
 }
