@@ -252,6 +252,8 @@ h1,h2,h3{margin:0}
 /* Test menu "Tile border: off" (dev only): no cyan hover border, ring or ring shine on chapter tiles. */
 html[data-tileb=off] .lesson:hover:not(.locked):not(.current){border-color:var(--line)}
 html[data-tileb=off] .lesson::before,html[data-tileb=off] .lesson>.fx-shring{display:none}
+/* Test menu "Tile shine: off" (dev only): no moving light across chapter tiles or along their ring. */
+html[data-tiles=off] .lesson>.fx-shine,html[data-tiles=off] .lesson>.fx-shring{display:none}
 .lesson.current::after{content:"▶";position:absolute;right:12px;top:10px;color:var(--accent)}
 /* Badges on home: small icons on the card, no boxes. 3 rows of 8. Locked = faint grey, earned = colour with a soft glow. */
 .badges{display:grid;grid-template-columns:repeat(8,28px);justify-content:space-between;gap:8px 0;margin-top:10px}
@@ -1106,6 +1108,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
     <div class="dmRow dmNav"><button id="dmBack" title="Back 1 step: close pop-up. Result: the run again. Run: the result before it (or home). No score is undone">⏮ Back</button><button id="dmRestart" title="Restart this phase: a run starts again (new text, no score). Result: the reveal plays again">↺ Restart</button><button id="dmSkip" title="Next step: close pop-up, end reveal, next run. In a run: leave it (no score). Home: Continue">⏭ Skip</button><button id="dmHome" title="Home" style="flex:0 0 28px">🏠</button></div>
     <div class="dmRow"><select id="dmReveal" aria-label="Result reveal"><option value="on">Reveal: normal</option><option value="slow">Reveal: slow ×3</option><option value="off">Reveal: off</option></select></div>
     <div class="dmRow"><select id="dmTileB" aria-label="Chapter tile hover border"><option value="on">Tile border: on</option><option value="off">Tile border: off</option></select></div>
+    <div class="dmRow"><select id="dmTileS" aria-label="Chapter tile hover shine"><option value="on">Tile shine: on</option><option value="off">Tile shine: off</option></select></div>
     <div class="dmLbl">Day</div>
     <div class="dmRow"><button id="setNewDayGo" title="Move saved dates back 1 day">🌅 New day</button><button id="setGoalGo" title="Set today to 10 minutes">🎯 Goal</button></div>
     <div class="dmRow"><select id="dmQuiet" aria-label="Quiet hours"><option value="0">Quiet hours: auto</option><option value="1">Quiet hours: on</option></select></div>
@@ -4356,6 +4359,7 @@ const DEV_KEY="typo.dev.tools";
 const devPrefs=(()=>{ try{ return JSON.parse(localStorage.getItem(DEV_KEY))||{}; }catch(e){ return {}; } })();
 const devSave=()=>{ try{ localStorage.setItem(DEV_KEY, JSON.stringify(devPrefs)); }catch(e){} };
 function devTileB(v){ devPrefs.tileb=v; devSave(); if(v==="off") document.documentElement.dataset.tileb="off"; else delete document.documentElement.dataset.tileb; }
+function devTileS(v){ devPrefs.tiles=v; devSave(); if(v==="off") document.documentElement.dataset.tiles="off"; else delete document.documentElement.dataset.tiles; }
 function devReveal(v){ devPrefs.reveal=v; devSave(); window.TYPOO_REVEAL = v==="off" ? false : undefined; REVEAL.k = v==="slow" ? 3 : 1; }
 /* Stop what runs now (no score), close pop-ups. */
 function devStop(){
@@ -4485,6 +4489,8 @@ if(IS_DEV){
   $("#dmReveal").onchange=e=>devReveal(e.target.value);
   $("#dmTileB").value=devPrefs.tileb||"on"; devTileB($("#dmTileB").value);
   $("#dmTileB").onchange=e=>devTileB(e.target.value);
+  $("#dmTileS").value=devPrefs.tiles||"on"; devTileS($("#dmTileS").value);
+  $("#dmTileS").onchange=e=>devTileS(e.target.value);
   $("#dmQuiet").onchange=e=>{ state.quietTest=+e.target.value; save(); if(screen==="home") renderHome(); };
   renderChapterCodes();
   devStatus(); setInterval(devStatus, 400);

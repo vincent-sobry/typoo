@@ -200,3 +200,20 @@ test("dev menu: tile border off hides the cyan hover border and ring of chapter 
   await tile.hover();
   expect((await look()).border).toBe("rgb(34, 211, 238)");
 });
+
+test("dev menu: tile shine off hides the moving shine on chapter tiles, and is saved", async ({ page }) => {
+  await openDev(page, vet());
+  const tile = page.locator(".lesson").first();
+  const shine = () => tile.evaluate((t) => { const s = t.querySelector(":scope>.fx-shine"); return s ? getComputedStyle(s).display : "gone"; });
+  await page.mouse.move(5, 5);
+  await tile.hover();
+  expect(await shine(), "shine layer is there and shows").toBe("block");
+  await page.selectOption("#dmTileS", "off");
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(650);
+  await tile.hover();
+  expect(await shine()).toBe("none");
+  await page.reload();
+  await expect(page.locator("#dmTileS")).toHaveValue("off");
+  await expect(page.locator("html")).toHaveAttribute("data-tiles", "off");
+});
