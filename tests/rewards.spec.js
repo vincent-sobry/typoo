@@ -13,7 +13,7 @@ test.afterEach(async ({ page }) => {
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true, viewport: { width: 820, height: 1180 } });
   test("tap a badge to see its rule and progress", async ({ page }) => {
-    await openApp(page, player({ bestWpm: 14 }));
+    await openApp(page, player({ bestWpm: 14, bestWpm95: 14 }));
     await page.locator('#badges .badge[data-id="w20"]').tap();
     const card = page.locator("#badgeCard");
     await expect(card).toBeVisible();
