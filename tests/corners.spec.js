@@ -10,11 +10,20 @@ test.afterEach(async ({ page }) => {
   expect(page.errors, "no JavaScript errors").toEqual([]);
 });
 
-test("the hover ring radius is the button radius + 4 px", async ({ page }) => {
+test("the hover ring radius is the button radius + its gap: 4 px, game tiles 3 px", async ({ page }) => {
   await openApp(page, player());
+  const ring = (sel) => page.locator(sel).first().evaluate((b) => {
+    const cs = getComputedStyle(b), be = getComputedStyle(b, "::before");
+    return [parseFloat(cs.borderTopLeftRadius), parseFloat(be.borderTopLeftRadius), parseFloat(be.top)];
+  });
   await page.hover("#mRace");
-  const r = await page.locator("#mRace").evaluate((b) => [parseFloat(getComputedStyle(b).borderTopLeftRadius), parseFloat(getComputedStyle(b, "::before").borderTopLeftRadius)]);
-  expect(r[1]).toBe(r[0] + 4);
+  const g = await ring("#mRace");
+  expect(g[1]).toBe(g[0] + 3);
+  expect(g[2]).toBe(-3);
+  await page.hover("#map .lesson");
+  const l = await ring("#map .lesson");
+  expect(l[1]).toBe(l[0] + 4);
+  expect(l[2]).toBe(-4);
 });
 
 test("on-screen keyboard: frame radius = key radius + padding + border", async ({ page }) => {

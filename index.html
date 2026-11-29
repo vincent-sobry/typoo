@@ -134,13 +134,18 @@ h1,h2,h3{margin:0}
    Only the title shows. Hover or keyboard focus opens the tile down, and the explainer comes in word by word, in reading
    direction (see tileWords). Screens without hover (touch) always show the explainer. Reduced motion: no move. */
 /* Silver, with the same strength as the gold of the Golden Rules tiles: ring like #ffd77a, glow 40% alpha, shine 36%, hover border 60%. */
-.modes{--fx:#c8ccd6;--fxg:#a9afbd66;--fxs:#e8ebf25c;--fxb:#f4f6fa;--fxr:#c8ccd6}
+.modes{--fx:#c8ccd6;--fxg:#a9afbd66;--fxs:#ffffff1f;--fxb:#f4f6fa8c;--fxr:#c8ccd6;--ringgap:3}
+/* Game tiles: a soft shine (no flat middle, 12% white) and a thin ring close to the tile (3 px away, 1.5 px line). */
+.modes .mode::before{inset:-3px;border-width:1.5px}
+.modes .mode>.fx-shring{inset:-3px;padding:1.5px}
+.modes .fx-shine>i{background:linear-gradient(100deg,transparent 15%,var(--fxs) 50%,transparent 85%)}
+.modes .fx-shring>i{background:linear-gradient(100deg,transparent 10%,var(--fxb) 50%,transparent 90%)}
 .modes .mode{border-color:#aab1c280;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;align-items:start;column-gap:12px;row-gap:0}
 /* The icon box is 40 px high; the title has 10 px space above and below, so it sits in the icon's middle.
    The explainer is in the title column, 4 px under the title, with 10 px space under it: the same white space as above the title. */
 .modes .mode .ic{grid-row:1/span 2;height:40px;display:flex;align-items:center;justify-content:center;line-height:1}
 .modes .mode b{padding:10px 0;line-height:20px}
-.modes .mode>span:not(.ic){display:contents}
+.modes .mode>span:not([class]){display:contents}   /* only the text span; not the .fx-shine, .fx-shring and .fx-wave layers */
 .modes .mode.locked .ic{position:relative}
 .modes .mode.locked .ic::after{position:absolute;left:auto;top:auto;right:0;bottom:0;line-height:1}   /* lock on the icon corner: no extra row */
 .modes .mode small{grid-column:2;margin:-6px 0 10px;text-wrap:balance}
@@ -4466,7 +4471,8 @@ function ringRadius(e){
   b._rr=1; const cs=getComputedStyle(b), rad=cs.borderTopLeftRadius;
   if(!rad || rad.includes("%") || rad.includes(" ")) return;
   const px=parseFloat(rad); if(!(px>0)) return;
-  b.style.setProperty("--rr", (px+4)+"px"); b.classList.add("rr");
+  const gap=parseFloat(cs.getPropertyValue("--ringgap"))||4;           // ring distance from the button (game tiles: 3 px)
+  b.style.setProperty("--rr", (px+gap)+"px"); b.classList.add("rr");
 }
 document.addEventListener("pointerover", ringRadius, true);
 document.addEventListener("focusin", ringRadius, true);
