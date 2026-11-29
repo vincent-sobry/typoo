@@ -62,14 +62,13 @@ test("XP bar: old value, then the gain slides out from under it with no gap, +XP
   // One recorder for phases 2 and 3. It starts in phase 1, before the gain moves, so a slow machine misses no step.
   const rec = await page.evaluate(() => new Promise((ok) => {
     const g = $("#rLvlBurst"), n = $("#rLvlNew"), gain = $("#rLvlGain");
-    const v = new Set(), clips = [], seenA = new Set(), t0 = performance.now(); let after = 0, went = false;
+    const v = new Set(), clips = [], seenA = new Set(), t0 = performance.now(); let went = false;
     const f = () => {
       if (gain.classList.contains("go")) { went = true; v.add($("#rXp").textContent + "|" + $("#rLvlXp").textContent); }
       g.getAnimations().forEach((x) => seenA.add(x));
-      if ($("#rLvlAfter").getAnimations().length) after++;
       const c = n.style.clipPath; if (c && clips[clips.length - 1] !== c) clips.push(c);
       if (!n.classList.contains("on") && performance.now() - t0 < 20000) requestAnimationFrame(f);
-      else ok({ went, xps: [...v], runs: seenA.size, clips, after });
+      else ok({ went, xps: [...v], runs: seenA.size, clips });
     };
     f();
   }));
@@ -82,7 +81,6 @@ test("XP bar: old value, then the gain slides out from under it with no gap, +XP
   const right = burst.clips.map((c) => parseFloat(c.split(" ")[1]));
   for (let i = 1; i < right.length; i++) expect(right[i]).toBeLessThan(right[i - 1]);
   expect(right[right.length - 1]).toBeLessThan(0.5);                                       // the last burst covers the gold gain
-  expect(burst.after).toBeGreaterThan(0);                                   // a cyan afterburn
   await expect(merged).toHaveClass(/on/, { timeout: 2000 });                // phase 3
   const end = await page.evaluate(() => ({ g: $("#rLvlGain").getBoundingClientRect().right, n: $("#rLvlNew").getBoundingClientRect().right }));
   expect(Math.abs(end.g - end.n)).toBeLessThan(1);                          // the merged bar ends where the gain ends
@@ -357,10 +355,9 @@ test("XP bar: it grows from 0 first; each burst glow starts at the left end and 
   expect(Math.abs(rec.ends[2] - rec.front)).toBeLessThan(2);                 // the last one at the end of the new bar
 });
 
-test("XP bursts crescendo (dev switch): each burst faster and brighter, the last one ends in a flash", async ({ page }) => {
+test("XP bursts crescendo: each burst faster and brighter, the last one ends in a gold flash; no cyan afterburn", async ({ page }) => {
   await openApp(page, player({ xp: 30 }), { reveal: true });
-  expect(await page.evaluate("REVEAL.cresc")).toBe(false);                  // off outside the dev menu
-  await page.evaluate(() => { REVEAL.cresc = true; });
+  expect(await page.$("#rLvlAfter")).toBeNull();                            // the cyan afterburn is gone
   await page.click("#mContinue");
   await typeAll(page);
   await expect(page.locator("#result")).toBeVisible();
@@ -382,24 +379,4 @@ test("XP bursts crescendo (dev switch): each burst faster and brighter, the last
   }
   expect(rec.flash).toBe(1);                                                // one flash, after the last burst
   expect(rec.filter).toBe("");                                              // reset after the bursts
-});
-
-test("cyan afterburn off (dev switch): the bursts still step, no cyan run to the end of the bar", async ({ page }) => {
-  await openApp(page, player({ xp: 30 }), { reveal: true });
-  expect(await page.evaluate("REVEAL.after")).toBe(true);                   // on outside the dev menu
-  await page.evaluate(() => { REVEAL.after = false; });
-  await page.click("#mContinue");
-  await typeAll(page);
-  await expect(page.locator("#result")).toBeVisible();
-  const rec = await page.evaluate(() => new Promise((ok) => {
-    const g = $("#rLvlBurst"), seen = new Set(), t0 = performance.now(); let after = 0;
-    const f = () => {
-      g.getAnimations().forEach((a) => seen.add(a));
-      after += $("#rLvlAfter").getAnimations().length;
-      if (!$("#rLvlNew").classList.contains("on") && performance.now() - t0 < 20000) requestAnimationFrame(f); else ok({ runs: seen.size, after });
-    };
-    f();
-  }));
-  expect(rec.runs).toBe(3);
-  expect(rec.after).toBe(0);
 });
