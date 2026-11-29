@@ -20,7 +20,7 @@ test("onboarding saves a new player", async ({ page }) => {
   await page.click("#obLang [data-v=en]");
   await page.click("#obGo");
   await expect(page.locator("#home")).toBeVisible();
-  await expect(page.locator("#pName")).toHaveText("Nova");
+  await expect(page.locator("#homeBubble")).toContainText("Nova");
   const s = await saved(page);
   expect(s).toMatchObject({ name: "Nova", layout: "qwerty", kbd: "us", lang: "en" });
 });

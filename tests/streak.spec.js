@@ -89,7 +89,7 @@ test("a run alone is no streak day; reaching the 10-minute goal is", async ({ pa
 test("home: week strip shows the last 7 days, the frozen day and the freeze state", async ({ page }) => {
   await openApp(page, player({ days: ago(6, 5, 4, 3, 2), flags: migrated }));
   const pill = page.locator("#hStreak");
-  await expect(pill).toHaveText("🔥 5 days · at risk");
+  await expect(pill).toHaveText("🔥 5 daysat risk");   // "at risk" is a second line (small)
   await expect(pill).toHaveClass(/risk/);
   const cells = page.locator("#wDays .wd");
   await expect(cells).toHaveCount(7);
@@ -119,7 +119,7 @@ test("home: freeze ready, no 'at risk' without a streak", async ({ page }) => {
 
 test("migration: an old streak keeps its count", async ({ page }) => {
   await openApp(page, player({ streak: { count: 6, last: day(-1) }, xp: 120 }));
-  await expect(page.locator("#hStreak")).toHaveText("🔥 6 days · at risk");
+  await expect(page.locator("#hStreak")).toHaveText("🔥 6 daysat risk");   // "at risk" is a second line (small)
   const r = await page.evaluate(() => ({ days: state.days, f: state.flags.days2, xp: state.xp }));
   expect(r.days).toEqual(ago(6, 5, 4, 3, 2, 1));
   expect(r.f).toBe(1);
@@ -129,7 +129,7 @@ test("migration: an old streak keeps its count", async ({ page }) => {
 test("migration: an old streak with a run today but no goal moves to end yesterday", async ({ page }) => {
   await openApp(page, player({ streak: { count: 3, last: day(0) }, today: { date: day(0), secs: 200 } }));
   expect(await page.evaluate("state.days")).toEqual(ago(3, 2, 1));
-  await expect(page.locator("#hStreak")).toHaveText("🔥 3 days · at risk");
+  await expect(page.locator("#hStreak")).toHaveText("🔥 3 daysat risk");   // "at risk" is a second line (small)
 });
 
 test("migration: goal already reached today counts today", async ({ page }) => {
