@@ -171,8 +171,7 @@ test("a key ends the reveal at once and does not start the next run", async ({ p
   await page.waitForTimeout(200);
   await page.keyboard.press("Enter");
   await expect(page.locator("#result")).not.toHaveClass(/reveal/);
-  await page.waitForTimeout(350);
-  expect(await op(page, "#result .rbtns")).toBe(1);
+  await expect.poll(() => op(page, "#result .rbtns"), { timeout: 1500 }).toBe(1);   // fades in (0.3 s), a slow machine gets time
   await expect(page.locator("#rAcc")).toHaveText("100%");
   await expect(page.locator("#result")).toBeVisible();                     // still on the result
 });
@@ -310,4 +309,50 @@ test("no XP gain: no bursts on the XP bar", async ({ page }) => {
   }));
   expect(n).toBe(0);
   await expect(page.locator("#rXp")).toHaveText("+0");
+});
+
+test("a 2nd result: the text of the box never fades out; it only comes in when the box is open", async ({ page }) => {
+  await openApp(page, player({ xp: 5 }), { reveal: true });
+  await page.click("#mContinue");
+  await typeAll(page);
+  await expect(page.locator("#result")).not.toHaveClass(/reveal/, { timeout: 15000 });
+  await page.click("#rRetry");
+  const text = await page.evaluate("S && S.text");
+  await page.keyboard.type(text.slice(0, -1), { delay: 2 });
+  await page.evaluate(() => {
+    window.OPS = []; const t0 = performance.now();
+    const f = () => { const e = $("#rText .ok"); if (screen === "result" && e) OPS.push([+getComputedStyle(e).opacity, $("#rText").classList.contains("o3")]); if (performance.now() - t0 < 1500) requestAnimationFrame(f); };
+    f();
+  });
+  await page.keyboard.type(text.slice(-1));
+  await page.waitForTimeout(1600);
+  const ops = await page.evaluate("OPS");
+  expect(ops.length).toBeGreaterThan(10);
+  expect(ops.filter(([o, open]) => !open && o > 0)).toEqual([]);          // no old text, no fade out
+});
+
+test("XP bar: it grows from 0 first; each burst glow starts at the left end and stops at the new front", async ({ page }) => {
+  await openApp(page, player({ xp: 30 }), { reveal: true });
+  await page.click("#mContinue");
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  const rec = await page.evaluate(() => new Promise((ok) => {
+    const bar = $("#rLvlBar"), g = $("#rLvlBurst"), track = $("#rLvl .bar"), widths = [], starts = [], ends = [], seen = new Set(), t0 = performance.now();
+    let grown = 0;
+    const f = () => {
+      if ($("#rLvl").classList.contains("in")) widths.push(bar.getBoundingClientRect().width);
+      if ($("#rLvlGain").classList.contains("go") && !grown) grown = bar.getBoundingClientRect().width;
+      g.getAnimations().forEach((a) => { if (!seen.has(a)) { seen.add(a); const kf = a.effect.getKeyframes();
+        starts.push(new DOMMatrix(kf[0].transform).m41 + 0.75 * g.offsetWidth); ends.push(new DOMMatrix(kf[kf.length - 1].transform).m41 + 0.75 * g.offsetWidth); } });
+      if (!$("#rLvlNew").classList.contains("on") && performance.now() - t0 < 20000) requestAnimationFrame(f);
+      else ok({ widths, grown, starts, ends, w: track.clientWidth, front: $("#rLvlNew").getBoundingClientRect().width });
+    };
+    f();
+  }));
+  expect(rec.widths[0]).toBeLessThan(rec.grown / 2);                         // starts (near) empty
+  expect(rec.grown).toBeGreaterThan(0.25 * rec.w);                          // 30 XP of 100: grown before the gain
+  expect(rec.starts.length).toBe(3);
+  rec.starts.forEach((x) => expect(Math.abs(x)).toBeLessThan(1));            // the glow head starts at the left end
+  for (let i = 1; i < 3; i++) expect(rec.ends[i]).toBeGreaterThan(rec.ends[i - 1]);   // and stops at the next front
+  expect(Math.abs(rec.ends[2] - rec.front)).toBeLessThan(2);                 // the last one at the end of the new bar
 });
