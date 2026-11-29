@@ -483,9 +483,9 @@ body.fframe #fframe{display:block}
 .rlvl .bar>i.new.on{opacity:1;transition:opacity .4s ease-out}
 /* The 3 bursts: a yellow glow runs left to right, the bar grows behind it (clip-path), then a cyan afterburn
    runs from the new front to the end of the bar and fades out fast. */
-.rlvl .bar>i.new.burn{opacity:1;transition:clip-path .22s cubic-bezier(.3,.9,.4,1)}
+.rlvl .bar>i.new.burn{opacity:1;transition:none}
 .rlvl .bar>i.burst,.rlvl .bar>i.after{position:absolute;top:0;bottom:0;z-index:3;opacity:0;pointer-events:none;border-radius:99px}
-.rlvl .bar>i.burst{left:0;width:60px;background:linear-gradient(90deg,#ffd43b00,#ffe066 55%,#fff7cc 75%,#ffd43b00)}
+.rlvl .bar>i.burst{left:0;width:80px;background:linear-gradient(90deg,#ffd43b00,#ffe066 55%,#fff7cc 75%,#ffd43b00)}
 .rlvl .bar>i.after{right:0;background:linear-gradient(90deg,#4dd8ffcc,#4dd8ff55 40%,#4dd8ff00);transform-origin:0 50%}
 #result .btn.glow{position:relative}
 #result .btn.glow::after{content:"";position:absolute;inset:-3px;border-radius:14px;box-shadow:0 0 20px 6px #7c5cffaa;opacity:0;pointer-events:none;animation:btnGlow 1.6s ease-out}
@@ -2666,12 +2666,13 @@ function revealResult(o, main){
   };
   stars.forEach(s=>s.className="");
   if(window.TYPOO_REVEAL===false || matchMedia("(prefers-reduced-motion: reduce)").matches){ REVEAL.end(); return; }
+  const box=$("#rText");
   root.classList.add("rvnone");                                    // hide at once, no fade out
+  box.classList.remove("o0","o1","o2","o3");                       // before the flush: else the text of a 2nd result fades out
   $$("#result .rv").forEach(e=>e.classList.remove("in")); main.classList.remove("glow");
   root.classList.add("reveal"); REVEAL.on=true; void root.offsetWidth; root.classList.remove("rvnone");
   accEl.textContent="0%"; xpEl.textContent="+0";
   // 1. The card starts empty. The chapter name comes in.
-  const box=$("#rText"); box.classList.remove("o0","o1","o2","o3");
   let t=30;
   at(t, ()=>showIn("#rTitle")); t+=300;
   // 2. The text box: a small round box at the upper left, it grows to the right, then down
@@ -2709,22 +2710,19 @@ function revealResult(o, main){
     stars.forEach((s,i)=>at(t+i*220, ()=>{ starOn(i); if(i<o.stars) beep(660+i*130, 0.12, "sine", 0.035); }));
     t+=stars.length*220+100;
   }
-  // 10. The XP bar with the XP before this run
-  at(t, ()=>showIn("#result .rvX")); t+=450;
-  // 11. The gain slides out from under the bar; +XP and the XP total count up together. Then both merge.
-  at(t, ()=>{
-    showIn("#result .rvG"); lvlPhase2();
-    countUp(xpEl, 0, o.xp, 600, v=>"+"+v);
-    const b=LVL.before, to= LVL.up ? b.need : LVL.now.into;
-    countUp($("#rLvlXp"), b.into, to, 600, v=>`${v} / ${b.need} XP`);
-  });
-  // 12. Three yellow bursts: each one pushes the bar further, until it covers the gold gain. Then both are one bar.
+  // 10. The XP bar comes in empty and grows to the XP before this run; the XP total counts up with it
+  at(t, ()=>{ showIn("#result .rvX"); lvlGrow(); countUp($("#rLvlXp"), 0, LVL.before.into, LVL_GROW, v=>`${v} / ${LVL.before.need} XP`); });
+  t+=LVL_GROW+100;
+  // 11. The gain slides out from under the bar; +XP counts up
+  at(t, ()=>{ showIn("#result .rvG"); lvlPhase2(); countUp(xpEl, 0, o.xp, 600, v=>"+"+v); });
+  // 12. Three yellow bursts. Each glow starts at the left end of the bar and pushes the bar front one step further,
+  //     until it covers the gold gain; the XP total follows the front. Then both are one bar.
   //     No XP gain (for example quiet hours): no bursts.
   if(o.xp>0){
-    const B0=t+700, BS=450;
-    for(let k=1;k<=3;k++) at(B0+(k-1)*BS, ()=>lvlBurst(k));
-    at(B0+2*BS+550, lvlPhase3);
-    t=B0+2*BS+800;
+    let b=t+450;
+    for(let k=1;k<=3;k++){ const d=lvlBurstDur(k); at(b, ()=>lvlBurst(k, d)); b+=d+LVL_GAP; }
+    at(b+100, lvlPhase3);
+    t=b+300;
   } else { at(t+750, lvlPhase3); t+=1000; }
   // 12. Record chip, only when it is true
   if(o.accRec){ at(t, ()=>showIn("#rRec")); t+=250; }
@@ -2800,28 +2798,53 @@ function lvlUpHtml(){
   const {now,newTitle}=LVL;
   return `🎉 ${t("lvl.up")} ${t("level")} ${now.lvl}<small>${newTitle?t("lvl.newTitle",{t:esc(now.title)}):t("lvl.toNext",{x:now.need-now.into,l:now.lvl+1})}</small>`;
 }
-function lvlPhase2(){ if(LVL.phase>=2) return; LVL.phase=2; $("#rLvlGain").classList.add("go"); }
-/* Burst k of 3: the glow runs from the old front to the new front, the bar follows, a cyan afterburn runs on. */
-function lvlBurst(k){
+function lvlPhase2(){ if(LVL.phase>=2) return; LVL.phase=2; const g=$("#rLvlGain"); g.style.opacity=""; g.classList.add("go"); }
+/* Phase 1 in the reveal: the old bar grows from 0. The gold gain under it stays hidden until phase 2. */
+const LVL_GROW=550, LVL_GAP=120;
+function lvlGrow(){
+  $("#rLvlGain").style.opacity="0";
+  LVL.anims.push($("#rLvlBar").animate([{width:"0%"},{width:LVL.bp+"%"}], {duration:LVL_GROW*REVEAL.k, easing:"cubic-bezier(.25,.8,.3,1)"}));
+}
+/* A burst runs from the left end to its new front: a longer way takes a bit longer, so the glow speed stays even. */
+const lvlBurstFront=k=>LVL.bp+(LVL.np-LVL.bp)*k/3;
+const lvlBurstDur=k=>Math.round(300+340*lvlBurstFront(k)/100);
+/* Burst k of 3: the glow starts at the left end of the bar and runs to the new front f1. When its head passes the
+   old front f0, it pushes the bar with it (clip-path, every frame), and the XP total follows the front.
+   At f1 the glow fades and a cyan afterburn runs on to the end of the bar. */
+function lvlBurst(k, dur){
   if(LVL.phase>=3) return;
-  const bar=$("#rLvl .bar"), w=bar.clientWidth, n=$("#rLvlNew"), g=$("#rLvlBurst"), a=$("#rLvlAfter");
-  const np=LVL.np, f0=LVL.bp+(np-LVL.bp)*(k-1)/3, f1=LVL.bp+(np-LVL.bp)*k/3, K=REVEAL.k;
-  const clip=f=>`inset(0 ${np>0 ? (1-f/np)*100 : 0}% 0 0 round 99px)`;
-  if(k===1){ n.style.transition="none"; n.style.clipPath=clip(f0); n.classList.add("burn"); void n.offsetWidth; n.style.transition=""; }
-  const x0=f0/100*w-60, x1=f1/100*w-30;
-  LVL.anims.push(g.animate([{transform:`translateX(${x0}px)`,opacity:0},{opacity:1,offset:.25},{transform:`translateX(${x1}px)`,opacity:.9,offset:.8},{transform:`translateX(${x1+12}px)`,opacity:0}],
-    {duration:420*K, easing:"cubic-bezier(.4,0,.3,1)"}));
-  LVL.timers.push(setTimeout(()=>{ if(LVL.phase<3) n.style.clipPath=clip(f1); }, 150*K));
-  LVL.timers.push(setTimeout(()=>{
-    if(LVL.phase>=3 || f1>=99.5) return;
-    a.style.left=f1+"%";
-    LVL.anims.push(a.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1)",opacity:.8,offset:.55},{transform:"scaleX(1)",opacity:0}],
-      {duration:380*K, easing:"ease-out"}));
-  }, 260*K));
+  const bar=$("#rLvl .bar"), w=bar.clientWidth, n=$("#rLvlNew"), g=$("#rLvlBurst");
+  const np=LVL.np, bp=LVL.bp, f0=lvlBurstFront(k-1), f1=lvlBurstFront(k), D=(dur||lvlBurstDur(k))*REVEAL.k;
+  const b=LVL.before, to= LVL.up ? b.need : LVL.now.into, xpEl=$("#rLvlXp");
+  if(k===1){ n.style.clipPath=lvlClip(f0); n.classList.add("burn"); }
+  const head=.75*g.offsetWidth, x1=f1/100*w;      // head: the bright part of the glow
+  const run=g.animate([{transform:`translateX(${-head}px)`,opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:`translateX(${x1-head}px)`,opacity:0}],
+    {duration:D, easing:"cubic-bezier(.45,0,.25,1)"});
+  LVL.anims.push(run);
+  let last=f0;
+  const step=()=>{
+    if(LVL.phase>=3) return;
+    const p=run.effect.getComputedTiming().progress, f=p===null ? f1 : Math.min(f1, Math.max(f0, p*f1));
+    if(f>last){ last=f; n.style.clipPath=lvlClip(f); if(np>bp) xpEl.textContent=`${Math.round(b.into+(to-b.into)*(f-bp)/(np-bp))} / ${b.need} XP`; }
+    if(p!==null && run.playState==="running") LVL.rafs.push(requestAnimationFrame(step));
+    else lvlBurstLand(f1);
+  };
+  LVL.rafs.push(requestAnimationFrame(step));
   beep(520+k*110, 0.08, "sine", 0.025);
+}
+const lvlClip=f=>`inset(0 ${LVL.np>0 ? (1-f/LVL.np)*100 : 0}% 0 0 round 99px)`;
+function lvlBurstLand(f1){
+  if(LVL.phase>=3) return;
+  const a=$("#rLvlAfter");
+  $("#rLvlNew").style.clipPath=lvlClip(f1);
+  if(f1>=99.5) return;
+  a.style.left=f1+"%";
+  LVL.anims.push(a.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1)",opacity:.8,offset:.55},{transform:"scaleX(1)",opacity:0}],
+    {duration:380*REVEAL.k, easing:"ease-out"}));
 }
 function lvlBurstStop(){
   (LVL.anims||[]).forEach(a=>a.cancel()); LVL.anims=[]; (LVL.timers||[]).forEach(clearTimeout); LVL.timers=[];
+  (LVL.rafs||[]).forEach(cancelAnimationFrame); LVL.rafs=[]; $("#rLvlGain").style.opacity="";
   const n=$("#rLvlNew"); n.classList.remove("burn"); n.style.clipPath="";
 }
 function lvlPhase3(){
