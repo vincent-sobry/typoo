@@ -128,26 +128,27 @@ h1,h2,h3{margin:0}
 .keys-list td:first-child{white-space:nowrap;width:1%;padding-right:10px}
 .keys-list th{text-align:left;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:8px 4px 2px}
 .keys-list kbd{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:var(--mono);font-size:12px}
-/* Daily warm-up: shows on the home screen until the player does it today. No live score during the run. */
-.mode.warm:not(.locked){border-color:#1fb86b;box-shadow:0 0 0 1px #1fb86b55,0 0 18px #1fb86b33}
-.mode.warm:not(.locked):hover{border-color:#a3f7bf}
-/* Daily sentence: one new sentence each day, one scored run. */
-.mode.daily:not(.locked){border-color:#f5b83d;box-shadow:0 0 0 1px #f5b83d55,0 0 18px #f5b83d33}
-.mode.daily:not(.locked):hover{border-color:#ffe2a3}
-.mode[hidden]{display:none}
-/* Game tiles on home (2026-11-29): silver border and silver hover ring. The daily warm-up and daily sentence keep green and gold.
+/* Daily warm-up: shows on the home screen until the player does it today (then hidden). No live score during the run. */
+.mode[hidden],.modes .mode[hidden]{display:none}
+/* Game tiles on home (2026-11-29): silver border and silver hover ring, also on the daily warm-up and the daily sentence (2026-11-29, owner).
    Only the title shows. Hover or keyboard focus opens the tile down, and the explainer comes in word by word, in reading
    direction (see tileWords). Screens without hover (touch) always show the explainer. Reduced motion: no move. */
-.modes{--fx:#e3e7f0;--fxg:#cfd4e05c;--fxs:#ffffff40;--fxb:#ffffff;--fxr:#e6e9f2}
-.modes .mode{border-color:#aab1c280;display:grid;grid-template-columns:44px 1fr;align-items:center;column-gap:12px;row-gap:0}
+/* Silver, with the same strength as the gold of the Golden Rules tiles: ring like #ffd77a, glow 40% alpha, shine 36%, hover border 60%. */
+.modes{--fx:#c8ccd6;--fxg:#a9afbd66;--fxs:#e8ebf25c;--fxb:#f4f6fa;--fxr:#c8ccd6}
+.modes .mode{border-color:#aab1c280;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;align-items:start;column-gap:12px;row-gap:0}
+/* The icon box is 40 px high; the title has 10 px space above and below, so it sits in the icon's middle.
+   The explainer is in the title column, 4 px under the title, with 10 px space under it: the same white space as above the title. */
+.modes .mode .ic{grid-row:1/span 2;height:40px;display:flex;align-items:center;justify-content:center;line-height:1}
+.modes .mode b{padding:10px 0;line-height:20px}
 .modes .mode>span:not(.ic){display:contents}
 .modes .mode.locked .ic{position:relative}
 .modes .mode.locked .ic::after{position:absolute;left:auto;top:auto;right:0;bottom:0;line-height:1}   /* lock on the icon corner: no extra row */
-.modes .mode small{grid-column:1/-1;margin-top:6px}
-.modes .mode:hover{border-color:#e3e7f0}
+.modes .mode small{grid-column:2;margin:-6px 0 10px;text-wrap:balance}
+.mhead{display:block;margin:6px 2px -2px}
+.modes .mode:hover{border-color:#c8ccd699}
 @media (hover:hover){
-  .modes .mode small{display:block;max-height:0;margin-top:0;overflow:hidden;opacity:0;transition:max-height .3s ease-out,margin-top .3s ease-out,opacity .15s ease-out}
-  .modes .mode:is(:hover,:focus-visible) small{max-height:5.4em;margin-top:6px;opacity:1}
+  .modes .mode small{display:block;max-height:0;margin:0;overflow:hidden;opacity:0;transition:max-height .3s ease-out,margin .3s ease-out,opacity .15s ease-out}
+  .modes .mode:is(:hover,:focus-visible) small{max-height:5.4em;margin:-6px 0 10px;opacity:1}
   .modes .mode small .tw{display:inline-block;opacity:0;transform:translateX(-6px);animation:twIn .24s ease-out forwards;animation-delay:calc(var(--i) * 45ms + 80ms)}
 }
 @keyframes twIn{100%{opacity:1;transform:none}}
@@ -757,14 +758,15 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
           <div class="modes">
             <button class="mode warm" id="mWarm"><span class="ic">☀️</span><span><b data-t="m.warm">Daily warm-up</b><small id="mWarmText">1 minute · easy words · no score</small></span></button>
             <button class="mode" id="mContinue"><span class="ic">▶️</span><span><b data-t="m.cont">Continue</b><small id="mContText">Next chapter</small></span></button>
-            <button class="mode daily" id="mDaily"><span class="ic">📜</span><span><b data-t="m.daily">Daily sentence</b><small id="mDailyText">One new sentence each day</small></span></button>
+            <b class="mhead" data-t="games">Games</b>
             <button class="mode" id="mRace"><span class="ic">🏁</span><span><b data-t="m.race">Race Keebo</b><small data-t="m.raceS">Beat the bot in a typing race</small></span></button>
             <button class="mode" id="mRain"><span class="ic">☄️</span><span><b data-t="m.rain">Word Rain</b><small data-t="m.rainS">Stop the meteors before they land</small></span></button>
-            <button class="mode" id="mMarathon"><span class="ic">🏃</span><span><b data-t="m.mar">Word Marathon</b><small id="mMarathonText">Type the ladder at your own pace. Stay ahead of Keebo</small></span></button>
             <button class="mode" id="mSmart"><span class="ic">🧠</span><span><b data-t="m.smart">Smart Practice</b><small data-t="m.smartS">Train your weakest keys</small></span></button>
             <button class="mode" id="mCustom"><span class="ic">🔤</span><span><b data-t="m.custom">Custom Letters</b><small id="mCustomText">Pick the keys you want to practise</small></span></button>
             <button class="mode" id="mBoost"><span class="ic">⚡</span><span><b data-t="m.boost">Booster</b><small id="mBoostText">Get more stars on a chapter</small></span></button>
             <button class="mode" id="mLingo"><span class="ic">🟩</span><span><b data-t="m.lingo">Lingo</b><small id="mLingoText">Guess the word, first letter given</small></span></button>
+            <button class="mode daily" id="mDaily"><span class="ic">📜</span><span><b data-t="m.daily">Daily sentence</b><small id="mDailyText">One new sentence each day</small></span></button>
+            <button class="mode" id="mMarathon"><span class="ic">🏃</span><span><b data-t="m.mar">Word Marathon</b><small id="mMarathonText">Type the ladder at your own pace. Stay ahead of Keebo</small></span></button>
           </div>
         </div>
         <div class="card" style="margin-top:16px">
@@ -1282,7 +1284,7 @@ const I18N = {};
 I18N.en = {
   "lang":"Language","chapter":"Chapter","and":"and","space":"space","you":"You","player":"You","level":"Level","lv":"Lv","key":"Key",
   "map":"Map","homeT":"Back to the map (Esc)","cancel":"Cancel","close":"Close","done":"Done","skip":"Skip","back":"Back","next":"Next","retry":"Retry",
-  "on":"On","off":"Off","settings":"Settings","tour":"Tour","badges":"Badges","goal":"Today's goal","sk.h":"Streak","go":"GO!","letsGo":"Let's go!","rematch":"Rematch?",
+  "on":"On","off":"Off","settings":"Settings","tour":"Tour","games":"Games","badges":"Badges","goal":"Today's goal","sk.h":"Streak","go":"GO!","letsGo":"Let's go!","rematch":"Rematch?",
   "days1":"{n} day","days":"{n} days",
   "fingers":["left pinky","left ring finger","left middle finger","left index finger","right index finger","right middle finger","right ring finger","right pinky","thumb"],
   "key.tab":"Tab","key.caps":"Caps","key.shift":"Shift","key.enter":"Enter","key.esc":"Esc","f.space":"Space: thumb","f.shiftL":" + Shift with your left pinky","f.shiftR":" + Shift with your right pinky",
@@ -1409,7 +1411,7 @@ I18N.en = {
 I18N.nl = {
   "lang":"Taal","chapter":"Hoofdstuk","and":"en","space":"spatie","you":"Jij","player":"Jij","level":"Niveau","lv":"Niv.","key":"Toets",
   "map":"Kaart","homeT":"Terug naar de kaart (Esc)","cancel":"Annuleren","close":"Sluiten","done":"Klaar","skip":"Overslaan","back":"Terug","next":"Volgende","retry":"Opnieuw",
-  "on":"Aan","off":"Uit","settings":"Instellingen","tour":"Rondleiding","badges":"Badges","goal":"Doel van vandaag","sk.h":"Reeks","go":"START!","letsGo":"Daar gaan we!","rematch":"Revanche?",
+  "on":"Aan","off":"Uit","settings":"Instellingen","tour":"Rondleiding","games":"Spellen","badges":"Badges","goal":"Doel van vandaag","sk.h":"Reeks","go":"START!","letsGo":"Daar gaan we!","rematch":"Revanche?",
   "days1":"{n} dag","days":"{n} dagen",
   "fingers":["linkerpink","linkerringvinger","linkermiddelvinger","linkerwijsvinger","rechterwijsvinger","rechtermiddelvinger","rechterringvinger","rechterpink","duim"],
   "key.tab":"Tab","key.caps":"Caps","key.shift":"Shift","key.enter":"Enter","key.esc":"Esc","f.space":"Spatie: duim","f.shiftL":" + Shift met je linkerpink","f.shiftR":" + Shift met je rechterpink",
@@ -1552,7 +1554,7 @@ I18N.nl = {
 I18N.fr = {
   "lang":"Langue","chapter":"Chapitre","and":"et","space":"espace","you":"Toi","player":"Toi","level":"Niveau","lv":"Niv.","key":"Touche",
   "map":"Carte","homeT":"Retour à la carte (Esc)","cancel":"Annuler","close":"Fermer","done":"OK","skip":"Passer","back":"Retour","next":"Suivant","retry":"Recommencer",
-  "on":"Activé","off":"Désactivé","settings":"Réglages","tour":"Visite","badges":"Badges","goal":"Objectif du jour","sk.h":"Série","go":"PARTEZ !","letsGo":"C'est parti !","rematch":"Revanche ?",
+  "on":"Activé","off":"Désactivé","settings":"Réglages","tour":"Visite","games":"Jeux","badges":"Badges","goal":"Objectif du jour","sk.h":"Série","go":"PARTEZ !","letsGo":"C'est parti !","rematch":"Revanche ?",
   "days1":"{n} jour","days":"{n} jours",
   "fingers":["auriculaire gauche","annulaire gauche","majeur gauche","index gauche","index droit","majeur droit","annulaire droit","auriculaire droit","pouce"],
   "key.tab":"Tab","key.caps":"Verr. Maj","key.shift":"Maj","key.enter":"Entrée","key.esc":"Échap","f.space":"Espace : pouce","f.shiftL":" + Maj avec ton auriculaire gauche","f.shiftR":" + Maj avec ton auriculaire droit",
@@ -1695,7 +1697,7 @@ I18N.fr = {
 I18N.it = {
   "lang":"Lingua","chapter":"Capitolo","and":"e","space":"spazio","you":"Tu","player":"Giocatore","level":"Livello","lv":"Liv.","key":"Tasto",
   "map":"Mappa","homeT":"Torna alla mappa (Esc)","cancel":"Annulla","close":"Chiudi","done":"Fatto","skip":"Salta","back":"Indietro","next":"Avanti","retry":"Riprova",
-  "on":"Sì","off":"No","settings":"Impostazioni","tour":"Tour","badges":"Medaglie","goal":"Obiettivo di oggi","sk.h":"Serie","go":"VIA!","letsGo":"Andiamo!","rematch":"Rivincita?",
+  "on":"Sì","off":"No","settings":"Impostazioni","tour":"Tour","games":"Giochi","badges":"Medaglie","goal":"Obiettivo di oggi","sk.h":"Serie","go":"VIA!","letsGo":"Andiamo!","rematch":"Rivincita?",
   "days1":"{n} giorno","days":"{n} giorni",
   "fingers":["mignolo sinistro","anulare sinistro","medio sinistro","indice sinistro","indice destro","medio destro","anulare destro","mignolo destro","pollice"],
   "key.tab":"Tab","key.caps":"Bloc Maiusc","key.shift":"Maiusc","key.enter":"Invio","key.esc":"Esc","f.space":"Spazio: pollice","f.shiftL":" + Maiusc con il mignolo sinistro","f.shiftR":" + Maiusc con il mignolo destro",
@@ -4049,6 +4051,7 @@ function renderHome(){
   $("#mCustomText").textContent = ck ? t("m.customLast",{k:ck.length>8 ? ck.length+" "+tn("cl.keys",ck.length) : customLabel(ck)}) : t("m.customS");
   const wl=warmupLock();
   $("#mWarm").classList.toggle("locked", !!wl);
+  $("#mWarm").hidden = (state.warmup?.last||"")===todayStr();   // done today: hide; it comes back on a new day
   $("#mWarmText").textContent = wl || t("m.warmS");
   const gl=lingoLock(), grec=lingoBest();
   $("#mLingo").classList.toggle("locked", !!gl);
@@ -4476,7 +4479,10 @@ function tileWords(sm){
 function tilePlain(sm){ if(sm && sm.querySelector(".tw")) sm.textContent=sm.textContent; }
 $$(".modes .mode").forEach(b=>{
   const sm=()=>b.querySelector("small");
-  b.addEventListener("mouseenter",()=>tileWords(sm())); b.addEventListener("focus",()=>tileWords(sm()));
+  // When a tile opens at the bottom of the scrolling games list, scroll the list so the explainer is in view.
+  const reveal=()=>setTimeout(()=>{ const m=b.closest(".modes"); if(!m || !b.matches(":hover,:focus-visible")) return;
+    const d=b.getBoundingClientRect().bottom-m.getBoundingClientRect().bottom+12; if(d>0 && m.scrollHeight>m.clientHeight) m.scrollBy({top:d, behavior:FX_RM.matches?"auto":"smooth"}); }, 320);
+  b.addEventListener("mouseenter",()=>{ tileWords(sm()); reveal(); }); b.addEventListener("focus",()=>{ tileWords(sm()); reveal(); });
   b.addEventListener("mouseleave",()=>{ if(document.activeElement!==b) tilePlain(sm()); });
   b.addEventListener("blur",()=>{ if(!b.matches(":hover")) tilePlain(sm()); });
 });
