@@ -953,23 +953,23 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   <div class="field" id="setKeys"><label data-t="set.keys">Keyboard shortcuts</label>
     <table class="keys-list">
       <tr><th colspan="2" data-t="map">Map</th></tr>
-      <tr><td><kbd>Enter</kbd></td><td data-t="k.cont">Continue: next chapter</td></tr>
+      <tr><td><kbd data-t="key.enter">Enter</kbd></td><td data-t="k.cont">Continue: next chapter</td></tr>
       <tr><td><kbd>1</kbd> … <kbd>9</kbd>, <kbd>0</kbd></td><td data-t="k.game">Open a game. The number is on the tile.</td></tr>
       <tr><td><kbd>S</kbd></td><td data-t="settings">Settings</td></tr>
       <tr><td><kbd>?</kbd></td><td data-t="k.tour">Tour of the screen</td></tr>
       <tr><th colspan="2" data-t="tour">Tour</th></tr>
       <tr><td><kbd>→</kbd> / <kbd>←</kbd></td><td data-t="k.nextBack">Next / back</td></tr>
       <tr><th colspan="2" data-t="k.typing">While you type</th></tr>
-      <tr><td><kbd>Esc</kbd></td><td data-t="k.stop">Stop and go back to the map</td></tr>
-      <tr><td><kbd>Tab</kbd></td><td data-t="k.again">Start the same run again</td></tr>
+      <tr><td><kbd data-t="key.esc">Esc</kbd></td><td data-t="k.stop">Stop and go back to the map</td></tr>
+      <tr><td><kbd data-t="key.tab">Tab</kbd></td><td data-t="k.again">Start the same run again</td></tr>
       <tr><td data-t="k.escRain"><kbd>Esc</kbd> in Word Rain</td><td data-t="k.letGo">Let go of the current word</td></tr>
       <tr><th colspan="2" data-t="k.result">Result</th></tr>
-      <tr><td><kbd>Enter</kbd></td><td data-t="k.main">Main button (next or retry)</td></tr>
+      <tr><td><kbd data-t="key.enter">Enter</kbd></td><td data-t="k.main">Main button (next or retry)</td></tr>
       <tr><td><kbd>R</kbd></td><td data-t="retry">Retry</td></tr>
       <tr><td data-t="k.mEsc"><kbd>M</kbd> or <kbd>Esc</kbd></td><td data-t="map">Map</td></tr>
       <tr><th colspan="2" data-t="k.pop">Pop-ups</th></tr>
       <tr><td><kbd>1</kbd> … <kbd>4</kbd></td><td data-t="k.pick">Pick a choice in Race Keebo and Booster</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td data-t="close">Close</td></tr>
+      <tr><td><kbd data-t="key.esc">Esc</kbd></td><td data-t="close">Close</td></tr>
     </table></div>
   </section>
   <section class="setgrp"><h3>💾 <span data-t="set.gData">Your data</span></h3>
@@ -1049,7 +1049,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
 /* One map per national keyboard. state.layout keeps the family (qwerty | azerty): chapters, saved
    progress and chapter codes go by family. state.kbd is the national keyboard; see kbd().
    A shift label "\u00a0" = the key has no Shift character. ISO keyboards have the extra key left of Z. */
-const ISO = {left:[0,1.5,1.75,1.25], right:["⌫","Enter","","Shift"]};
+const ISO = {left:[0,1.5,1.75,1.25], right:["⌫","key.enter","","key.shift"]};
 const LAYOUTS = {
   us: { family:"qwerty",
     rows: [
@@ -1058,7 +1058,7 @@ const LAYOUTS = {
       {base:"asdfghjkl;'",     shift:"ASDFGHJKL:\"",   fingers:"01233445677"},
       {base:"zxcvbnm,./",      shift:"ZXCVBNM<>?",     fingers:"0123344567"}
     ],
-    left:[0,1.5,1.75,2.25], right:["⌫","","Enter","Shift"]
+    left:[0,1.5,1.75,2.25], right:["⌫","","key.enter","key.shift"]
   },
   uk: Object.assign({ family:"qwerty",
     rows: [
@@ -1108,7 +1108,9 @@ function kbdSwap(str, layout=state.layout){
 }
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const LEFT_LABEL = ["","Tab","Caps","Shift"];
+/* Key names follow the app language (UX-27): see the key.* text keys. */
+const LEFT_LABEL = ["","key.tab","key.caps","key.shift"];
+const keyName = n => n && n.startsWith("key.") ? t(n) : n;
 const FINGER_COLORS = ["#ff6b8b","#ffa94d","#ffd43b","#3ee089","#3ee089","#ffd43b","#ffa94d","#ff6b8b","#9aa3d6"];
 
 /* =========================================================================
@@ -1262,7 +1264,7 @@ I18N.en = {
   "on":"On","off":"Off","settings":"Settings","tour":"Tour","badges":"Badges","goal":"Today's goal","sk.h":"Streak","go":"GO!","letsGo":"Let's go!","rematch":"Rematch?",
   "days1":"{n} day","days":"{n} days",
   "fingers":["left pinky","left ring finger","left middle finger","left index finger","right index finger","right middle finger","right ring finger","right pinky","thumb"],
-  "f.space":"Space: thumb","f.shiftL":" + Shift with your left pinky","f.shiftR":" + Shift with your right pinky",
+  "key.tab":"Tab","key.caps":"Caps","key.shift":"Shift","key.enter":"Enter","key.esc":"Esc","f.space":"Space: thumb","f.shiftL":" + Shift with your left pinky","f.shiftR":" + Shift with your right pinky",
   "lines.cheer":["Smooth! 😎","Nice rhythm!","Eyes on the screen. You've got this. 👀","You're on fire! 🔥","Beep boop, that's fast!","Great flow, keep going!","Your fingers know the way now."],
   "lines.oops":["Easy… accuracy first. Speed comes later.","Feel the bumps on F and J and reset your hands.","Slow is smooth, and smooth is fast.","Breathe. Look at the screen, not your hands.","Which finger is that key for? Check the colour."],
   "lines.hello":["Hi {n}! Ready to train those fingers?","Welcome back, {n}! 10 minutes today?","Hey {n}! Every key you type makes you faster.","Good to see you, {n}! Let's beat yesterday."],
@@ -1323,9 +1325,9 @@ I18N.en = {
   "wu.doneToday":"Done today ✓ · unlocks again tomorrow","wu.done":"Warm-up done ☀️","wu.msg":"Your fingers are warm. Ready for the real work!",
   "wu.say":"Warm-up. Easy words, no score. Find F and J, and type at a calm pace.","wu.opens":"The warm-up opens after chapter 1.","wu.toast":"Warm-up done for today. It unlocks again tomorrow!","wu.left":"{t} left",
   /* daily sentence */
-  "ds.doneToday":"Done today ✓ · {w} WPM · back tomorrow","ds.practice":"practice","ds.pMsg":"Practice run. Only the first run of the day counts.",
-  "ds.flawless":"Flawless sentence! 💎 Come back tomorrow for a new one.","ds.record":"New daily record: {w} WPM! 🏆 A new sentence waits tomorrow.",
-  "ds.done":"Today's sentence is done. A new one waits tomorrow!","ds.title":"Daily sentence done 📜","ds.best":"Your record: {w} WPM.",
+  "ds.doneToday":"Done today ✓ · {a}% · {w} WPM · back tomorrow","ds.practice":"practice","ds.pMsg":"Practice run. Only the first run of the day counts.",
+  "ds.flawless":"Flawless sentence! 💎 Come back tomorrow for a new one.","ds.record":"New daily record: {a}% at {w} WPM! 🏆 A new sentence waits tomorrow.",
+  "ds.done":"Today's sentence is done. A new one waits tomorrow!","ds.title":"Daily sentence done 📜","ds.best":"Your record: {a}% accuracy at {w} WPM.",
   "ds.pSay":"Practice run. It does not change today's score.","ds.say":"One sentence, one try that counts. Calm and precise!",
   "ds.opens":"The daily sentence opens after chapter {c}: then you know enough letters for real sentences.","ds.lock":"Locked: pass chapter {c} first","ds.toast":"Today's sentence is done. A new one comes tomorrow!",
   /* race */
@@ -1389,7 +1391,7 @@ I18N.nl = {
   "on":"Aan","off":"Uit","settings":"Instellingen","tour":"Rondleiding","badges":"Badges","goal":"Doel van vandaag","sk.h":"Reeks","go":"START!","letsGo":"Daar gaan we!","rematch":"Revanche?",
   "days1":"{n} dag","days":"{n} dagen",
   "fingers":["linkerpink","linkerringvinger","linkermiddelvinger","linkerwijsvinger","rechterwijsvinger","rechtermiddelvinger","rechterringvinger","rechterpink","duim"],
-  "f.space":"Spatie: duim","f.shiftL":" + Shift met je linkerpink","f.shiftR":" + Shift met je rechterpink",
+  "key.tab":"Tab","key.caps":"Caps","key.shift":"Shift","key.enter":"Enter","key.esc":"Esc","f.space":"Spatie: duim","f.shiftL":" + Shift met je linkerpink","f.shiftR":" + Shift met je rechterpink",
   "lines.cheer":["Vlot! 😎","Mooi ritme!","Ogen op het scherm. Je kunt dit. 👀","Je bent on fire! 🔥","Biep boep, dat is snel!","Goede flow, ga zo door!","Je vingers kennen de weg nu."],
   "lines.oops":["Rustig… eerst juist, dan snel.","Voel de bultjes op F en J en zet je handen terug.","Traag is vlot, en vlot is snel.","Adem in. Kijk naar het scherm, niet naar je handen.","Welke vinger hoort bij die toets? Kijk naar de kleur."],
   "lines.hello":["Hoi {n}! Klaar om je vingers te trainen?","Welkom terug, {n}! 10 minuten vandaag?","Hey {n}! Elke toets maakt je sneller.","Fijn je te zien, {n}! Versla je score van gisteren."],
@@ -1440,9 +1442,9 @@ I18N.nl = {
   "cl.few":"Weinig echte woorden met deze letters, dus ik voegde lettergroepjes toe.","cl.eyes":"Ogen op het scherm!",
   "wu.doneToday":"Klaar vandaag ✓ · morgen weer open","wu.done":"Opwarming klaar ☀️","wu.msg":"Je vingers zijn warm. Klaar voor het echte werk!",
   "wu.say":"Opwarmen. Makkelijke woorden, geen score. Zoek F en J, en typ in een rustig tempo.","wu.opens":"De opwarming gaat open na hoofdstuk 1.","wu.toast":"Opwarming klaar voor vandaag. Morgen kan het weer!","wu.left":"nog {t}",
-  "ds.doneToday":"Klaar vandaag ✓ · {w} WPM · morgen weer","ds.practice":"oefening","ds.pMsg":"Oefenrun. Alleen de eerste run van de dag telt.",
-  "ds.flawless":"Foutloze zin! 💎 Kom morgen terug voor een nieuwe.","ds.record":"Nieuw dagrecord: {w} WPM! 🏆 Morgen wacht een nieuwe zin.",
-  "ds.done":"De zin van vandaag is klaar. Morgen wacht een nieuwe!","ds.title":"Zin van de dag klaar 📜","ds.best":"Je record: {w} WPM.",
+  "ds.doneToday":"Klaar vandaag ✓ · {a}% · {w} WPM · morgen weer","ds.practice":"oefening","ds.pMsg":"Oefenrun. Alleen de eerste run van de dag telt.",
+  "ds.flawless":"Foutloze zin! 💎 Kom morgen terug voor een nieuwe.","ds.record":"Nieuw dagrecord: {a}% bij {w} WPM! 🏆 Morgen wacht een nieuwe zin.",
+  "ds.done":"De zin van vandaag is klaar. Morgen wacht een nieuwe!","ds.title":"Zin van de dag klaar 📜","ds.best":"Je record: {a}% precisie bij {w} WPM.",
   "ds.pSay":"Oefenrun. Je score van vandaag verandert niet.","ds.say":"Eén zin, één poging die telt. Rustig en precies!",
   "ds.opens":"De zin van de dag gaat open na hoofdstuk {c}: dan ken je genoeg letters voor echte zinnen.","ds.lock":"Op slot: haal eerst hoofdstuk {c}","ds.toast":"De zin van vandaag is klaar. Morgen komt er een nieuwe!",
   "race.h":"🏁 Race tegen Keebo","race.txt":"Kies de snelheid van Keebo. Win voor bonus-XP. Keebo gebruikt alleen de toetsen die jij al kent.","race.lvA":"Level voor Zoals ik",
@@ -1496,7 +1498,7 @@ I18N.nl = {
   "badgeText":{pilot:["Boosterpiloot","Verhoog 5 hoofdstukken met één ster met Booster"],early:["Vroege vogel","Doe 7 dagelijkse opwarmingen"],scroll:["Zinnenverzamelaar","Typ 10 zinnen van de dag"],s30:["IJzeren reeks","Reeks van 30 dagen"],first:["Eerste stappen","Haal je eerste hoofdstuk"],home:["Thuisrijheld","Werk de thuisrij af"],top:["Bovenrijklimmer","Werk de bovenste rij af"],
     bottom:["Onderrijduiker","Werk de onderste rij af"],caps:["Shiftmeester","Werk Hoofdletters & zinnen af"],nums:["Cijferkraker","Werk Cijfers af"],
     boss:["Eindbaasverslaander","Werk het Snelheidslab af"],perfect:["Foutloos","100% nauwkeurigheid in een volledige run"],blind:["Niet spieken","95%+ nauwkeurigheid in de blinde modus"],
-    w20:["20 WPM","Typ 20 WPM (90%+ nauwkeurigheid)"],w30:["30 WPM","Typ 30 WPM"],w40:["40 WPM","Typ 40 WPM"],w60:["60 WPM","Typ 60 WPM"],
+    w20:["20 WPM","Typ 20 WPM (95%+ precisie)"],w30:["30 WPM","Typ 30 WPM (95%+ precisie)"],w40:["40 WPM","Typ 40 WPM (95%+ precisie)"],w60:["60 WPM","Typ 60 WPM (95%+ precisie)"],
     bot1:["Robotklopper","Win een race tegen Keebo"],bot10:["Robotbaas","Win 10 races"],s3:["On fire","Reeks van 3 dagen"],s7:["Niet te stoppen","Reeks van 7 dagen"],
     rain:["Meteorenschild","Scoor 500 in Woordenregen"],ladder:["Woordlegende","Win Woordmarathon"],stars30:["Sterrenverzamelaar","Verzamel 30 sterren"]},
   "rules":[["Zit recht. Voeten plat. Polsen zweven, niet steunen.","Zo blijven je handen langer fris en snel."],
@@ -1532,7 +1534,7 @@ I18N.fr = {
   "on":"Oui","off":"Non","settings":"Réglages","tour":"Visite","badges":"Badges","goal":"Objectif du jour","sk.h":"Série","go":"PARTEZ !","letsGo":"C'est parti !","rematch":"Revanche ?",
   "days1":"{n} jour","days":"{n} jours",
   "fingers":["auriculaire gauche","annulaire gauche","majeur gauche","index gauche","index droit","majeur droit","annulaire droit","auriculaire droit","pouce"],
-  "f.space":"Espace : pouce","f.shiftL":" + Maj avec ton auriculaire gauche","f.shiftR":" + Maj avec ton auriculaire droit",
+  "key.tab":"Tab","key.caps":"Verr. Maj","key.shift":"Maj","key.enter":"Entrée","key.esc":"Échap","f.space":"Espace : pouce","f.shiftL":" + Maj avec ton auriculaire gauche","f.shiftR":" + Maj avec ton auriculaire droit",
   "lines.cheer":["Fluide ! 😎","Joli rythme !","Les yeux sur l'écran. Tu gères. 👀","Tu es en feu ! 🔥","Bip boup, c'est rapide !","Super flow, continue !","Tes doigts connaissent le chemin."],
   "lines.oops":["Doucement… d'abord juste, la vitesse viendra.","Sens les petites bosses sur F et J et replace tes mains.","Lent, c'est fluide. Fluide, c'est rapide.","Respire. Regarde l'écran, pas tes mains.","Quel doigt pour cette touche ? Regarde la couleur."],
   "lines.hello":["Salut {n} ! Prêt à entraîner tes doigts ?","Re-bonjour, {n} ! 10 minutes aujourd'hui ?","Hé {n} ! Chaque touche te rend plus rapide.","Content de te voir, {n} ! On bat le score d'hier ?"],
@@ -1583,9 +1585,9 @@ I18N.fr = {
   "cl.few":"Peu de vrais mots avec ces lettres, alors j'ai ajouté des groupes de lettres.","cl.eyes":"Les yeux sur l'écran !",
   "wu.doneToday":"Fait aujourd'hui ✓ · rouvre demain","wu.done":"Échauffement terminé ☀️","wu.msg":"Tes doigts sont chauds. Prêt pour le vrai travail !",
   "wu.say":"Échauffement. Mots faciles, sans score. Trouve F et J, et tape à un rythme calme.","wu.opens":"L'échauffement s'ouvre après le chapitre 1.","wu.toast":"Échauffement fait pour aujourd'hui. Il rouvre demain !","wu.left":"encore {t}",
-  "ds.doneToday":"Fait aujourd'hui ✓ · {w} WPM · à demain","ds.practice":"entraînement","ds.pMsg":"Partie d'entraînement. Seule la première partie du jour compte.",
-  "ds.flawless":"Phrase sans faute ! 💎 Reviens demain pour une nouvelle.","ds.record":"Nouveau record du jour : {w} WPM ! 🏆 Une nouvelle phrase t'attend demain.",
-  "ds.done":"La phrase du jour est faite. Une nouvelle t'attend demain !","ds.title":"Phrase du jour terminée 📜","ds.best":"Ton record : {w} WPM.",
+  "ds.doneToday":"Fait aujourd'hui ✓ · {a} % · {w} WPM · à demain","ds.practice":"entraînement","ds.pMsg":"Partie d'entraînement. Seule la première partie du jour compte.",
+  "ds.flawless":"Phrase sans faute ! 💎 Reviens demain pour une nouvelle.","ds.record":"Nouveau record du jour : {a} % à {w} WPM ! 🏆 Une nouvelle phrase t'attend demain.",
+  "ds.done":"La phrase du jour est faite. Une nouvelle t'attend demain !","ds.title":"Phrase du jour terminée 📜","ds.best":"Ton record : {a} % de précision à {w} WPM.",
   "ds.pSay":"Partie d'entraînement. Elle ne change pas le score du jour.","ds.say":"Une phrase, un seul essai qui compte. Calme et précis !",
   "ds.opens":"La phrase du jour s'ouvre après le chapitre {c} : tu connaîtras alors assez de lettres pour de vraies phrases.","ds.lock":"Verrouillé : réussis d'abord le chapitre {c}","ds.toast":"La phrase du jour est faite. Une nouvelle arrive demain !",
   "race.h":"🏁 Course contre Keebo","race.txt":"Choisis la vitesse de Keebo. Gagne pour des XP bonus. Keebo utilise seulement les touches que tu as apprises.","race.lvA":"Niveau pour Comme moi",
@@ -1639,7 +1641,7 @@ I18N.fr = {
   "badgeText":{pilot:["Pilote Booster","Gagne une étoile de plus sur 5 chapitres avec Booster"],early:["Lève-tôt","Fais 7 échauffements du jour"],scroll:["Collectionneur de phrases","Tape 10 phrases du jour"],s30:["Série de fer","Série de 30 jours"],first:["Premiers pas","Réussis ton premier chapitre"],home:["Héros de la rangée de base","Termine la rangée de base"],top:["Grimpeur du haut","Termine la rangée du haut"],
     bottom:["Plongeur du bas","Termine la rangée du bas"],caps:["Maître de Maj","Termine Majuscules et phrases"],nums:["Croqueur de chiffres","Termine Chiffres"],
     boss:["Tueur de boss","Termine le Labo de vitesse"],perfect:["Sans faute","100 % de précision sur une partie entière"],blind:["Sans tricher","95 %+ de précision en mode aveugle"],
-    w20:["20 WPM","Tape à 20 WPM (90 %+ de précision)"],w30:["30 WPM","Tape à 30 WPM"],w40:["40 WPM","Tape à 40 WPM"],w60:["60 WPM","Tape à 60 WPM"],
+    w20:["20 WPM","Tape à 20 WPM (95 %+ de précision)"],w30:["30 WPM","Tape à 30 WPM (95 %+ de précision)"],w40:["40 WPM","Tape à 40 WPM (95 %+ de précision)"],w60:["60 WPM","Tape à 60 WPM (95 %+ de précision)"],
     bot1:["Bat le robot","Gagne une course contre Keebo"],bot10:["Chef des robots","Gagne 10 courses"],s3:["En feu","Série de 3 jours"],s7:["Inarrêtable","Série de 7 jours"],
     rain:["Bouclier anti-météores","Marque 500 dans Pluie de mots"],ladder:["Légende des mots","Gagne Marathon de mots"],stars30:["Collectionneur d'étoiles","Collectionne 30 étoiles"]},
   "rules":[["Tiens-toi droit. Pieds à plat. Les poignets flottent, ils ne s'appuient pas.","Tes mains restent fraîches et rapides plus longtemps."],
@@ -1675,7 +1677,7 @@ I18N.it = {
   "on":"Sì","off":"No","settings":"Impostazioni","tour":"Tour","badges":"Medaglie","goal":"Obiettivo di oggi","sk.h":"Serie","go":"VIA!","letsGo":"Andiamo!","rematch":"Rivincita?",
   "days1":"{n} giorno","days":"{n} giorni",
   "fingers":["mignolo sinistro","anulare sinistro","medio sinistro","indice sinistro","indice destro","medio destro","anulare destro","mignolo destro","pollice"],
-  "f.space":"Spazio: pollice","f.shiftL":" + Maiusc con il mignolo sinistro","f.shiftR":" + Maiusc con il mignolo destro",
+  "key.tab":"Tab","key.caps":"Bloc Maiusc","key.shift":"Maiusc","key.enter":"Invio","key.esc":"Esc","f.space":"Spazio: pollice","f.shiftL":" + Maiusc con il mignolo sinistro","f.shiftR":" + Maiusc con il mignolo destro",
   "lines.cheer":["Fluido! 😎","Bel ritmo!","Occhi sullo schermo. Ce la fai. 👀","Sei in fiamme! 🔥","Bip bop, che velocità!","Ottimo flusso, continua!","Le tue dita conoscono la strada."],
   "lines.oops":["Calma… prima la precisione, la velocità arriva dopo.","Senti i rilievi su F e J e rimetti a posto le mani.","Piano è fluido, e fluido è veloce.","Respira. Guarda lo schermo, non le mani.","Quale dito va su quel tasto? Guarda il colore."],
   "lines.hello":["Ciao {n}! Pronto ad allenare le dita?","Bentornato, {n}! 10 minuti oggi?","Ehi {n}! Ogni tasto ti rende più veloce.","Che bello vederti, {n}! Battiamo il punteggio di ieri."],
@@ -1726,9 +1728,9 @@ I18N.it = {
   "cl.few":"Poche parole vere con queste lettere, quindi ho aggiunto gruppi di lettere.","cl.eyes":"Occhi sullo schermo!",
   "wu.doneToday":"Fatto oggi ✓ · si riapre domani","wu.done":"Riscaldamento fatto ☀️","wu.msg":"Le tue dita sono calde. Pronto per il vero lavoro!",
   "wu.say":"Riscaldamento. Parole facili, senza punteggio. Trova F e J, e scrivi con calma.","wu.opens":"Il riscaldamento si apre dopo il capitolo 1.","wu.toast":"Riscaldamento fatto per oggi. Si riapre domani!","wu.left":"ancora {t}",
-  "ds.doneToday":"Fatto oggi ✓ · {w} WPM · a domani","ds.practice":"prova","ds.pMsg":"Partita di prova. Conta solo la prima partita del giorno.",
-  "ds.flawless":"Frase senza errori! 💎 Torna domani per una nuova.","ds.record":"Nuovo record del giorno: {w} WPM! 🏆 Domani ti aspetta una frase nuova.",
-  "ds.done":"La frase di oggi è fatta. Domani ne arriva una nuova!","ds.title":"Frase del giorno fatta 📜","ds.best":"Il tuo record: {w} WPM.",
+  "ds.doneToday":"Fatto oggi ✓ · {a}% · {w} WPM · a domani","ds.practice":"prova","ds.pMsg":"Partita di prova. Conta solo la prima partita del giorno.",
+  "ds.flawless":"Frase senza errori! 💎 Torna domani per una nuova.","ds.record":"Nuovo record del giorno: {a}% a {w} WPM! 🏆 Domani ti aspetta una frase nuova.",
+  "ds.done":"La frase di oggi è fatta. Domani ne arriva una nuova!","ds.title":"Frase del giorno fatta 📜","ds.best":"Il tuo record: {a}% di precisione a {w} WPM.",
   "ds.pSay":"Partita di prova. Non cambia il punteggio di oggi.","ds.say":"Una frase, un solo tentativo che conta. Calma e precisione!",
   "ds.opens":"La frase del giorno si apre dopo il capitolo {c}: allora conosci abbastanza lettere per frasi vere.","ds.lock":"Bloccato: supera prima il capitolo {c}","ds.toast":"La frase di oggi è fatta. Domani ne arriva una nuova!",
   "race.h":"🏁 Gara con Keebo","race.txt":"Scegli la velocità di Keebo. Vinci per avere XP bonus. Keebo usa solo i tasti che hai imparato.","race.lvA":"Livello per Come me",
@@ -1782,7 +1784,7 @@ I18N.it = {
   "badgeText":{pilot:["Pilota Booster","Guadagna una stella in più in 5 capitoli con Booster"],early:["Mattiniero","Fai 7 riscaldamenti del giorno"],scroll:["Collezionista di frasi","Scrivi 10 frasi del giorno"],s30:["Serie di ferro","Serie di 30 giorni"],first:["Primi passi","Supera il tuo primo capitolo"],home:["Eroe della fila di base","Finisci la fila di base"],top:["Scalatore della fila alta","Finisci la fila in alto"],
     bottom:["Sub della fila bassa","Finisci la fila in basso"],caps:["Maestro del Maiusc","Finisci Maiuscole e frasi"],nums:["Mangianumeri","Finisci Numeri"],
     boss:["Ammazza-boss","Finisci il Laboratorio di velocità"],perfect:["Senza errori","100% di precisione in una partita intera"],blind:["Niente sbirciate","95%+ di precisione in modalità cieca"],
-    w20:["20 WPM","Scrivi a 20 WPM (90%+ di precisione)"],w30:["30 WPM","Scrivi a 30 WPM"],w40:["40 WPM","Scrivi a 40 WPM"],w60:["60 WPM","Scrivi a 60 WPM"],
+    w20:["20 WPM","Scrivi a 20 WPM (95%+ di precisione)"],w30:["30 WPM","Scrivi a 30 WPM (95%+ di precisione)"],w40:["40 WPM","Scrivi a 40 WPM (95%+ di precisione)"],w60:["60 WPM","Scrivi a 60 WPM (95%+ di precisione)"],
     bot1:["Batti-robot","Vinci una gara contro Keebo"],bot10:["Capo dei robot","Vinci 10 gare"],s3:["In fiamme","Serie di 3 giorni"],s7:["Inarrestabile","Serie di 7 giorni"],
     rain:["Scudo anti-meteoriti","Fai 500 punti in Pioggia di parole"],ladder:["Leggenda delle parole","Vinci Maratona di parole"],stars30:["Collezionista di stelle","Raccogli 30 stelle"]},
   "rules":[["Siediti dritto. Piedi a terra. I polsi restano sollevati, non appoggiati.","Le mani restano fresche e veloci più a lungo."],
@@ -1853,7 +1855,7 @@ const storage = {
 };
 function freshState(){
   return {name:"", layout:"", lang:"nl", blind:0, sound:1, clicks:1, hands:1, xp:0, lessons:{qwerty:{},azerty:{}}, keys:{}, badges:{},
-    streak:{count:0,last:""}, days:[], today:{date:"",secs:0}, bestWpm:0, history:[], races:{won:0,played:0}, rainBest:0, ladder:{best:0,played:0,boss:0}, warmup:{last:"",count:0}, daily:{last:"",count:0,best:0}, lingo:{best:0,played:0,words:0}, flags:{rev:1}};
+    streak:{count:0,last:""}, days:[], today:{date:"",secs:0}, bestWpm:0, bestWpm95:0, history:[], races:{won:0,played:0}, rainBest:0, ladder:{best:0,played:0,boss:0}, warmup:{last:"",count:0}, daily:{last:"",count:0,best:0}, lingo:{best:0,played:0,words:0}, flags:{rev:1}};
 }
 let state = freshState();
 try{ const raw = storage.get(); if(raw) state = Object.assign(freshState(), JSON.parse(raw)); }catch(e){}
@@ -1872,6 +1874,13 @@ migrateReviews();
 /* A saved player from before the tour has no tour flag. The day welcome waits for that flag, so set it. The ? button still starts the tour. */
 function migrateTour(){ if(state.name && state.layout && !state.flags?.tour) state.flags=Object.assign({}, state.flags, {tour:1}); }
 migrateTour();
+/* UX-33: WPM badges need 95%+ accuracy. Old saves start from the runs in the history. */
+function migrateWpm95(){
+  if(state.flags?.w95) return;
+  state.bestWpm95=Math.max(state.bestWpm95||0, (state.history||[]).reduce((m,h)=>h.acc>=95 ? Math.max(m,h.wpm||0) : m, 0));
+  state.flags=Object.assign({}, state.flags, {w95:1});
+}
+migrateWpm95();
 function save(){ storage.set(JSON.stringify(state)); }
 
 /* =========================================================================
@@ -2085,7 +2094,7 @@ function buildKeyboard(){
   lay.rows.forEach((row,ri)=>{
     const r=document.createElement("div"); r.className="krow";
     if(lay.left[ri]){ const s=document.createElement("div"); s.className="key sp"; s.style.flex="none"; s.style.width=`calc(var(--u) * ${lay.left[ri]} + ${(lay.left[ri]-1)*5}px)`;
-      s.textContent=LEFT_LABEL[ri]; if(ri===3){ s.id="kshiftL"; s.style.setProperty("--fc",FINGER_COLORS[0]); } r.appendChild(s); }
+      s.textContent=keyName(LEFT_LABEL[ri]); if(ri===3){ s.id="kshiftL"; s.style.setProperty("--fc",FINGER_COLORS[0]); } r.appendChild(s); }
     [...row.base].forEach((ch,ci)=>{
       const f=+row.fingers[ci]; const sc=[...row.shift][ci]; const id=`k${ri}_${ci}`;
       const k=document.createElement("div"); k.className="key"; k.id=id; k.style.setProperty("--fc",FINGER_COLORS[f]);
@@ -2096,7 +2105,7 @@ function buildKeyboard(){
       if(!(ch in CHARMAP)) CHARMAP[ch]={id,finger:f,shift:false};
       if(sc && !(sc in CHARMAP)) CHARMAP[sc]={id,finger:f,shift:true};
     });
-    const rs=document.createElement("div"); rs.className="key sp"+(lay.right[ri]?"":" blank"); rs.textContent=lay.right[ri];
+    const rs=document.createElement("div"); rs.className="key sp"+(lay.right[ri]?"":" blank"); rs.textContent=keyName(lay.right[ri]);
     if(ri===3){ rs.id="kshiftR"; rs.style.setProperty("--fc",FINGER_COLORS[7]); }
     r.appendChild(rs); kb.appendChild(r);
   });
@@ -2453,6 +2462,7 @@ function finishSession(){
   addToday(secs);
   if(!S.noScore){                              // the warm-up does not change the top WPM or the history
     if(acc>=90) state.bestWpm=Math.max(state.bestWpm, Math.round(wpm));
+    if(acc>=95) state.bestWpm95=Math.max(state.bestWpm95||0, Math.round(wpm));   // WPM badges (UX-33)
     state.history.push({d:t,wpm:Math.round(wpm),acc:Math.round(acc)}); state.history=state.history.slice(-40);
   }
   if(acc===100 && S.pos>=40) state.flags.perfect=true;
@@ -3068,10 +3078,22 @@ function genDaily(day=todayStr(), lang=state.lang){
 function dailyLock(){
   if(dailyPool().length<DAILY_MIN) return t("ds.lock",{c:dailyOpensAfter()});
   const d=state.daily||{};
-  if(d.last===todayStr()) return t("ds.doneToday",{w:d.wpm||0});
+  if(d.last===todayStr()) return t("ds.doneToday",{a:Math.floor(d.acc||0),w:d.wpm||0});
   return "";
 }
 function dailyDue(){ return !dailyLock(); }
+/* UX-34: the daily record goes by accuracy first (at least 90%), WPM breaks a tie.
+   Old saves have only best (WPM): their record accuracy is the last run's when that run set it, else 90. */
+function dailyBestAcc(d){
+  if(!d || !d.best) return 0;
+  if(d.bestAcc!=null) return d.bestAcc;
+  return d.wpm===d.best && d.acc>=90 ? Math.floor(d.acc) : 90;
+}
+function dailyBeats(d, acc, wpm){
+  if(acc<90) return false;
+  const ba=dailyBestAcc(d);
+  return !d.best || acc>ba || (acc===ba && wpm>d.best);
+}
 /* practice = a retry after the scored run: it does not count. */
 function startDaily(practice=false){
   nextAgain=()=>startDaily(practice);
@@ -3081,14 +3103,14 @@ function startDaily(practice=false){
     let xp=0, msg;
     if(practice){ msg=t("ds.pMsg"); }
     else{
-      const wpm=Math.round(res.wpm), acc=Math.round(res.acc), rec=acc>=90 && wpm>(d.best||0);
+      const wpm=Math.round(res.wpm), acc=Math.round(res.acc), rec=dailyBeats(d, Math.floor(res.acc), wpm);
       Object.assign(d, {last:todayStr(), count:(d.count||0)+1, wpm, acc, text});
-      if(rec) d.best=wpm;
+      if(rec){ d.best=wpm; d.bestAcc=Math.floor(res.acc); }
       xp=earnXp(Math.round(text.length*Math.pow(res.acc/100,2)/3) + (acc===100?10:0));
-      msg = acc===100 ? t("ds.flawless") : rec ? t("ds.record",{w:wpm}) : t("ds.done");
+      msg = acc===100 ? t("ds.flawless") : rec ? t("ds.record",{a:Math.floor(res.acc),w:wpm}) : t("ds.done");
     }
     showResult({title: practice ? t("m.daily")+" · "+t("ds.practice") : t("ds.title"), res, xp, mood: practice?"happy":"wow", msg,
-      need: practice ? "" : t("ds.best",{w:d.best||0}), retry:()=>startDaily(true), next:null, party:!practice});
+      need: practice ? "" : t("ds.best",{a:dailyBestAcc(d),w:d.best||0}), retry:()=>startDaily(true), next:null, party:!practice});
   }});
   say("#type", practice ? t("ds.pSay") : t("ds.say"), "happy");
 }
@@ -3785,11 +3807,11 @@ const BADGES=[
   {id:"boss",i:"👑",n:"Boss Slayer",d:"Finish the Speed Lab",t:()=>stageDone(5),p:()=>stageProg(5)},
   {id:"perfect",i:"💎",n:"Flawless",d:"100% accuracy in a full run",t:()=>state.flags.perfect,p:()=>[state.flags.perfect?1:0,1,"run"]},
   {id:"blind",i:"🙈",n:"No Peeking",d:"95%+ accuracy in Blind mode",t:()=>state.flags.blind,p:()=>[state.flags.blind?1:0,1,"run"]},
-  {id:"w20",i:"🚲",n:"20 WPM",d:"Type 20 WPM (90%+ accuracy)",t:()=>state.bestWpm>=20,p:()=>[state.bestWpm,20,"WPM"]},
+  {id:"w20",i:"🚲",n:"20 WPM",d:"Type 20 WPM (95%+ accuracy)",t:()=>(state.bestWpm95||0)>=20,p:()=>[state.bestWpm95||0,20,"WPM"]},
   {id:"early",i:"☀️",n:"Early Bird",d:"Do 7 daily warm-ups",t:()=>(state.warmup?.count||0)>=7,p:()=>[state.warmup?.count||0,7,"warmups"]},
-  {id:"w30",i:"🛵",n:"30 WPM",d:"Type 30 WPM",t:()=>state.bestWpm>=30,p:()=>[state.bestWpm,30,"WPM"]},
-  {id:"w40",i:"🏎️",n:"40 WPM",d:"Type 40 WPM",t:()=>state.bestWpm>=40,p:()=>[state.bestWpm,40,"WPM"]},
-  {id:"w60",i:"🚀",n:"60 WPM",d:"Type 60 WPM",t:()=>state.bestWpm>=60,p:()=>[state.bestWpm,60,"WPM"]},
+  {id:"w30",i:"🛵",n:"30 WPM",d:"Type 30 WPM (95%+ accuracy)",t:()=>(state.bestWpm95||0)>=30,p:()=>[state.bestWpm95||0,30,"WPM"]},
+  {id:"w40",i:"🏎️",n:"40 WPM",d:"Type 40 WPM (95%+ accuracy)",t:()=>(state.bestWpm95||0)>=40,p:()=>[state.bestWpm95||0,40,"WPM"]},
+  {id:"w60",i:"🚀",n:"60 WPM",d:"Type 60 WPM (95%+ accuracy)",t:()=>(state.bestWpm95||0)>=60,p:()=>[state.bestWpm95||0,60,"WPM"]},
   {id:"bot1",i:"🤖",n:"Bot Beater",d:"Win a race against Keebo",t:()=>state.races.won>=1,p:()=>[state.races.won,1,"race"]},
   {id:"bot10",i:"🦾",n:"Bot Boss",d:"Win 10 races",t:()=>state.races.won>=10,p:()=>[state.races.won,10,"races"]},
   {id:"scroll",i:"📜",n:"Sentence Collector",d:"Type 10 daily sentences",t:()=>(state.daily?.count||0)>=10,p:()=>[state.daily?.count||0,10,"sentences"]},
@@ -4317,7 +4339,7 @@ if(IS_DEV){
 }
 $("#setCodeGo").onclick=()=>{
   try{ state=Object.assign(freshState(), JSON.parse(decodeURIComponent(escape(atob($("#setCode").value.trim()))))); if(!LANGS.includes(state.lang)) state.lang="en";
-    migrateReviews(); migrateTour(); migrateStreak(); save(); applyLang(); buildKeyboard();
+    migrateReviews(); migrateTour(); migrateWpm95(); migrateStreak(); save(); applyLang(); buildKeyboard();
     $("#setCode").style.display="none"; $("#setCodeRow").style.display="none"; $("#settings").classList.remove("on"); goHome(); toast("✅",t("set.restored")); }
   catch(e){ $("#setCodeMsg").textContent=t("set.badCode"); }
 };
