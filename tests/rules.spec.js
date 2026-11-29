@@ -68,3 +68,12 @@ test("a new rule on each home visit", async ({ page }) => {
   await page.click("#tBack");
   await expect(page.locator("#rules .rn")).not.toHaveText(n0);
 });
+
+test("the rules card has the normal card background (no purple) and keeps its gold border", async ({ page }) => {
+  await openApp(page, player());
+  const st = await page.locator("#rules").evaluate((e) => { const c = getComputedStyle(e), k = getComputedStyle(document.querySelector(".card"));
+    return { img: c.backgroundImage, bg: c.backgroundColor, card: k.backgroundColor, border: c.borderTopColor }; });
+  expect(st.img).toBe("none");
+  expect(st.bg).toBe(st.card);
+  expect(st.border).toBe("rgba(245, 184, 61, 0.4)");
+});
