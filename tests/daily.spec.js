@@ -63,7 +63,7 @@ test("an extra game: the tile is just below Continue, not with the warm-up", asy
 test("locked when done today: shows the score and 'back tomorrow'", async ({ page }) => {
   await openApp(page, withChapters(14, { daily: { last: today(), count: 2, best: 30, wpm: 27, acc: 98 } }));
   await expect(page.locator("#mDaily")).toHaveClass(/locked/);
-  await expect(page.locator("#mDailyText")).toHaveText("Done today ✓ · 27 WPM · back tomorrow");
+  await expect(page.locator("#mDailyText")).toHaveText("Done today ✓ · 98% · 27 WPM · back tomorrow");
   await page.click("#mDaily");
   await expect(page.locator("#home")).toBeVisible();
   await expect(page.locator("#toast")).toContainText("tomorrow");
