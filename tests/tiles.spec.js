@@ -75,3 +75,15 @@ test("a Games title above the games, after Continue", async ({ page }) => {
   const after = await page.locator("#home .modes .mhead").evaluate((h) => h.previousElementSibling.id);
   expect(after).toBe("mContinue");
 });
+
+test("the shine stays inside the tile: its layer is clipped to the tile box", async ({ page }) => {
+  await openApp(page, player());
+  const bb = await page.locator("#mRace").boundingBox();
+  await page.mouse.move(bb.x + bb.width - 30, bb.y + bb.height / 2);
+  const r = await page.locator("#mRace").evaluate((t) => {
+    const sh = t.querySelector(":scope>.fx-shine"); if (!sh) return "no shine";
+    const a = sh.getBoundingClientRect(), b = t.getBoundingClientRect();
+    return { disp: getComputedStyle(sh).display, inside: a.width > 0 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1 };
+  });
+  expect(r).toEqual({ disp: "block", inside: true });
+});
