@@ -34,3 +34,18 @@ test("onboarding: the keyboard names fit their buttons (FR, the longest names)",
     els.filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.textContent} ${e.scrollWidth}/${e.clientWidth}`));
   expect(bad).toEqual([]);
 });
+
+test("settings: no hover shine on the buttons", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 657 });
+  await openApp(page, player({ flags: { tour: 1, rev: 1 } }));
+  await page.click("#hSettings");
+  await page.evaluate(() => { window.shines = 0; new MutationObserver((m) => m.forEach((x) => x.addedNodes.forEach((n) =>
+    { if (n.classList && (n.classList.contains("fx-shine") || n.classList.contains("fx-shring"))) window.shines++; })))
+    .observe(document.querySelector("#settings"), { childList: true, subtree: true }); });
+  for (const sel of ["#setLang [data-v=fr]", "#setLayout [data-v=uk]", "#setTour", "#setClose"]) {
+    await page.mouse.move(0, 0);
+    await page.hover(sel);
+  }
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.shines)).toBe(0);
+});

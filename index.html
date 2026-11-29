@@ -4658,6 +4658,7 @@ document.addEventListener("pointerover", e=>{
   const btn=e.target.closest("button");
   if(!btn || btn.contains(e.relatedTarget) || btn.disabled || btn.classList.contains("locked") || btn.hasAttribute("data-nofx") || btn.closest(".fx-off")) return;
   if(btn.classList.contains("badge")) return;   // badges: only the scale up, no shine
+  if(btn.closest("#settings")) return;          // Settings: no shine (Vincent, 2026-11-30)
   if(btn.classList.contains("lesson")) return;  // chapter tiles: cyan border and ring, no moving shine (Vincent 2026-11-30)
   if(btn.querySelector(":scope>.fx-shine")) return;
   const sh=document.createElement("span"); sh.className="fx-shine"; sh.innerHTML="<i></i>";
