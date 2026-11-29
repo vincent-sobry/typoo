@@ -104,3 +104,25 @@ test("game tiles open and close smoothly: real text height, close starts at once
   expect(mid, "and is not done yet (animated)").toBeGreaterThan(0);
   await expect.poll(h).toBe(0);
 });
+
+test("tile to tile: the old tile closes as the new one opens, so the tiles under them do not move", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openApp(page, player({ flags: { tour: 1, rev: 1 } }));
+  // Two tiles next to each other with the same explainer height, and a tile under them.
+  const ids = await page.$$eval("#home .modes .mode", (bs) => bs.filter((b) => b.offsetParent && !b.classList.contains("locked")).map((b) => [b.id, b.querySelector("small").scrollHeight]));
+  let i = ids.findIndex((x, k) => k + 2 < ids.length && x[1] === ids[k + 1][1]);
+  expect(i, "a pair with the same explainer height").toBeGreaterThanOrEqual(0);
+  const [a, b, below] = [ids[i][0], ids[i + 1][0], ids[i + 2][0]];
+  await page.hover("#" + a);
+  await expect(page.locator("#" + a)).toHaveClass(/open/);
+  await page.waitForTimeout(500);
+  // Record the top of the tile under both, every frame, while the mouse moves to the next tile.
+  await page.evaluate((sel) => { const c = document.querySelector(sel); window.__tops = [];
+    const t0 = performance.now(); const f = () => { window.__tops.push(c.getBoundingClientRect().top); if (performance.now() - t0 < 900) requestAnimationFrame(f); }; f(); }, "#" + below);
+  await page.hover("#" + b);
+  await page.waitForTimeout(1000);
+  const tops = await page.evaluate(() => window.__tops);
+  expect(Math.max(...tops) - Math.min(...tops), "the tile under them stays in place").toBeLessThanOrEqual(1.5);
+  await expect(page.locator("#" + b)).toHaveClass(/open/);
+  await expect(page.locator("#" + a)).not.toHaveClass(/open/);
+});
