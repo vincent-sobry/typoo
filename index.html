@@ -44,13 +44,21 @@ h1,h2,h3{margin:0}
 .pbx{margin-top:12px;border-radius:10px;outline:none}
 .pbx:focus-visible{outline:2px solid var(--line);outline-offset:4px}
 .pbx .ph b{font-size:14px}
-.pbx .hov{font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap;opacity:0;transition:opacity .2s}
-.pbx:hover .hov,.pbx:focus-within .hov{opacity:1}
-.prow{display:grid;grid-template-columns:172px 1fr;gap:10px;align-items:center;margin-top:6px}
+/* Details under a bar show on hover or focus (tap). XP: the line under the bar has room (level line at the right), the text slides in.
+   Streak: the row opens (grid rows 0fr -> 1fr), then the text slides in. */
+.pbx .hov{display:block;font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap;opacity:0;translate:0 -6px;transition:opacity .25s,translate .25s}
+.pbx:hover .hov,.pbx:focus-within .hov{opacity:1;translate:0 0;transition-delay:.08s}
+.pmore{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease-out}
+.pmore>div{min-height:0;overflow:hidden}
+.pmore>div>.hov{padding-top:4px}
+.pbx:hover .pmore,.pbx:focus-within .pmore{grid-template-rows:1fr}
+.pmore.in{display:block;align-self:start}
+@media (prefers-reduced-motion:reduce){.pbx .hov,.pmore{transition:none}.pbx .hov{translate:none}}
+.prow{display:grid;grid-template-columns:172px 1fr;gap:2px 10px;align-items:center;margin-top:6px}
 .prow .bar{margin-top:0}
 .prow .pv{justify-self:end;text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
 .prow .pv.sk.risk{color:var(--warn)}
-.profile .pbx .lvl{text-align:right;margin-top:2px}
+.profile .pbx .lvl{justify-self:end;text-align:right;margin-top:0;white-space:nowrap}
 /* Streak week strip (UX-26) */
 .week .days{display:flex;gap:3px}
 .week .wd{width:22px;display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -158,9 +166,13 @@ h1,h2,h3{margin:0}
 .mhead{display:block;margin:6px 2px -2px}
 .modes .mode:hover{border-color:#c8ccd699}
 @media (hover:hover){
-  .modes .mode small{display:block;max-height:0;margin:0;overflow:hidden;opacity:0;transition:max-height .3s ease-out,margin .3s ease-out,opacity .15s ease-out}
-  .modes .mode:is(:hover,:focus-visible) small{max-height:5.4em;margin:-6px 0 10px;opacity:1}
-  .modes .mode small .tw{display:inline-block;opacity:0;transform:translateX(-6px);animation:twIn .24s ease-out forwards;animation-delay:calc(var(--i) * 45ms + 80ms)}
+  /* Open and close with the real text height (height: auto with interpolate-size), not a max-height:
+     a max-height of 5.4em made the tile open fast then stop, and wait before it closed (jumpy).
+     Open after a short wait (hover intent), so a mouse that passes over the list does not open each tile. Close at once. */
+  .modes{interpolate-size:allow-keywords}
+  .modes .mode small{display:block;height:0;margin:0;overflow:hidden;opacity:0;transition:height .28s ease-in-out,margin .28s ease-in-out,opacity .18s ease-out}
+  .modes .mode:is(:hover,:focus-visible) small{height:auto;margin:-6px 0 10px;opacity:1;transition-delay:.12s}
+  .modes .mode small .tw{display:inline-block;opacity:0;transform:translateX(-6px);animation:twIn .24s ease-out forwards;animation-delay:calc(var(--i) * 45ms + 200ms)}
 }
 @keyframes twIn{100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.modes .mode small{transition:none}.modes .mode small .tw{animation:none;opacity:1;transform:none}}
@@ -754,9 +766,9 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
             <div class="bubble" id="homeBubble">…</div>
           </div>
           <div class="pbx" id="pLevelBox" tabindex="0">
-            <div class="row ph"><b data-t="h.xpl">XP level</b><div class="spacer"></div><span class="hov" id="pNext"></span></div>
-            <div class="prow"><div class="bar"><i id="pBar" style="width:0"></i></div><span class="pv" id="pXp">0 XP</span></div>
-            <div class="lvl" id="pTitle">1 · Key Rookie</div>
+            <div class="row ph"><b data-t="h.xpl">XP level</b></div>
+            <div class="prow"><div class="bar"><i id="pBar" style="width:0"></i></div><span class="pv" id="pXp">0 XP</span>
+              <div class="pmore in"><span class="hov" id="pNext"></span></div><div class="lvl" id="pTitle">1 Key Rookie</div></div>
           </div>
           <div id="gBox">
             <div class="pbx">
@@ -764,8 +776,9 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
               <div class="prow"><div class="bar green"><i id="gBar" style="width:0"></i></div><span class="pv" id="gTxt">0 / 10 min</span></div>
             </div>
             <div class="pbx" id="skBox" tabindex="0">
-              <div class="row ph"><b data-t="sk.h">Streak</b><div class="spacer"></div><span class="hov frz" id="wFreeze"></span></div>
+              <div class="row ph"><b data-t="sk.h">Streak</b></div>
               <div class="prow week" id="week" aria-label="Streak: last 7 days" data-ta="aria-label=h.week"><div class="days" id="wDays"></div><span class="pv sk" id="hStreak" title="Streak: days in a row with today's goal reached" data-ta="title=h.streakT">🔥 0</span></div>
+              <div class="pmore"><div><span class="hov frz" id="wFreeze"></span></div></div>
             </div>
             <div class="wsave" id="wSave" data-t="h.wsave" hidden>Reach today's goal to save your streak</div>
           </div>
@@ -4019,7 +4032,7 @@ function fitTiles(){
 function renderHome(){
   const li=levelInfo(state.xp);
   $("#pXp").textContent=state.xp+" XP";
-  $("#pTitle").textContent=`${li.lvl} · ${li.title}`;
+  $("#pTitle").textContent=`${li.lvl} ${li.title}`;
   $("#pNext").textContent=t("h.toLv",{x:li.need-li.into,n:li.lvl+1});
   $("#pBar").style.width=(li.into/li.need*100)+"%";
   const td=todayStr(); const secs= state.today.date===td ? state.today.secs : 0;
@@ -4501,7 +4514,7 @@ $$(".modes .mode").forEach(b=>{
   const sm=()=>b.querySelector("small");
   // When a tile opens at the bottom of the scrolling games list, scroll the list so the explainer is in view.
   const reveal=()=>setTimeout(()=>{ const m=b.closest(".modes"); if(!m || !b.matches(":hover,:focus-visible")) return;
-    const d=b.getBoundingClientRect().bottom-m.getBoundingClientRect().bottom+12; if(d>0 && m.scrollHeight>m.clientHeight) m.scrollBy({top:d, behavior:FX_RM.matches?"auto":"smooth"}); }, 320);
+    const d=b.getBoundingClientRect().bottom-m.getBoundingClientRect().bottom+12; if(d>0 && m.scrollHeight>m.clientHeight) m.scrollBy({top:d, behavior:FX_RM.matches?"auto":"smooth"}); }, 450);
   b.addEventListener("mouseenter",()=>{ tileWords(sm()); reveal(); }); b.addEventListener("focus",()=>{ tileWords(sm()); reveal(); });
   b.addEventListener("mouseleave",()=>{ if(document.activeElement!==b) tilePlain(sm()); });
   b.addEventListener("blur",()=>{ if(!b.matches(":hover")) tilePlain(sm()); });
