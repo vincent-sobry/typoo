@@ -126,3 +126,26 @@ test("tile to tile: the old tile closes as the new one opens, so the tiles under
   await expect(page.locator("#" + b)).toHaveClass(/open/);
   await expect(page.locator("#" + a)).not.toHaveClass(/open/);
 });
+
+test("chapter tile KPIs: muted grey and small dim icons at rest, full colours on hover", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openApp(page, player({ lessons: { qwerty: { 0: { stars: 2, wpm: 22, acc: 97 } }, azerty: {} } }));
+  const tile = page.locator(".lesson").first();
+  const look = () => tile.evaluate((t) => {
+    const cs = (s) => getComputedStyle(t.querySelector(s));
+    return { unit: cs(".k small").color, wpm: cs(".k b").color, acc: cs(".k.acc b").color, star: cs(".k.s b").color,
+      icon: cs(".k i").opacity, scale: cs(".k i").scale };
+  });
+  const rest = await look();
+  expect(rest.wpm).toBe(rest.unit);
+  expect(rest.acc).toBe(rest.unit);
+  expect(rest.star).toBe(rest.unit);
+  expect(+rest.icon).toBeLessThan(1);
+  expect(rest.scale).not.toBe("1");
+  await tile.hover();
+  const hov = await look();
+  expect(hov.acc).toBe("rgb(62, 224, 137)");
+  expect(hov.star).toBe("rgb(255, 212, 59)");
+  expect(hov.wpm).not.toBe(hov.unit);
+  expect(+hov.icon).toBe(1);
+});
