@@ -134,3 +134,15 @@ test.describe("phone size", () => {
     }
   });
 });
+
+// No flash on hover (2026-11-29): the dim shadow is clipped to the window and the card has its own layer,
+// so a hover on a card button does not repaint the full-window dim layer.
+test("tour: hover on card buttons does not repaint the dim layer", async ({ page }) => {
+  await onboard(page);
+  const css = await page.evaluate(() => {
+    const t = getComputedStyle(document.querySelector("#tour")), c = getComputedStyle(document.querySelector("#tourCard"));
+    return { ov: t.overflow, will: c.willChange };
+  });
+  expect(css.ov).toBe("hidden");
+  expect(css.will).toBe("transform");
+});
