@@ -233,6 +233,13 @@ h1,h2,h3{margin:0}
 .lesson .w .k.s b{color:#ffd43b}
 .lesson .w .k.s.none{opacity:.55}
 .lesson .w .k.s.none b{color:var(--muted)}
+/* Calm KPIs: at rest numbers use the muted grey of the unit label, icons are smaller and dimmed.
+   Hover or keyboard focus on an open tile brings back the full colours. */
+.lesson .w .k i{display:inline-block;scale:.8;transform-origin:50% 70%;filter:grayscale(1);opacity:.5;transition:scale .25s ease-out,filter .25s,opacity .25s}
+.lesson .w .k b,.lesson .w .k small{transition:color .25s}
+.lesson:not(:hover):not(:focus-visible) .w .k b,.lesson:not(:hover):not(:focus-visible) .w .k small,.lesson.locked .w .k b,.lesson.locked .w .k small{color:var(--muted)}
+.lesson:is(:hover,:focus-visible):not(.locked) .w .k i{scale:1;filter:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.lesson .w .k i,.lesson .w .k b,.lesson .w .k small{transition:none}}
 .lesson .t .kk{word-spacing:1px}
 .lesson.review{border-style:dashed}
 .lesson.locked{opacity:.4;cursor:not-allowed}
