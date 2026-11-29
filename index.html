@@ -738,7 +738,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
             <div class="bubble" id="homeBubble">…</div>
           </div>
           <div style="margin-top:14px" id="pLevelBox">
-            <div class="row"><h2 id="pName">Player</h2><div class="spacer"></div><span class="muted" id="pXp">0 XP</span></div>
+            <div class="row"><h2 id="pName">You</h2><div class="spacer"></div><span class="muted" id="pXp">0 XP</span></div>
             <div class="lvl" id="pTitle">Key Rookie</div>
             <div class="bar"><i id="pBar" style="width:0"></i></div>
           </div>
@@ -784,7 +784,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
       <div class="spacer"></div>
       <div class="live kbar" role="group" aria-label="Your score" data-ta="aria-label=kpi.bar">
         <div class="pill" id="lTimeP" title="Time of this run" data-ta="title=kpi.timeRun,aria-label=kpi.timeRun"><i class="ki">⏱</i><span id="lTime">0:00</span></div>
-        <div class="pill kW" title="Speed now, in words per minute" data-ta="title=kpi.wpmNow,aria-label=kpi.wpmNow"><i class="ki">⚡</i><span id="lWpm">0</span><small class="ku">WPM</small></div>
+        <div class="pill kW" title="Speed now, in words per minute" data-ta="title=kpi.wpmNow,aria-label=kpi.wpmNow"><i class="ki">⚡</i><span id="lWpm">0</span><small class="ku" data-t="u.WPM">WPM</small></div>
         <div class="pill main" title="Keys typed right in this run" data-ta="title=kpi.accRun,aria-label=kpi.accRun"><i class="ki">🎯</i><span id="lAcc">100</span>%</div>
         <div class="pill wuclock" id="wuClock" role="timer" aria-live="off" title="Time left in the warm-up" data-ta="title=kpi.wuT,aria-label=kpi.wuT"><i class="ring" id="wuRing"></i><span id="wuLeft">1:00 left</span></div>
       </div>
@@ -934,7 +934,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
 <div class="overlay" id="settings"><div class="panel setpanel" style="text-align:left">
   <h2 data-t="set.h">⚙️ Settings</h2>
   <div class="setbody">
-  <section class="setgrp"><h3>👤 <span data-t="set.gPlayer">Player</span></h3>
+  <section class="setgrp"><h3>👤 <span data-t="set.gPlayer">Profile</span></h3>
   <div class="field"><label for="setName" data-t="set.name">Name</label><input id="setName" type="text" maxlength="20"></div>
   <div class="field"><label data-t="set.lang">Language</label><div class="seg langseg" id="setLang">
     <button data-v="nl">Nederlands</button><button data-v="en">English</button><button data-v="fr">Français</button><button data-v="it">Italiano</button></div>
@@ -949,7 +949,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
   </section>
   <section class="setgrp"><h3>⌨️ <span data-t="set.gHelp">Typing help</span></h3>
   <div class="field"><label data-t="set.help">Keyboard help on screen</label><div class="seg" id="setBlind">
-    <button data-v="0"><span data-t="set.full">Full</span><small data-t="set.fullS">labels + colors</small></button>
+    <button data-v="0"><span data-t="set.full">Full</span><small data-t="set.fullS">labels + colours</small></button>
     <button data-v="1"><span data-t="set.blind">Blind</span><small data-t="set.blindS">no letters</small></button>
     <button data-v="2">Pro<small data-t="set.proS">no keyboard</small></button></div></div>
   <div class="field"><label data-t="set.hands">Hands below the keyboard</label><div class="seg" id="setHands">
@@ -989,7 +989,7 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
       <tr><td><kbd>R</kbd></td><td data-t="retry">Retry</td></tr>
       <tr><td data-t="k.mEsc"><kbd>M</kbd> or <kbd>Esc</kbd></td><td data-t="map">Map</td></tr>
       <tr><th colspan="2" data-t="k.pop">Pop-ups</th></tr>
-      <tr><td><kbd>1</kbd> … <kbd>4</kbd></td><td data-t="k.pick">Pick a choice in Race Keebo and Booster</td></tr>
+      <tr><td><kbd>1</kbd> … <kbd>4</kbd></td><td data-t="k.pick">Choose in Race Keebo and Booster</td></tr>
       <tr><td><kbd data-t="key.esc">Esc</kbd></td><td data-t="close">Close</td></tr>
     </table></div>
   </section>
@@ -1225,9 +1225,9 @@ città velocità perché più già così però caffè tè`
 };
 const SENTENCES = {
 en: [
-"The quick brown fox jumps over the lazy dog.","Practice a little every day and you will get faster.","Keep your eyes on the screen, not on your hands.",
+"The quick brown fox jumps over the lazy dog.","Practise a little every day and you will get faster.","Keep your eyes on the screen, not on your hands.",
 "My robot friend can type faster than a cheetah runs.","We ate pizza on the roof and watched the stars.","Do you know why the ocean is salty?",
-"A good typist always returns to the home row.","The team won the match in the very last minute.","Pack my box with five dozen liquor jugs.",
+"A good typist always returns to the home row.","The team won the match in the very last minute.","Five boxing wizards jump quickly.",
 "Music makes homework feel a lot shorter.","Our class built a rocket out of paper and glue.","She found a tiny frog in her left shoe!",
 "Slow and steady fingers will win the race.","Can you hear the rain on the window tonight?","The secret to speed is a calm, steady rhythm.",
 "Jack quietly moved up front and seized the big ball of wax.","Every key has its own finger, so trust your hands.","The volcano on the island has been quiet for years.",
@@ -1244,7 +1244,7 @@ nl: [
 "Het geheim van snelheid is een rustig ritme.","Elke toets heeft een eigen vinger, dus vertrouw je handen.","De vulkaan op het eiland is al jaren stil.",
 "Ik denk dat mijn kat stiekem het hele huis bestuurt.","Typen zonder te kijken voelt als een superkracht.","Zebra's zigzaggen over de stoffige vlakte.",
 "Examens gaan beter als je goed slaapt.","Wauw, dat was snel en heel precies!","Felle lichten flikkeren boven de drukke stad.",
-"Geef nooit op, ook niet als de woorden lang worden.","Hij schopte de bal over het hek.","Waarom hebben pinguins nooit koude voeten?",
+"Geef nooit op, ook niet als de woorden lang worden.","Hij schopte de bal over het hek.","Waarom hebben pinguïns nooit koude voeten?",
 "Goed leren typen helpt je de rest van je leven.","Een rechte rug houdt je polsen en schouders blij.","Pas op, de hond van de buren springt over de haag.",
 "Vlakbij de zee bouwden we een kasteel van zand.","Morgen gaan we fietsen naar het park.","Typen is als fietsen: je leert het een keer en je vergeet het nooit."
 ],
@@ -1280,7 +1280,7 @@ it: [
    ========================================================================= */
 const I18N = {};
 I18N.en = {
-  "lang":"Language","chapter":"Chapter","and":"and","space":"space","you":"You","player":"Player","level":"Level","lv":"Lv","key":"Key",
+  "lang":"Language","chapter":"Chapter","and":"and","space":"space","you":"You","player":"You","level":"Level","lv":"Lv","key":"Key",
   "map":"Map","homeT":"Back to the map (Esc)","cancel":"Cancel","close":"Close","done":"Done","skip":"Skip","back":"Back","next":"Next","retry":"Retry",
   "on":"On","off":"Off","settings":"Settings","tour":"Tour","badges":"Badges","goal":"Today's goal","sk.h":"Streak","go":"GO!","letsGo":"Let's go!","rematch":"Rematch?",
   "days1":"{n} day","days":"{n} days",
@@ -1353,7 +1353,7 @@ I18N.en = {
   "ds.opens":"The daily sentence opens after chapter {c}: then you know enough letters for real sentences.","ds.lock":"Locked: pass chapter {c} first","ds.toast":"Today's sentence is done. A new one comes tomorrow!",
   /* race */
   "race.h":"🏁 Race Keebo","race.txt":"Pick Keebo's speed. Win to earn bonus XP. Keebo uses only the keys you have learned.","race.lvA":"Level for Match me",
-  "speeds":["Chill","Steady","Fast","Turbo","Insane"],"race.match":"Match me","race.title":"Race vs Keebo ({l}, {w} WPM)",
+  "speeds":["Chill","Steady","Fast","Turbo","Insane"],"race.match":"Match me","race.title":"Race Keebo ({l}, {w} WPM)",
   "race.botFirst":"Beep! I finished first. Finish your race anyway!","race.won":"You beat Keebo! 🏆","race.lost":"Keebo wins this time 🤖",
   "race.wonMsg":"Nooo! My circuits! You were faster. Try a faster level?","race.lostMsg":"I was faster this time. You typed {w} WPM. Rematch?",
   "race.pick":"Pick speed","race.ready":"Get ready… Fingers on the home row!",
@@ -1386,7 +1386,7 @@ I18N.en = {
   /* settings */
   "set.h":"⚙️ Settings","set.name":"Name","set.kb":"Keyboard","set.kbNote":"QWERTY and AZERTY each have their own chapter progress.",
   "set.lang":"Language","set.langNote":"Screens, Keebo and all typing texts.","set.help":"Keyboard help on screen",
-  "set.full":"Full","set.fullS":"labels + colors","set.blind":"Blind","set.blindS":"no letters","set.proS":"no keyboard",
+  "set.full":"Full","set.fullS":"labels + colours","set.blind":"Blind","set.blindS":"no letters","set.proS":"no keyboard",
   "set.hands":"Hands below the keyboard","set.handsOn":"show which finger","set.handsOff":"no finger hint",
   "set.slide":"Sliding text","set.slideOn":"one row, the text slides","set.slideOff":"rows of text",
   "set.frame":"Finger colour frame","set.frameOn":"screen border in the finger colour","set.frameOff":"no frame",
@@ -1394,8 +1394,8 @@ I18N.en = {
   "k.cont":"Continue: next chapter","k.game":"Open a game. The number is on the tile.","k.tour":"Tour of the screen","k.nextBack":"Next / back",
   "k.typing":"While you type","k.stop":"Stop and go back to the map","k.again":"Start the same run again","k.escRain":"<kbd>Esc</kbd> in Word Rain",
   "k.letGo":"Let go of the current word","k.result":"Result","k.main":"Main button (next or retry)","k.mEsc":"<kbd>M</kbd> or <kbd>Esc</kbd>",
-  "k.pop":"Pop-ups","k.pick":"Pick a choice in Race Keebo and Booster",
-  "set.gPlayer":"Player","set.gHelp":"Typing help","set.gSound":"Sounds","set.gGuide":"Help","set.gData":"Your data",
+  "k.pop":"Pop-ups","k.pick":"Choose in Race Keebo and Booster",
+  "set.gPlayer":"Profile","set.gHelp":"Typing help","set.gSound":"Sounds","set.gGuide":"Help","set.gData":"Your data",
   "set.backup":"Backup","set.export":"Copy backup code","set.import":"Restore from code","set.reset":"Reset all","set.restore":"Restore",
   "set.resetSure":"Click again to delete ALL progress","set.copied":"Backup code copied. Paste it in a note or email.","set.copyBox":"Copy the code in the box (Ctrl+C).",
   "set.pastePh":"Paste your backup code here","set.restored":"Progress restored!","set.badCode":"That code does not work. Check that you copied all of it.",
@@ -1407,54 +1407,54 @@ I18N.en = {
   "lay.warn":"⌨️ Your keyboard looks like <b>{g}</b>, but the app is set to {a}.","lay.later":"Not now","lay.fix":"Switch"
 };
 I18N.nl = {
-  "lang":"Taal","chapter":"Hoofdstuk","and":"en","space":"spatie","you":"Jij","player":"Speler","level":"Level","lv":"Lv","key":"Toets",
+  "lang":"Taal","chapter":"Hoofdstuk","and":"en","space":"spatie","you":"Jij","player":"Jij","level":"Niveau","lv":"Niv.","key":"Toets",
   "map":"Kaart","homeT":"Terug naar de kaart (Esc)","cancel":"Annuleren","close":"Sluiten","done":"Klaar","skip":"Overslaan","back":"Terug","next":"Volgende","retry":"Opnieuw",
   "on":"Aan","off":"Uit","settings":"Instellingen","tour":"Rondleiding","badges":"Badges","goal":"Doel van vandaag","sk.h":"Reeks","go":"START!","letsGo":"Daar gaan we!","rematch":"Revanche?",
   "days1":"{n} dag","days":"{n} dagen",
   "fingers":["linkerpink","linkerringvinger","linkermiddelvinger","linkerwijsvinger","rechterwijsvinger","rechtermiddelvinger","rechterringvinger","rechterpink","duim"],
   "key.tab":"Tab","key.caps":"Caps","key.shift":"Shift","key.enter":"Enter","key.esc":"Esc","f.space":"Spatie: duim","f.shiftL":" + Shift met je linkerpink","f.shiftR":" + Shift met je rechterpink",
-  "lines.cheer":["Vlot! 😎","Mooi ritme!","Ogen op het scherm. Je kunt dit. 👀","Je bent on fire! 🔥","Biep boep, dat is snel!","Goede flow, ga zo door!","Je vingers kennen de weg nu."],
+  "lines.cheer":["Vlot! 😎","Mooi ritme!","Ogen op het scherm. Je kunt dit. 👀","Je bent niet te stoppen! 🔥","Biep boep, dat is snel!","Mooi tempo, ga zo door!","Je vingers kennen de weg nu."],
   "lines.oops":["Rustig… eerst juist, dan snel.","Voel de bultjes op F en J en zet je handen terug.","Traag is vlot, en vlot is snel.","Adem in. Kijk naar het scherm, niet naar je handen.","Welke vinger hoort bij die toets? Kijk naar de kleur."],
-  "lines.hello":["Hoi {n}! Klaar om je vingers te trainen?","Welkom terug, {n}! 10 minuten vandaag?","Hey {n}! Elke toets maakt je sneller.","Fijn je te zien, {n}! Versla je score van gisteren."],
+  "lines.hello":["Hoi {n}! Klaar om je vingers te trainen?","Welkom terug, {n}! 10 minuten vandaag?","Hé {n}! Elke toets maakt je sneller.","Fijn je te zien, {n}! Versla je score van gisteren."],
   "ob.hi":"Hoi! Ik ben <b>Keebo</b>, je typcoach. Ik leer je typen met tien vingers, zonder te kijken. Eerst een paar vragen.",
   "ob.name":"Hoe heet je?","ob.namePh":"Je naam","ob.kb":"Welk toetsenbord heb je?","ob.kbHint":"Kijk naar de eerste letters op de bovenste rij.",
   "ob.detect":"Ik denk dat je {g} hebt. Pas het aan als ik me vergis.","ob.go":"Daar gaan we! →","kb.us":"VS","kb.usSub":"QWERTY, ook NL","kb.uk":"Brits","kb.it":"Italiaans","kb.be":"Belgisch","kb.fr":"Frans","kb.name":"{k} {f}",
   "h.streakT":"Reeks: dagen na elkaar met je doel gehaald","h.tourT":"Rondleiding (?)","h.tourA":"Start de rondleiding","h.week":"Reeks: laatste 7 dagen",
-  "h.wsave":"Haal het doel van vandaag om je reeks te redden","h.toNext":"nog {x} XP tot het volgende level",
-  "tile.letters":"Letters","tile.review":"Herhaling","kpi.tileW":"Je beste run: snelheid in woorden per minuut","kpi.tileA":"Je beste run: juist getypte toetsen","kpi.timeRun":"Tijd van deze run","kpi.wpmBest":"Beste snelheid in één run, in woorden per minuut","kpi.wpmNow":"Snelheid nu, in woorden per minuut","kpi.wpmRun":"Snelheid in deze run, in woorden per minuut","kpi.accAvg":"Juist getypte toetsen: gemiddelde van je laatste 10 runs","kpi.accRun":"Juist getypte toetsen in deze run","kpi.starsAll":"Alle sterren die je in de hoofdstukken haalde","kpi.starsRun":"Sterren: 90% precisie = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.starsCh":"Sterren voor dit hoofdstuk: 90% = 1, 96% = 2, 98% en de doelsnelheid = 3",
+  "h.wsave":"Haal het doel van vandaag om je reeks te redden","h.toNext":"nog {x} XP tot het volgende niveau",
+  "tile.letters":"Letters","tile.review":"Herhaling","kpi.tileW":"Je beste ronde: snelheid in woorden per minuut","kpi.tileA":"Je beste ronde: precisie (juist getypte toetsen)","kpi.timeRun":"Tijd van deze ronde","kpi.wpmBest":"Beste snelheid in één ronde, in woorden per minuut","kpi.wpmNow":"Snelheid nu, in woorden per minuut","kpi.wpmRun":"Snelheid in deze ronde, in woorden per minuut","kpi.accAvg":"Precisie: gemiddelde van je laatste 10 rondes","kpi.accRun":"Precisie in deze ronde","kpi.starsAll":"Alle sterren die je in de hoofdstukken haalde","kpi.starsRun":"Sterren: 90% precisie = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.starsCh":"Sterren voor dit hoofdstuk: 90% = 1, 96% = 2, 98% en de doelsnelheid = 3",
   "st.best":"Beste WPM","st.acc":"Precisie","st.stars":"Sterren",
   "m.warm":"Dagelijkse opwarming","m.warmS":"1\u00a0minuut · makkelijke\u00a0woorden · geen\u00a0score","m.daily":"Zin van de dag","m.dailyS":"Elke dag een nieuwe zin",
   "m.cont":"Verder","m.race":"Race tegen Keebo","m.raceS":"Versla de robot in een typrace","m.rain":"Woordenregen","m.rainS":"Stop de meteoren voor ze landen",
   "m.mar":"Woordmarathon","m.marS":"Typ de ladder in je eigen tempo. Blijf Keebo voor","m.marRec":"blijf Keebo voor",
   "m.smart":"Slim oefenen","m.smartS":"Train je zwakste toetsen","m.custom":"Eigen letters","m.customS":"Kies de toetsen die je wilt oefenen","m.customLast":"Laatst: {k} · kies je toetsen",
   "m.boost":"Booster","m.boostN1":"{n} hoofdstuk kan meer sterren krijgen","m.boostN":"{n} hoofdstukken kunnen meer sterren krijgen","m.boostAll":"Alle hoofdstukken hebben ★★★ 🎉","m.boostLock":"Op slot: haal eerst 1 ster op een hoofdstuk",
-  "lock.ch1":"Op slot: haal eerst hoofdstuk 1","lock.bottom":"Op slot: werk eerst de onderste rij af","map.target":"doel: {a}% nauwkeurig",
+  "lock.ch1":"Op slot: haal eerst hoofdstuk 1","lock.bottom":"Op slot: werk eerst de onderste rij af","map.target":"doel: {a}% precisie",
   "hi.warm":"Hoi {n}! Begin de dag met 1 minuut opwarmen? ☀️","hi.daily":"De zin van vandaag is klaar, {n}. Eén poging telt! 📜",
   "hi.goal":"Doel gehaald, {n}! 🌙 Tot morgen. De spellen blijven open, nieuwe hoofdstukken wachten tot morgen.","dw.h":"Hoi {n}!","dw.warm":"Klaar om op te warmen? Eén minuut makkelijke woorden maakt je vingers los. Daarna gaan alle spellen open.","dw.ch1":"Klaar voor hoofdstuk 1? Zet je vingers op F en J, en we gaan.","dw.go":"Opwarmen","dw.goCh1":"Start hoofdstuk 1","dw.skip":"Overslaan","soft.cont":"🌙 Morgen open","soft.toast":"Nieuwe hoofdstukken gaan morgen open. Speel een hoofdstuk opnieuw of speel een spel!","soft.xp":"XP · 25%","hi.quiet":"Het is laat, {n}! 🌙 Stille uren tot 5:00: geen XP, geen sterren. Tijd om te slapen?","qh.say":"Het is laat{name}. 🌙 Slaap maakt je vingers sneller. Nu geen XP of sterren. Tot morgen!","qh.xp":"XP · 🌙 stil","qh.toast":"Stille uren (23:00 tot 5:00): geen XP, sterren of doeltijd. Slaap lekker! 🌙","qh.lock":"Stille uren: nieuwe hoofdstukken gaan weer open na 5:00. 🌙","qh.cont":"🌙 Open na 5:00","set.goalToast":"Het doel van vandaag is gehaald. Nieuwe hoofdstukken wachten tot morgen.","hi.frozen":"Welkom terug, {n}! Haal het doel van vandaag om je reeks te redden. ❄️",
   "hi.broken":"Welkom terug, {n}! Start vandaag een nieuwe reeks. 🔥",
   "sk.risk":"in gevaar","sk.wd":["Z","M","D","W","D","V","Z"],"sk.tip":{goal:"Doel gehaald",saved:"Bevroren, dan gered",frozen:"Bevroren",miss:"Gemist",today:"Vandaag"},
-  "sk.ready":"❄ Bevriezing klaar","sk.back":"❄ Bevriezing terug over {d}",
+  "sk.ready":"❄ IJsjoker klaar","sk.back":"❄ IJsjoker terug over {d}",
   "rules.h":"Keebo's gouden regels","rules.tap":"Tik op een regel om te zien waarom","rules.prev":"Vorige regel","rules.next":"Volgende regel","rules.more":"Toon meer",
   "rules.all":"Alle","rules.allT":"Toon alle regels","rules.smaller":"Kleiner maken","rules.rule":"Regel",
   "t.blindT":"Kies hoeveel van het toetsenbord je ziet","t.blind":["👀 Toetsen: aan","🙈 Toetsen: blind","😎 Toetsen: weg"],"t.caps":"⚠️ Caps Lock staat AAN. Zet hem uit.",
   "t.ladderA":"Woordladder","t.lightsA":"Startlichten",
   "intro.first":"Leg je wijsvingers op de bultjes van <b>F</b> en <b>J</b>. De andere vingers liggen ernaast. Duimen op de spatie. {keys}.",
-  "intro.new":"Nieuwe toetsen: {keys}. Strek, druk en ga terug naar huis.",
+  "intro.new":"Nieuwe toetsen: {keys}. Strek je vinger, druk en ga terug naar huis.",
   "intro*words":"Echte woorden met de toetsen die je kent. Niet naar beneden kijken!","intro*review":"Herhaling! Alle toetsen die je kent, door elkaar. Hou je ogen op het scherm.","intro*shift":"Hoofdletters! Hou Shift in met de pink van de ANDERE hand en druk dan de letter.",
   "intro*sentences":"Volledige zinnen. Hou een rustig, vast ritme.","intro*numbers":"Cijfers en woorden. Strek naar boven en kom terug naar de thuisrij.",
   "intro*speed":"Snelheidssprint! De meest gebruikte woorden. Blijf ontspannen.","intro*boss":"EINDBAAS. Een lange tekst. Eerst juist, dan snel. Succes!",
-  "r.acc":"Nauwkeurigheid","r.time":"Tijd","r.retry":"↻ Opnieuw","r.next":"Volgende →",
+  "r.acc":"Precisie","r.time":"Tijd","r.retry":"↻ Opnieuw","r.next":"Volgende →",
   "r.accRec":"🎯 Nieuw precisierecord voor dit hoofdstuk!","r.tricky":"Lastige toetsen:","r.typed":"Jouw tekst","r.noMiss":"Geen fouten. Wauw! 💎",
   "les.s3":"PERFECT! Drie sterren! Je bent een typmachine! 🤖💜","les.s2":"Goed gedaan! Twee sterren. Ga je voor drie?",
-  "les.s1":"Hoofdstuk gehaald! Rustig en juist wint. Mik op {a}%.","les.s0":"Bijna! Haal 90% nauwkeurigheid om door te gaan. Ga trager en typ precies.",
+  "les.s1":"Hoofdstuk gehaald! Rustig en juist wint. Mik op {a}%.","les.s0":"Bijna! Haal 90% precisie om door te gaan. Ga trager en typ precies.",
   "les.next":"Volgend hoofdstuk →","les.blindTip":"Tip: probeer de blinde modus in Instellingen!",
   "goal.done":"🎯 Doel gehaald, tot morgen!<small>10 minuten geoefend vandaag. De spellen blijven open, met minder XP. Nieuwe hoofdstukken gaan morgen open.</small>","goal.say":"Dagdoel gehaald{name}! 🎉 Morgen weer?",
-  "lvl.up":"Level omhoog!","lvl.newTitle":"Nieuwe titel: {t}","lvl.toNext":"nog {x} XP tot level {l}","lvl.sayTitle":"Level {l}! Je bent nu een <b>{t}</b>! 🤖💃","lvl.say":"Level {l}! Ga zo door! 🚀",
+  "lvl.up":"Niveau omhoog!","lvl.newTitle":"Nieuwe titel: {t}","lvl.toNext":"nog {x} XP tot niveau {l}","lvl.sayTitle":"Niveau {l}! Je bent nu een <b>{t}</b>! 🤖💃","lvl.say":"Niveau {l}! Ga zo door! 🚀",
   "train.ok":"Goed getraind. Eerst juist, dan snel.",
   "smart.good":"Je zwakke toetsen worden sterker! 💪","smart.ok":"Goed getraind. Doe dit nog een paar keer.","smart.say":"Ik koos je lastigste toetsen: {keys}. Traag en precies!",
-  "bl.txt":"Kies een hoofdstuk: makkelijk, gemiddeld of moeilijk. Een heel goede run geeft er één ster bij.",
-  "b.easy":"Makkelijk","b.mid":"Gemiddeld","b.hard":"Moeilijk","b.goal":"{a}% nauwkeurigheid en {w} WPM","b.goalAcc":"{a}% nauwkeurigheid","b.allDone":"Al je hoofdstukken hebben ★★★. Wauw! 🎉","b.first":"Haal eerst 1 ster op een hoofdstuk.",
-  "b.nextStar":"Volgende ster:","b.focus":"Focustoetsen: {keys}.","b.say":"Boost naar {s}! Je hebt {g} nodig.","b.up":"BOOST! {c} heeft nu {s}! 🚀","b.close":"Bijna! Probeer nog eens.",
+  "bl.txt":"Kies een hoofdstuk: makkelijk, gemiddeld of moeilijk. Een heel goede ronde geeft er één ster bij.",
+  "b.easy":"Makkelijk","b.mid":"Gemiddeld","b.hard":"Moeilijk","b.goal":"{a}% precisie en {w} WPM","b.goalAcc":"{a}% precisie","b.allDone":"Al je hoofdstukken hebben ★★★. Wauw! 🎉","b.first":"Haal eerst 1 ster op een hoofdstuk.",
+  "b.nextStar":"Volgende ster:","b.focus":"Oefentoetsen: {keys}.","b.say":"Boost naar {s}! Je hebt {g} nodig.","b.up":"BOOST! {c} heeft nu {s}! 🚀","b.close":"Bijna! Probeer nog eens.",
   "b.complete":"{c} is klaar: ★★★","b.for":"Voor","b.again":"Boost een hoofdstuk",
   "cl.h":"🔤 Eigen letters","cl.txt":"Klik op de toetsen die je wilt oefenen, of druk ze in op je toetsenbord. Je krijgt echte woorden met alleen deze letters.",
   "cl.home":"Thuisrij","cl.learned":"Geleerde toetsen","cl.clear":"Wissen","cl.go":"Start ▶","cl.pick1":"Kies minstens 1 toets.",
@@ -1463,18 +1463,18 @@ I18N.nl = {
   "cl.few":"Weinig echte woorden met deze letters, dus ik voegde lettergroepjes toe.","cl.eyes":"Ogen op het scherm!",
   "wu.doneToday":"Klaar vandaag ✓ · morgen weer open","wu.done":"Opwarming klaar ☀️","wu.msg":"Je vingers zijn warm. Klaar voor het echte werk!",
   "wu.say":"Opwarmen. Makkelijke woorden, geen score. Zoek F en J, en typ in een rustig tempo.","wu.opens":"De opwarming gaat open na hoofdstuk 1.","wu.toast":"Opwarming klaar voor vandaag. Morgen kan het weer!","wu.left":"nog {t}",
-  "ds.doneToday":"Klaar vandaag ✓ · {a}% · {w} WPM · morgen weer","ds.practice":"oefening","ds.pMsg":"Oefenrun. Alleen de eerste run van de dag telt.",
+  "ds.doneToday":"Klaar vandaag ✓ · {a}% · {w} WPM · morgen weer","ds.practice":"oefening","ds.pMsg":"Oefenronde. Alleen de eerste ronde van de dag telt.",
   "ds.flawless":"Foutloze zin! 💎 Kom morgen terug voor een nieuwe.","ds.record":"Nieuw dagrecord: {a}% bij {w} WPM! 🏆 Morgen wacht een nieuwe zin.",
   "ds.done":"De zin van vandaag is klaar. Morgen wacht een nieuwe!","ds.title":"Zin van de dag klaar 📜","ds.best":"Je record: {a}% precisie bij {w} WPM.",
-  "ds.pSay":"Oefenrun. Je score van vandaag verandert niet.","ds.say":"Eén zin, één poging die telt. Rustig en precies!",
+  "ds.pSay":"Oefenronde. Je score van vandaag verandert niet.","ds.say":"Eén zin, één poging die telt. Rustig en precies!",
   "ds.opens":"De zin van de dag gaat open na hoofdstuk {c}: dan ken je genoeg letters voor echte zinnen.","ds.lock":"Op slot: haal eerst hoofdstuk {c}","ds.toast":"De zin van vandaag is klaar. Morgen komt er een nieuwe!",
-  "race.h":"🏁 Race tegen Keebo","race.txt":"Kies de snelheid van Keebo. Win voor bonus-XP. Keebo gebruikt alleen de toetsen die jij al kent.","race.lvA":"Level voor Zoals ik",
-  "speeds":["Relax","Rustig","Snel","Turbo","Waanzinnig"],"race.match":"Zoals ik","race.title":"Race tegen Keebo ({l}, {w} WPM)",
+  "race.h":"🏁 Race tegen Keebo","race.txt":"Kies de snelheid van Keebo. Win voor bonus-XP. Keebo gebruikt alleen de toetsen die jij al kent.","race.lvA":"Niveau voor Zoals ik",
+  "speeds":["Kalm","Rustig","Snel","Turbo","Waanzinnig"],"race.match":"Zoals ik","race.title":"Race tegen Keebo ({l}, {w} WPM)",
   "race.botFirst":"Biep! Ik ben eerst klaar. Maak je race toch af!","race.won":"Je hebt Keebo verslagen! 🏆","race.lost":"Keebo wint deze keer 🤖",
-  "race.wonMsg":"Neeee! Mijn circuits! Jij was sneller. Probeer een sneller level?","race.lostMsg":"Ik was sneller deze keer. Jij typte {w} WPM. Revanche?",
+  "race.wonMsg":"Neeee! Mijn circuits! Jij was sneller. Probeer een sneller niveau?","race.lostMsg":"Ik was sneller deze keer. Jij typte {w} WPM. Revanche?",
   "race.pick":"Kies snelheid","race.ready":"Klaar… Vingers op de thuisrij!",
-  "lv.txt":"Fun is relaxter. Normaal is het spel zoals je het kent. Superuitdaging is moeilijker.",
-  "lv.fun":"Fun","lv.normal":"Normaal","lv.challenge":"Superuitdaging","lv.keeboStart":"Keebo start aan {w} WPM",
+  "lv.txt":"Ontspannend is rustiger. Normaal is het spel zoals je het kent. Superuitdaging is moeilijker.",
+  "lv.fun":"Ontspannend","lv.normal":"Normaal","lv.challenge":"Superuitdaging","lv.keeboStart":"Keebo start aan {w} WPM",
   "lv.metNormal":"Meteoren op normale snelheid","lv.metSlower":"Meteoren {p}% trager","lv.metFaster":"Meteoren {p}% sneller",
   "rec.of":"Record: {b} van {n}","rec.pts":"Record: {b}","rec.none":"Nog geen record","rec.new":"Nieuw record! 🏆",
   "ll.h":"🏃 Woordmarathon is op slot","ll.txt":"Leer eerst alle letters. Haal minstens 1 ster op elk hoofdstuk tot het einde van de onderste rij. Je hebt er nog {n} nodig:",
@@ -1487,14 +1487,14 @@ I18N.nl = {
   "lw.sayPassed":"Biep! Ik haalde je in!",
   "m.lingo":"Lingo","lg.sz5":"Woorden van 5 letters","lg.sz56":"Woorden van 5 of 6 letters","lg.sz68":"Woorden van 6 tot 8 letters","m.lingoS":"Raad het woord, de eerste letter krijg je","m.lingoRec":"Record: {n} woorden","m.lingoRec1":"Record: {n} woord",
   "lg.lock":"Op slot: haal eerst hoofdstuk {c}","lg.opens":"Lingo gaat open na hoofdstuk {c}: dan ken je genoeg letters voor woorden van 5 letters.",
-  "lg.go":"Typ een woord van {n} letters. <b>Enter</b> = controleren.","lg.short":"Typ {n} letters en druk dan op <b>Enter</b>.","lg.next":"Nog {n} beurten","lg.tip":"💡 Tip: letter {i} is een <b>{c}</b>",
+  "lg.go":"Typ een woord van {n} letters. <b>Enter</b> = controleren.","lg.short":"Typ {n} letters en druk dan op <b>Enter</b>.","lg.next":"Beurten over: {n}","lg.tip":"💡 Tip: letter {i} is een <b>{c}</b>",
   "lg.win":"Ja! {w} in {n} beurten 🎉","lg.wow":"In één keer! {w} 🤩","lg.miss":"Het woord was {w}. Je verliest 1 leven.",
   "lg.txt":"<b>{n}</b> woorden geraden · +{x} XP","lg.txt1":"<b>{n}</b> woord geraden · +{x} XP","lg.best":"Je record: {b} woorden.","lg.best1":"Je record: {b} woord.","kpi.wuT":"Tijd over in de opwarming","kpi.bar":"Jouw score","rain.livesT":"Levens: een meteoor die landt kost er één","rain.scoreT":"Score van dit spel","rain.bestT":"Jouw record","lg.livesT":"Levens: een woord dat je niet vindt kost er één","lg.wordsT":"Woorden geraden","lg.recT":"Record","lg.gridA":"Lingo-rooster",
   "lg.hint":"Groen = juiste plaats · Gele cirkel = in het woord, andere plaats · Grijs = niet in het woord. <b>Backspace</b> = wissen · <b>Esc</b> = stoppen",
-  "rain.hint":"Typ een woord om het te vernietigen. Hou je vingers op de thuisrij. <b>Esc</b> = laat het huidige woord los.","rain.again":"Nog eens","rain.over":"Game over",
+  "rain.hint":"Typ een woord om het te vernietigen. Hou je vingers op de thuisrij. <b>Esc</b> = laat het huidige woord los.","rain.again":"Nog eens","rain.over":"Spel voorbij",
   "rain.txt":"Score <b>{s}</b> · {k} meteoren gestopt · +{x} XP","rain.goal":"🎯 Dagdoel gehaald! 10 minuten vandaag.",
   "bc.unlocked":"Badge verdiend:","bc.done":"Gehaald! ✅","bc.notYet":"Nog niet","bc.of":"{c} van {g} {u}","bc.earned":"Verdiend op {d}","bc.notEarned":"Nog niet verdiend. Jij kunt het!",
-  "u.star":"ster","u.stars":"sterren","u.run":"run","u.WPM":"WPM","u.race":"race","u.races":"races","u.days":"dagen","u.points":"punten","u.win":"overwinning","u.chapters":"hoofdstukken","u.warmups":"opwarmingen","u.sentences":"zinnen",
+  "u.star":"ster","u.stars":"sterren","u.run":"ronde","u.WPM":"WPM","u.race":"race","u.races":"races","u.days":"dagen","u.points":"punten","u.win":"overwinning","u.chapters":"hoofdstukken","u.warmups":"opwarmingen","u.sentences":"zinnen",
   "set.h":"⚙️ Instellingen","set.name":"Naam","set.kb":"Toetsenbord","set.kbNote":"QWERTY en AZERTY hebben elk hun eigen voortgang.",
   "set.lang":"Taal","set.langNote":"Schermen, Keebo en alle typteksten.","set.help":"Hulp van het toetsenbord op het scherm",
   "set.full":"Volledig","set.fullS":"letters + kleuren","set.blind":"Blind","set.blindS":"geen letters","set.proS":"geen toetsenbord",
@@ -1503,10 +1503,10 @@ I18N.nl = {
   "set.frame":"Vingerkleur-rand","set.frameOn":"schermrand in de vingerkleur","set.frameOff":"geen rand",
   "set.sound":"Geluid","set.clicks":"Klikgeluid","set.clicksOn":"zachte tik op knoppen","set.keys":"Sneltoetsen",
   "k.cont":"Verder: volgend hoofdstuk","k.game":"Open een spel. Het nummer staat op de tegel.","k.tour":"Rondleiding door het scherm","k.nextBack":"Volgende / terug",
-  "k.typing":"Tijdens het typen","k.stop":"Stop en ga terug naar de kaart","k.again":"Start dezelfde run opnieuw","k.escRain":"<kbd>Esc</kbd> in Woordenregen",
+  "k.typing":"Tijdens het typen","k.stop":"Stop en ga terug naar de kaart","k.again":"Start dezelfde ronde opnieuw","k.escRain":"<kbd>Esc</kbd> in Woordenregen",
   "k.letGo":"Laat het huidige woord los","k.result":"Resultaat","k.main":"Hoofdknop (volgende of opnieuw)","k.mEsc":"<kbd>M</kbd> of <kbd>Esc</kbd>",
   "k.pop":"Pop-ups","k.pick":"Kies in Race tegen Keebo en Booster",
-  "set.gPlayer":"Speler","set.gHelp":"Typhulp","set.gSound":"Geluid","set.gGuide":"Hulp","set.gData":"Je gegevens",
+  "set.gPlayer":"Profiel","set.gHelp":"Typhulp","set.gSound":"Geluid","set.gGuide":"Hulp","set.gData":"Je gegevens",
   "set.backup":"Back-up","set.export":"Kopieer back-upcode","set.import":"Herstel met code","set.reset":"Alles wissen","set.restore":"Herstel",
   "set.resetSure":"Klik nog eens om ALLE voortgang te wissen","set.copied":"Back-upcode gekopieerd. Plak hem in een notitie of mail.","set.copyBox":"Kopieer de code in het vak (Ctrl+C).",
   "set.pastePh":"Plak hier je back-upcode","set.restored":"Voortgang hersteld!","set.badCode":"Die code werkt niet. Kijk of je alles gekopieerd hebt.",
@@ -1518,9 +1518,9 @@ I18N.nl = {
   "titles":["Toetsbeginner","Thuisrijverkenner","Vingerninja","Toetsenridder","Ritmerijder","Snelheidssurfer","Typtitaan","Toetsenbordlegende"],
   "badgeText":{pilot:["Boosterpiloot","Verhoog 5 hoofdstukken met één ster met Booster"],early:["Vroege vogel","Doe 7 dagelijkse opwarmingen"],scroll:["Zinnenverzamelaar","Typ 10 zinnen van de dag"],s30:["IJzeren reeks","Reeks van 30 dagen"],first:["Eerste stappen","Haal je eerste hoofdstuk"],home:["Thuisrijheld","Werk de thuisrij af"],top:["Bovenrijklimmer","Werk de bovenste rij af"],
     bottom:["Onderrijduiker","Werk de onderste rij af"],caps:["Shiftmeester","Werk Hoofdletters & zinnen af"],nums:["Cijferkraker","Werk Cijfers af"],
-    boss:["Eindbaasverslaander","Werk het Snelheidslab af"],perfect:["Foutloos","100% nauwkeurigheid in een volledige run"],blind:["Niet spieken","95%+ nauwkeurigheid in de blinde modus"],
+    boss:["Eindbaasverslaander","Werk het Snelheidslab af"],perfect:["Foutloos","100% precisie in een volledige ronde"],blind:["Niet spieken","95%+ precisie in de blinde modus"],
     w20:["20 WPM","Typ 20 WPM (95%+ precisie)"],w30:["30 WPM","Typ 30 WPM (95%+ precisie)"],w40:["40 WPM","Typ 40 WPM (95%+ precisie)"],w60:["60 WPM","Typ 60 WPM (95%+ precisie)"],
-    bot1:["Robotklopper","Win een race tegen Keebo"],bot10:["Robotbaas","Win 10 races"],s3:["On fire","Reeks van 3 dagen"],s7:["Niet te stoppen","Reeks van 7 dagen"],
+    bot1:["Robotklopper","Win een race tegen Keebo"],bot10:["Robotbaas","Win 10 races"],s3:["Lekker bezig","Reeks van 3 dagen"],s7:["Niet te stoppen","Reeks van 7 dagen"],
     rain:["Meteorenschild","Scoor 500 in Woordenregen"],ladder:["Woordlegende","Win Woordmarathon"],stars30:["Sterrenverzamelaar","Verzamel 30 sterren"]},
   "rules":[["Zit recht. Voeten plat. Polsen zweven, niet steunen.","Zo blijven je handen langer fris en snel."],
     ["Zoek de bultjes op F en J met je wijsvingers.","Je vingers vinden de thuisrij zonder te kijken."],
@@ -1529,11 +1529,11 @@ I18N.nl = {
     ["Eerst juist. Snelheid komt vanzelf.","Een fout kost meer tijd dan een trage toets."],
     ["Elke dag 10–15 minuten is beter dan 2 uur één keer per week.","Je hersenen leren terwijl je slaapt."]],
   "tourSteps":[["Hoi, ik ben Keebo! 🤖","Je typcoach. Ik geef je een rondleiding. Het duurt 30 seconden."],
-    ["Dit ben jij 🧑‍🚀","Je level, je dagdoel en je snelheid. We zoomen in."],
-    ["XP = kracht ⚡","Elke goede toets geeft XP. Vul de balk en ga een level omhoog."],
+    ["Dit ben jij 🧑‍🚀","Je niveau, je dagdoel en je snelheid. We zoomen in."],
+    ["XP = kracht ⚡","Elke goede toets geeft XP. Vul de balk en ga een niveau omhoog."],
     ["10 minuten per dag 🎯","Vul elke dag de groene balk. Kleine stapjes, grote snelheid."],
-    ["Eerst nauwkeurig 🎯","🎯 toont hoeveel toetsen je juist typt. Mik op 96%. Snelheid (WPM) komt vanzelf."],
-    ["Spellen 🎮","Race tegen Keebo, stop meteoren, klim de woordladder op. 🔒 gaat later open."],
+    ["Eerst precisie 🎯","🎯 toont hoeveel toetsen je juist typt. Mik op 96%. Snelheid (WPM) komt vanzelf."],
+    ["Spellen 🎮","Race tegen Keebo, stop meteoren, loop de woordmarathon, raad woorden in Lingo. 🔒 gaat later open."],
     ["Badges 🏅","Verzamel ze allemaal. Tik op een badge om te zien hoe je hem wint."],
     ["Instellingen ⚙️","Geluid, toetsenbord, taal, sneltoetsen. Maak Typoo van jou."],
     ["Verdwaald? Tik op ❓","Dan start deze rondleiding opnieuw. Of druk op ? op je toetsenbord."],
@@ -1547,87 +1547,87 @@ I18N.nl = {
     "On AZERTY, numbers need Shift!":"Op AZERTY heb je Shift nodig voor cijfers!","Relax. Find a steady rhythm.":"Ontspan. Zoek een vast ritme.",
     "Home row words":"Woorden op de thuisrij","Home row review":"Herhaling thuisrij","Review":"Herhaling","Top row words":"Woorden op de bovenste rij","All letters":"Alle letters",
     "Capitals":"Hoofdletters","First sentences":"Eerste zinnen","More sentences":"Meer zinnen","Numbers 1 to 5":"Cijfers 1 tot 5","Numbers 6 to 0":"Cijfers 6 tot 0",
-    "Numbers and words":"Cijfers en woorden","Top words sprint":"Sprint met topwoorden","Flow":"Flow","Boss level":"Eindbaas"}
+    "Numbers and words":"Cijfers en woorden","Top words sprint":"Sprint met topwoorden","Flow":"Vloeiend typen","Boss level":"Eindbaas"}
 };
 I18N.fr = {
-  "lang":"Langue","chapter":"Chapitre","and":"et","space":"espace","you":"Toi","player":"Joueur","level":"Niveau","lv":"Niv.","key":"Touche",
+  "lang":"Langue","chapter":"Chapitre","and":"et","space":"espace","you":"Toi","player":"Toi","level":"Niveau","lv":"Niv.","key":"Touche",
   "map":"Carte","homeT":"Retour à la carte (Esc)","cancel":"Annuler","close":"Fermer","done":"OK","skip":"Passer","back":"Retour","next":"Suivant","retry":"Recommencer",
-  "on":"Oui","off":"Non","settings":"Réglages","tour":"Visite","badges":"Badges","goal":"Objectif du jour","sk.h":"Série","go":"PARTEZ !","letsGo":"C'est parti !","rematch":"Revanche ?",
+  "on":"Activé","off":"Désactivé","settings":"Réglages","tour":"Visite","badges":"Badges","goal":"Objectif du jour","sk.h":"Série","go":"PARTEZ !","letsGo":"C'est parti !","rematch":"Revanche ?",
   "days1":"{n} jour","days":"{n} jours",
   "fingers":["auriculaire gauche","annulaire gauche","majeur gauche","index gauche","index droit","majeur droit","annulaire droit","auriculaire droit","pouce"],
   "key.tab":"Tab","key.caps":"Verr. Maj","key.shift":"Maj","key.enter":"Entrée","key.esc":"Échap","f.space":"Espace : pouce","f.shiftL":" + Maj avec ton auriculaire gauche","f.shiftR":" + Maj avec ton auriculaire droit",
-  "lines.cheer":["Fluide ! 😎","Joli rythme !","Les yeux sur l'écran. Tu gères. 👀","Tu es en feu ! 🔥","Bip boup, c'est rapide !","Super flow, continue !","Tes doigts connaissent le chemin."],
+  "lines.cheer":["Fluide ! 😎","Joli rythme !","Les yeux sur l'écran. Tu gères. 👀","Tu assures ! 🔥","Bip boup, c'est rapide !","Super rythme, continue !","Tes doigts connaissent le chemin."],
   "lines.oops":["Doucement… d'abord juste, la vitesse viendra.","Sens les petites bosses sur F et J et replace tes mains.","Lent, c'est fluide. Fluide, c'est rapide.","Respire. Regarde l'écran, pas tes mains.","Quel doigt pour cette touche ? Regarde la couleur."],
-  "lines.hello":["Salut {n} ! Prêt à entraîner tes doigts ?","Re-bonjour, {n} ! 10 minutes aujourd'hui ?","Hé {n} ! Chaque touche te rend plus rapide.","Content de te voir, {n} ! On bat le score d'hier ?"],
+  "lines.hello":["Salut {n} ! On entraîne tes doigts ?","Re-bonjour, {n} ! 10 minutes aujourd'hui ?","Hé {n} ! Chaque touche te rend plus rapide.","Content de te voir, {n} ! On bat le score d'hier ?"],
   "ob.hi":"Salut ! Je suis <b>Keebo</b>, ton coach de frappe. Je vais t'apprendre à taper avec tes dix doigts, sans regarder. D'abord, quelques questions.",
   "ob.name":"Comment tu t'appelles ?","ob.namePh":"Ton prénom","ob.kb":"Quel clavier as-tu ?","ob.kbHint":"Regarde les premières lettres de la rangée du haut.",
   "ob.detect":"Je pense que tu as un {g}. Change-le si je me trompe.","ob.go":"C'est parti ! →","kb.us":"américain","kb.usSub":"QWERTY, aussi NL","kb.uk":"britannique","kb.it":"italien","kb.be":"belge","kb.fr":"français","kb.name":"{f} {k}",
   "h.streakT":"Série : jours d'affilée avec l'objectif atteint","h.tourT":"Visite (?)","h.tourA":"Lancer la visite","h.week":"Série : 7 derniers jours",
   "h.wsave":"Atteins l'objectif du jour pour sauver ta série","h.toNext":"encore {x} XP jusqu'au niveau suivant",
   "tile.letters":"Lettres","tile.review":"Révision","kpi.tileW":"Ta meilleure partie : vitesse en mots par minute","kpi.tileA":"Ta meilleure partie : touches justes","kpi.timeRun":"Temps de cette partie","kpi.wpmBest":"Meilleure vitesse en une partie, en mots par minute","kpi.wpmNow":"Vitesse actuelle, en mots par minute","kpi.wpmRun":"Vitesse de cette partie, en mots par minute","kpi.accAvg":"Touches justes : moyenne de tes 10 dernières parties","kpi.accRun":"Touches justes dans cette partie","kpi.starsAll":"Toutes les étoiles gagnées dans les chapitres","kpi.starsRun":"Étoiles : 90 % de précision = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.starsCh":"Étoiles de ce chapitre : 90 % = 1, 96 % = 2, 98 % et la vitesse cible = 3",
-  "st.best":"Meilleur WPM","st.acc":"Précision","st.stars":"Étoiles",
+  "st.best":"Meilleur MPM","st.acc":"Précision","st.stars":"Étoiles",
   "m.warm":"Échauffement du jour","m.warmS":"1\u00a0minute · mots\u00a0faciles · sans\u00a0score","m.daily":"Phrase du jour","m.dailyS":"Une nouvelle phrase chaque jour",
   "m.cont":"Continuer","m.race":"Course contre Keebo","m.raceS":"Bats le robot dans une course de frappe","m.rain":"Pluie de mots","m.rainS":"Arrête les météores avant qu'ils tombent",
   "m.mar":"Marathon de mots","m.marS":"Tape l'échelle à ton rythme. Garde ton avance sur Keebo","m.marRec":"garde ton avance sur Keebo",
-  "m.smart":"Entraînement malin","m.smartS":"Entraîne tes touches faibles","m.custom":"Lettres au choix","m.customS":"Choisis les touches à entraîner","m.customLast":"Dernier : {k} · choisis tes touches",
-  "m.boost":"Booster","m.boostN1":"{n} chapitre peut gagner des étoiles","m.boostN":"{n} chapitres peuvent gagner des étoiles","m.boostAll":"Tous les chapitres ont ★★★ 🎉","m.boostLock":"Verrouillé : gagne d'abord 1 étoile sur un chapitre",
+  "m.smart":"Entraînement malin","m.smartS":"Entraîne tes touches faibles","m.custom":"Lettres au choix","m.customS":"Choisis les touches à entraîner","m.customLast":"Dernières : {k} · choisis tes touches",
+  "m.boost":"Booster","m.boostN1":"{n} chapitre peut gagner plus d'étoiles","m.boostN":"{n} chapitres peuvent gagner plus d'étoiles","m.boostAll":"Tous les chapitres ont ★★★ 🎉","m.boostLock":"Verrouillé : gagne d'abord 1 étoile sur un chapitre",
   "lock.ch1":"Verrouillé : réussis d'abord le chapitre 1","lock.bottom":"Verrouillé : termine d'abord la rangée du bas","map.target":"objectif : {a} % de précision",
   "hi.warm":"Salut {n} ! On commence la journée par 1 minute d'échauffement ? ☀️","hi.daily":"La phrase du jour est prête, {n}. Un seul essai compte ! 📜",
-  "hi.goal":"Objectif atteint, {n} ! 🌙 À demain. Les jeux restent ouverts, les nouveaux chapitres attendent demain.","dw.h":"Salut {n} !","dw.warm":"Prêt pour l'échauffement ? Une minute de mots faciles pour délier tes doigts. Ensuite, tous les jeux s'ouvrent.","dw.ch1":"Prêt pour le chapitre 1 ? Mets tes doigts sur F et J, et c'est parti.","dw.go":"S'échauffer","dw.goCh1":"Commencer le chapitre 1","dw.skip":"Passer","soft.cont":"🌙 Ouvre demain","soft.toast":"Les nouveaux chapitres s'ouvrent demain. Rejoue un chapitre ou joue à un jeu !","soft.xp":"XP · 25 %","hi.quiet":"Il est tard, {n} ! 🌙 Heures calmes jusqu'à 5:00 : pas d'XP, pas d'étoiles. C'est l'heure de dormir ?","qh.say":"Il est tard{name}. 🌙 Le sommeil rend tes doigts plus rapides. Pas d'XP ni d'étoiles maintenant. À demain !","qh.xp":"XP · 🌙 calme","qh.toast":"Heures calmes (23:00 à 5:00) : pas d'XP, d'étoiles ni de temps pour l'objectif. Dors bien ! 🌙","qh.lock":"Heures calmes : les nouveaux chapitres rouvrent après 5:00. 🌙","qh.cont":"🌙 Ouvre après 5:00","set.goalToast":"L'objectif du jour est atteint. Les nouveaux chapitres attendent demain.","hi.frozen":"Re-bonjour, {n} ! Atteins l'objectif du jour pour sauver ta série. ❄️",
+  "hi.goal":"Objectif atteint, {n} ! 🌙 À demain. Les jeux restent ouverts, les nouveaux chapitres attendent demain.","dw.h":"Salut {n} !","dw.warm":"On s'échauffe ? Une minute de mots faciles pour délier tes doigts. Ensuite, tous les jeux s'ouvrent.","dw.ch1":"Chapitre 1, on y va ? Mets tes doigts sur F et J, et c'est parti.","dw.go":"S'échauffer","dw.goCh1":"Commencer le chapitre 1","dw.skip":"Passer","soft.cont":"🌙 Ouvre demain","soft.toast":"Les nouveaux chapitres s'ouvrent demain. Rejoue un chapitre ou joue à un jeu !","soft.xp":"XP · 25 %","hi.quiet":"Il est tard, {n} ! 🌙 Heures calmes jusqu'à 5:00 : pas d'XP, pas d'étoiles. C'est l'heure de dormir ?","qh.say":"Il est tard{name}. 🌙 Le sommeil rend tes doigts plus rapides. Pas d'XP ni d'étoiles maintenant. À demain !","qh.xp":"XP · 🌙 calme","qh.toast":"Heures calmes (23:00 à 5:00) : pas d'XP, d'étoiles ni de temps pour l'objectif. Dors bien ! 🌙","qh.lock":"Heures calmes : les nouveaux chapitres rouvrent après 5:00. 🌙","qh.cont":"🌙 Ouvre après 5:00","set.goalToast":"L'objectif du jour est atteint. Les nouveaux chapitres attendent demain.","hi.frozen":"Re-bonjour, {n} ! Atteins l'objectif du jour pour sauver ta série. ❄️",
   "hi.broken":"Re-bonjour, {n} ! On commence une nouvelle série aujourd'hui. 🔥",
   "sk.risk":"en danger","sk.wd":["D","L","M","M","J","V","S"],"sk.tip":{goal:"Objectif atteint",saved:"Gelé, puis sauvé",frozen:"Gelé",miss:"Manqué",today:"Aujourd'hui"},
   "sk.ready":"❄ Gel prêt","sk.back":"❄ Gel de retour dans {d}",
   "rules.h":"Les règles d'or de Keebo","rules.tap":"Touche une règle pour voir pourquoi","rules.prev":"Règle précédente","rules.next":"Règle suivante","rules.more":"Voir plus",
   "rules.all":"Toutes","rules.allT":"Voir toutes les règles","rules.smaller":"Réduire","rules.rule":"Règle",
-  "t.blindT":"Choisis combien du clavier tu vois","t.blind":["👀 Touches : oui","🙈 Touches : à l'aveugle","😎 Touches : cachées"],"t.caps":"⚠️ Verr. Maj est ACTIVÉ. Désactive-le.",
+  "t.blindT":"Choisis combien du clavier tu vois","t.blind":["👀 Touches : affichées","🙈 Touches : à l'aveugle","😎 Touches : cachées"],"t.caps":"⚠️ Verr. Maj est ACTIVÉ. Désactive-le.",
   "t.ladderA":"Échelle de mots","t.lightsA":"Feux de départ",
   "intro.first":"Pose tes index sur les petites bosses de <b>F</b> et <b>J</b>. Les autres doigts se posent à côté. Les pouces sur l'espace. {keys}.",
   "intro.new":"Nouvelles touches : {keys}. Tends le doigt, appuie et reviens à la maison.",
   "intro*words":"De vrais mots avec les touches que tu connais. Ne regarde pas en bas !","intro*review":"Révision ! Toutes les touches que tu connais, mélangées. Garde les yeux sur l'écran.","intro*shift":"Majuscules ! Tiens Maj avec l'auriculaire de l'AUTRE main, puis appuie sur la lettre.",
   "intro*sentences":"Des phrases entières. Garde un rythme calme et régulier.","intro*numbers":"Chiffres et mots. Monte, puis reviens sur la rangée de base.",
-  "intro*speed":"Sprint de vitesse ! Les mots les plus courants. Reste détendu.","intro*boss":"NIVEAU BOSS. Un long texte. D'abord juste, puis rapide. Bonne chance !",
+  "intro*speed":"Sprint de vitesse ! Les mots les plus courants. Détends-toi.","intro*boss":"NIVEAU BOSS. Un long texte. D'abord juste, puis rapide. Bonne chance !",
   "r.acc":"Précision","r.time":"Temps","r.retry":"↻ Recommencer","r.next":"Suivant →",
   "r.accRec":"🎯 Nouveau record de précision pour ce chapitre !","r.tricky":"Touches difficiles :","r.typed":"Ton texte","r.noMiss":"Aucune faute. Waouh ! 💎",
   "les.s3":"PARFAIT ! Trois étoiles ! Tu es une machine à écrire ! 🤖💜","les.s2":"Bravo ! Deux étoiles. Tu tentes les trois ?",
-  "les.s1":"Chapitre réussi ! Lent et précis, c'est gagné. Vise {a} %.","les.s0":"Presque ! Il faut 90 % de précision pour réussir. Va plus lentement et sois précis.",
+  "les.s1":"Chapitre réussi ! Lentement et avec précision, c'est gagné. Vise {a} %.","les.s0":"Presque ! Il faut 90 % de précision pour réussir. Va plus lentement et vise la précision.",
   "les.next":"Chapitre suivant →","les.blindTip":"Astuce : essaie le mode aveugle dans les Réglages !",
   "goal.done":"🎯 Objectif atteint, à demain !<small>10 minutes d'entraînement aujourd'hui. Les jeux restent ouverts, avec moins d'XP. Les nouveaux chapitres s'ouvrent demain.</small>","goal.say":"Objectif du jour atteint{name} ! 🎉 À demain, même heure ?",
   "lvl.up":"Niveau supérieur !","lvl.newTitle":"Nouveau titre : {t}","lvl.toNext":"encore {x} XP jusqu'au niveau {l}","lvl.sayTitle":"Niveau {l} ! Tu es maintenant <b>{t}</b> ! 🤖💃","lvl.say":"Niveau {l} ! Continue ! 🚀",
   "train.ok":"Bon entraînement. D'abord juste, puis rapide.",
   "smart.good":"Tes touches faibles deviennent plus fortes ! 💪","smart.ok":"Bon entraînement. Refais-le quelques fois.","smart.say":"J'ai choisi tes touches les plus difficiles : {keys}. Lentement et avec précision !",
   "bl.txt":"Choisis un chapitre : facile, moyen ou difficile. Une très bonne partie lui donne une étoile de plus.",
-  "b.easy":"Facile","b.mid":"Moyen","b.hard":"Difficile","b.goal":"{a} % de précision et {w} WPM","b.goalAcc":"{a} % de précision","b.allDone":"Tous tes chapitres ont ★★★. Waouh ! 🎉","b.first":"Gagne d'abord 1 étoile sur un chapitre.",
+  "b.easy":"Facile","b.mid":"Moyen","b.hard":"Difficile","b.goal":"{a} % de précision et {w} MPM","b.goalAcc":"{a} % de précision","b.allDone":"Tous tes chapitres ont ★★★. Waouh ! 🎉","b.first":"Gagne d'abord 1 étoile sur un chapitre.",
   "b.nextStar":"Étoile suivante :","b.focus":"Touches à travailler : {keys}.","b.say":"Boost vers {s} ! Il te faut {g}.","b.up":"BOOST ! {c} a maintenant {s} ! 🚀","b.close":"Presque ! Essaie encore une fois.",
   "b.complete":"{c} est complet : ★★★","b.for":"Pour","b.again":"Booster un chapitre",
   "cl.h":"🔤 Lettres au choix","cl.txt":"Clique sur les touches à entraîner, ou appuie dessus sur ton clavier. Tu reçois de vrais mots avec seulement ces lettres.",
-  "cl.home":"Rangée de base","cl.learned":"Touches apprises","cl.clear":"Effacer","cl.go":"Go ▶","cl.pick1":"Choisis au moins 1 touche.",
+  "cl.home":"Rangée de base","cl.learned":"Touches apprises","cl.clear":"Effacer","cl.go":"C'est parti ▶","cl.pick1":"Choisis au moins 1 touche.",
   "cl.keys1":"touche","cl.keys":"touches","cl.words1":"vrai mot","cl.words":"vrais mots","cl.groups":"Keebo ajoute des groupes de lettres",
   "cl.good":"Tes touches deviennent plus fortes ! 💪","cl.keysLbl":"Touches :","cl.other":"Choisir d'autres touches","cl.say":"Tes touches : {keys}.",
   "cl.few":"Peu de vrais mots avec ces lettres, alors j'ai ajouté des groupes de lettres.","cl.eyes":"Les yeux sur l'écran !",
-  "wu.doneToday":"Fait aujourd'hui ✓ · rouvre demain","wu.done":"Échauffement terminé ☀️","wu.msg":"Tes doigts sont chauds. Prêt pour le vrai travail !",
+  "wu.doneToday":"Fait aujourd'hui ✓ · rouvre demain","wu.done":"Échauffement terminé ☀️","wu.msg":"Tes doigts sont chauds. Place au vrai travail !",
   "wu.say":"Échauffement. Mots faciles, sans score. Trouve F et J, et tape à un rythme calme.","wu.opens":"L'échauffement s'ouvre après le chapitre 1.","wu.toast":"Échauffement fait pour aujourd'hui. Il rouvre demain !","wu.left":"encore {t}",
-  "ds.doneToday":"Fait aujourd'hui ✓ · {a} % · {w} WPM · à demain","ds.practice":"entraînement","ds.pMsg":"Partie d'entraînement. Seule la première partie du jour compte.",
-  "ds.flawless":"Phrase sans faute ! 💎 Reviens demain pour une nouvelle.","ds.record":"Nouveau record du jour : {a} % à {w} WPM ! 🏆 Une nouvelle phrase t'attend demain.",
-  "ds.done":"La phrase du jour est faite. Une nouvelle t'attend demain !","ds.title":"Phrase du jour terminée 📜","ds.best":"Ton record : {a} % de précision à {w} WPM.",
-  "ds.pSay":"Partie d'entraînement. Elle ne change pas le score du jour.","ds.say":"Une phrase, un seul essai qui compte. Calme et précis !",
+  "ds.doneToday":"Fait aujourd'hui ✓ · {a} % · {w} MPM · à demain","ds.practice":"entraînement","ds.pMsg":"Partie d'entraînement. Seule la première partie du jour compte.",
+  "ds.flawless":"Phrase sans faute ! 💎 Reviens demain pour une nouvelle.","ds.record":"Nouveau record du jour : {a} % à {w} MPM ! 🏆 Une nouvelle phrase t'attend demain.",
+  "ds.done":"La phrase du jour est faite. Une nouvelle t'attend demain !","ds.title":"Phrase du jour terminée 📜","ds.best":"Ton record : {a} % de précision à {w} MPM.",
+  "ds.pSay":"Partie d'entraînement. Elle ne change pas le score du jour.","ds.say":"Une phrase, un seul essai qui compte. Avec calme et précision !",
   "ds.opens":"La phrase du jour s'ouvre après le chapitre {c} : tu connaîtras alors assez de lettres pour de vraies phrases.","ds.lock":"Verrouillé : réussis d'abord le chapitre {c}","ds.toast":"La phrase du jour est faite. Une nouvelle arrive demain !",
   "race.h":"🏁 Course contre Keebo","race.txt":"Choisis la vitesse de Keebo. Gagne pour des XP bonus. Keebo utilise seulement les touches que tu as apprises.","race.lvA":"Niveau pour Comme moi",
-  "speeds":["Tranquille","Régulier","Rapide","Turbo","Dingue"],"race.match":"Comme moi","race.title":"Course contre Keebo ({l}, {w} WPM)",
+  "speeds":["Tranquille","Régulier","Rapide","Turbo","Dingue"],"race.match":"Comme moi","race.title":"Course contre Keebo ({l}, {w} MPM)",
   "race.botFirst":"Bip ! J'ai fini le premier. Termine quand même ta course !","race.won":"Tu as battu Keebo ! 🏆","race.lost":"Keebo gagne cette fois 🤖",
-  "race.wonMsg":"Nooon ! Mes circuits ! Tu étais plus rapide. Tu essaies un niveau plus rapide ?","race.lostMsg":"J'étais plus rapide cette fois. Tu as tapé {w} WPM. Revanche ?",
-  "race.pick":"Choisir la vitesse","race.ready":"Prêt… Les doigts sur la rangée de base !",
-  "lv.txt":"Fun est plus détendu. Normal, c'est le jeu que tu connais. Super défi est plus dur.",
-  "lv.fun":"Fun","lv.normal":"Normal","lv.challenge":"Super défi","lv.keeboStart":"Keebo commence à {w} WPM",
+  "race.wonMsg":"Nooon ! Mes circuits ! Tu étais plus rapide. Tu essaies un niveau plus rapide ?","race.lostMsg":"J'étais plus rapide cette fois. Tu as tapé {w} MPM. Revanche ?",
+  "race.pick":"Choisir la vitesse","race.ready":"À vos marques… Les doigts sur la rangée de base !",
+  "lv.txt":"Détente est plus tranquille. Normal, c'est le jeu que tu connais. Super défi est plus dur.",
+  "lv.fun":"Détente","lv.normal":"Normal","lv.challenge":"Super défi","lv.keeboStart":"Keebo commence à {w} MPM",
   "lv.metNormal":"Météores à vitesse normale","lv.metSlower":"Météores {p} % plus lents","lv.metFaster":"Météores {p} % plus rapides",
   "rec.of":"Record : {b} sur {n}","rec.pts":"Record : {b}","rec.none":"Pas encore de record","rec.new":"Nouveau record ! 🏆",
-  "ll.h":"🏃 Marathon de mots est verrouillé","ll.txt":"Apprends d'abord toutes les lettres. Gagne au moins 1 étoile sur chaque chapitre jusqu'à la fin de la rangée du bas. Il t'en manque encore {n} :",
+  "ll.h":"🏃 Le marathon de mots est verrouillé","ll.txt":"Apprends d'abord toutes les lettres. Gagne au moins 1 étoile sur chaque chapitre jusqu'à la fin de la rangée du bas. Il t'en manque encore {n} :",
   "lw.boss":"Mot boss","lw.letters1":"{n} lettre","lw.letters":"{n} lettres","lw.ramp":"🐢 accélère","lw.next":"Mot suivant",
-  "lw.sayMar":"Tape les mots à ton rythme. Je cours toute l'échelle sans m'arrêter. Si je te dépasse, je gagne. Je commence à <b>{w} WPM</b>. Prêt ?",
+  "lw.sayMar":"Tape les mots à ton rythme. Je cours toute l'échelle sans m'arrêter. Si je te dépasse, je gagne. Je commence à <b>{w} MPM</b>. On y va ?",
   "lw.bossNext":"👑 Maintenant le MOT BOSS ! Le mot le plus long que je connaisse.","lw.cheer":["Oui ! Barreau suivant. 🪜","Joli ! Une lettre de plus.","Trop rapide pour moi !","Grimpe, grimpe ! 🧗","Bip ! Tu me bats encore."],
-  "lw.wonMar":"Tu as gagné le marathon de mots ! 👑","lw.passed":"Keebo t'a dépassé à {n} lettres",
+  "lw.wonMar":"Tu as gagné le marathon de mots ! 👑","lw.passed":"Keebo est passé devant à {n} lettres",
   "lw.wonMsg":"QUOI ?! Même le mot boss ! Tu es une légende de l'échelle de mots ! 🤖💜","lw.climbed1":"Tu as grimpé {n} barreau.","lw.climbed":"Tu as grimpé {n} barreaux.",
   "lw.firstLost":"J'étais plus rapide sur le premier mot. Réessaie !","lw.need":"Sous-niveaux : {c} sur {n} · Record : {b} · Dernier mot : {w}",
-  "lw.sayPassed":"Bip ! Je t'ai dépassé !",
+  "lw.sayPassed":"Bip ! Je suis passé devant !",
   "m.lingo":"Lingo","lg.sz5":"Mots de 5 lettres","lg.sz56":"Mots de 5 ou 6 lettres","lg.sz68":"Mots de 6 à 8 lettres","m.lingoS":"Devine le mot, la première lettre est donnée","m.lingoRec":"Record : {n} mots","m.lingoRec1":"Record : {n} mot",
   "lg.lock":"Verrouillé : réussis d'abord le chapitre {c}","lg.opens":"Lingo s'ouvre après le chapitre {c} : tu connaîtras alors assez de lettres pour des mots de 5 lettres.",
   "lg.go":"Tape un mot de {n} lettres. <b>Entrée</b> = vérifier.","lg.short":"Tape {n} lettres, puis appuie sur <b>Entrée</b>.","lg.next":"Essais restants : {n}","lg.tip":"💡 Indice : la lettre {i} est un <b>{c}</b>",
@@ -1637,10 +1637,10 @@ I18N.fr = {
   "rain.hint":"Tape un mot pour le détruire. Garde tes doigts sur la rangée de base. <b>Échap</b> = lâcher le mot en cours.","rain.again":"Rejouer","rain.over":"Partie terminée",
   "rain.txt":"Score <b>{s}</b> · {k} météores arrêtés · +{x} XP","rain.goal":"🎯 Objectif du jour atteint ! 10 minutes aujourd'hui.",
   "bc.unlocked":"Badge débloqué :","bc.done":"Réussi ! ✅","bc.notYet":"Pas encore","bc.of":"{c} sur {g} {u}","bc.earned":"Gagné le {d}","bc.notEarned":"Pas encore gagné. Tu peux le faire !",
-  "u.star":"étoile","u.stars":"étoiles","u.run":"partie","u.WPM":"WPM","u.race":"course","u.races":"courses","u.days":"jours","u.points":"points","u.win":"victoire","u.chapters":"chapitres","u.warmups":"échauffements","u.sentences":"phrases",
+  "u.star":"étoile","u.stars":"étoiles","u.run":"partie","u.WPM":"MPM","u.race":"course","u.races":"courses","u.days":"jours","u.points":"points","u.win":"victoire","u.chapters":"chapitres","u.warmups":"échauffements","u.sentences":"phrases",
   "set.h":"⚙️ Réglages","set.name":"Prénom","set.kb":"Clavier","set.kbNote":"QWERTY et AZERTY ont chacun leur propre progression.",
   "set.lang":"Langue","set.langNote":"Écrans, Keebo et tous les textes à taper.","set.help":"Aide du clavier à l'écran",
-  "set.full":"Complet","set.fullS":"lettres + couleurs","set.blind":"Aveugle","set.blindS":"sans lettres","set.proS":"sans clavier",
+  "set.full":"Complet","set.fullS":"lettres + couleurs","set.blind":"À l'aveugle","set.blindS":"sans lettres","set.proS":"sans clavier",
   "set.hands":"Mains sous le clavier","set.handsOn":"montre quel doigt","set.handsOff":"pas d'aide pour les doigts",
   "set.slide":"Texte qui glisse","set.slideOn":"une ligne, le texte glisse","set.slideOff":"lignes de texte",
   "set.frame":"Cadre couleur du doigt","set.frameOn":"bord de l'écran à la couleur du doigt","set.frameOff":"pas de cadre",
@@ -1649,7 +1649,7 @@ I18N.fr = {
   "k.typing":"Pendant la frappe","k.stop":"Arrêter et revenir à la carte","k.again":"Relancer la même partie","k.escRain":"<kbd>Échap</kbd> dans Pluie de mots",
   "k.letGo":"Lâcher le mot en cours","k.result":"Résultat","k.main":"Bouton principal (suivant ou recommencer)","k.mEsc":"<kbd>M</kbd> ou <kbd>Échap</kbd>",
   "k.pop":"Fenêtres","k.pick":"Choisir dans Course contre Keebo et Booster",
-  "set.gPlayer":"Joueur","set.gHelp":"Aide à la frappe","set.gSound":"Sons","set.gGuide":"Aide","set.gData":"Tes données",
+  "set.gPlayer":"Profil","set.gHelp":"Aide à la frappe","set.gSound":"Sons","set.gGuide":"Aide","set.gData":"Tes données",
   "set.backup":"Sauvegarde","set.export":"Copier le code de sauvegarde","set.import":"Restaurer avec un code","set.reset":"Tout effacer","set.restore":"Restaurer",
   "set.resetSure":"Clique encore pour effacer TOUTE la progression","set.copied":"Code copié. Colle-le dans une note ou un e-mail.","set.copyBox":"Copie le code dans la case (Ctrl+C).",
   "set.pastePh":"Colle ici ton code de sauvegarde","set.restored":"Progression restaurée !","set.badCode":"Ce code ne marche pas. Vérifie que tu as tout copié.",
@@ -1658,14 +1658,14 @@ I18N.fr = {
   "set.tour":"Revoir la visite","set.tourHint":"ou touche ❓ sur la carte",
   "tour.go":"On tape ! ▶","tour.goA":"Commencer à taper","tour.backT":"Retour (←)","tour.nextT":"Suivant (→)",
   "lay.warn":"⌨️ Ton clavier ressemble à un <b>{g}</b>, mais l'appli est réglée sur {a}.","lay.later":"Pas maintenant","lay.fix":"Changer",
-  "titles":["Débutant des touches","Éclaireur de la rangée","Ninja des doigts","Chevalier du clavier","Cavalier du rythme","Surfeur de vitesse","Titan de la frappe","Légende du clavier"],
-  "badgeText":{pilot:["Pilote Booster","Gagne une étoile de plus sur 5 chapitres avec Booster"],early:["Lève-tôt","Fais 7 échauffements du jour"],scroll:["Collectionneur de phrases","Tape 10 phrases du jour"],s30:["Série de fer","Série de 30 jours"],first:["Premiers pas","Réussis ton premier chapitre"],home:["Héros de la rangée de base","Termine la rangée de base"],top:["Grimpeur du haut","Termine la rangée du haut"],
-    bottom:["Plongeur du bas","Termine la rangée du bas"],caps:["Maître de Maj","Termine Majuscules et phrases"],nums:["Croqueur de chiffres","Termine Chiffres"],
-    boss:["Tueur de boss","Termine le Labo de vitesse"],perfect:["Sans faute","100 % de précision sur une partie entière"],blind:["Sans tricher","95 %+ de précision en mode aveugle"],
-    w20:["20 WPM","Tape à 20 WPM (95 %+ de précision)"],w30:["30 WPM","Tape à 30 WPM (95 %+ de précision)"],w40:["40 WPM","Tape à 40 WPM (95 %+ de précision)"],w60:["60 WPM","Tape à 60 WPM (95 %+ de précision)"],
-    bot1:["Bat le robot","Gagne une course contre Keebo"],bot10:["Chef des robots","Gagne 10 courses"],s3:["En feu","Série de 3 jours"],s7:["Inarrêtable","Série de 7 jours"],
-    rain:["Bouclier anti-météores","Marque 500 dans Pluie de mots"],ladder:["Légende des mots","Gagne Marathon de mots"],stars30:["Collectionneur d'étoiles","Collectionne 30 étoiles"]},
-  "rules":[["Tiens-toi droit. Pieds à plat. Les poignets flottent, ils ne s'appuient pas.","Tes mains restent fraîches et rapides plus longtemps."],
+  "titles":["Recrue des touches","Pilote de la rangée","Ninja des doigts","As du clavier","Pro du rythme","Fusée de la vitesse","Star de la frappe","Légende du clavier"],
+  "badgeText":{pilot:["Pilote Booster","Gagne une étoile de plus sur 5 chapitres avec Booster"],early:["Lève-tôt","Fais 7 échauffements du jour"],scroll:["Collection de phrases","Tape 10 phrases du jour"],s30:["Série de fer","Série de 30 jours"],first:["Premiers pas","Réussis ton premier chapitre"],home:["As de la rangée de base","Termine la rangée de base"],top:["Conquête du haut","Termine la rangée du haut"],
+    bottom:["Plongée du bas","Termine la rangée du bas"],caps:["Maîtrise de Maj","Termine Majuscules et phrases"],nums:["Croque-chiffres","Termine Chiffres"],
+    boss:["Boss vaincu","Termine le Labo de vitesse"],perfect:["Sans faute","100 % de précision sur une partie entière"],blind:["Sans tricher","95 %+ de précision en mode aveugle"],
+    w20:["20 MPM","Tape à 20 MPM (95 %+ de précision)"],w30:["30 MPM","Tape à 30 MPM (95 %+ de précision)"],w40:["40 MPM","Tape à 40 MPM (95 %+ de précision)"],w60:["60 MPM","Tape à 60 MPM (95 %+ de précision)"],
+    bot1:["Bat le robot","Gagne une course contre Keebo"],bot10:["Chef des robots","Gagne 10 courses"],s3:["Ça chauffe","Série de 3 jours"],s7:["Inarrêtable","Série de 7 jours"],
+    rain:["Bouclier anti-météores","Marque 500 dans Pluie de mots"],ladder:["Légende des mots","Gagne Marathon de mots"],stars30:["Collection d'étoiles","Collectionne 30 étoiles"]},
+  "rules":[["Garde le dos droit. Pieds à plat. Les poignets flottent, ils ne s'appuient pas.","Tes mains restent fraîches et rapides plus longtemps."],
     ["Trouve les petites bosses sur F et J avec tes index.","Tes doigts trouvent la maison sans regarder."],
     ["Chaque doigt a ses propres touches. Reviens sur la rangée de base après chaque touche.","Petits trajets, moins de fautes."],
     ["Les yeux sur l'écran. Ne regarde pas tes mains.","C'est le super-pouvoir. Fais confiance à tes doigts !"],
@@ -1675,14 +1675,14 @@ I18N.fr = {
     ["Ça, c'est toi 🧑‍🚀","Ton niveau, ton objectif du jour et ta vitesse. On zoome."],
     ["XP = puissance ⚡","Chaque bonne touche donne des XP. Remplis la barre et monte de niveau."],
     ["10 minutes par jour 🎯","Remplis la barre verte chaque jour. Petits pas, grande vitesse."],
-    ["D'abord la précision 🎯","🎯 montre combien de touches tu tapes juste. Vise 96 %. La vitesse (WPM) vient toute seule."],
-    ["Jeux 🎮","Fais la course contre Keebo, arrête les météores, grimpe l'échelle de mots. 🔒 s'ouvre plus tard."],
+    ["D'abord la précision 🎯","🎯 montre combien de touches tu tapes juste. Vise 96 %. La vitesse (MPM) vient toute seule."],
+    ["Jeux 🎮","Fais la course contre Keebo, arrête les météores, cours le marathon de mots, devine des mots au Lingo. 🔒 s'ouvre plus tard."],
     ["Badges 🏅","Collectionne-les tous. Touche un badge pour voir comment le gagner."],
     ["Réglages ⚙️","Son, clavier, langue, raccourcis. Fais de Typoo le tien."],
-    ["Perdu ? Touche ❓","Ça relance cette visite. Ou appuie sur ? sur ton clavier."],
+    ["Besoin d'aide ? Touche ❓","Ça relance cette visite. Ou appuie sur ? sur ton clavier."],
     ["Règles d'or ⭐","Les astuces de Keebo pour taper à l'aveugle. Touche ‹ › pour la suivante. ▴ réduit la carte."],
     ["Ta carte 🗺️","Chaque chapitre t'apprend de nouvelles touches. 1 étoile ouvre le suivant."],
-    ["Prêt ? Go ! ▶️","Continuer lance ton prochain chapitre. Les doigts sur F et J !"]],
+    ["Tout est prêt ? C'est parti ! ▶️","Continuer lance ton prochain chapitre. Les doigts sur F et J !"]],
   "$":{"Home Row":"Rangée de base","Top Row":"Rangée du haut","Bottom Row":"Rangée du bas","Capitals & Sentences":"Majuscules et phrases","Numbers":"Chiffres","Speed Lab":"Labo de vitesse",
     "Fingers rest on A S D F and J K L ;":"Les doigts reposent sur A S D F et J K L ;","Fingers rest on Q S D F and J K L M":"Les doigts reposent sur Q S D F et J K L M",
     "Reach up, then come back home.":"Monte, puis reviens à la maison.","Reach down, then come back home.":"Descends, puis reviens à la maison.",
@@ -1690,7 +1690,7 @@ I18N.fr = {
     "On AZERTY, numbers need Shift!":"Sur AZERTY, les chiffres demandent Maj !","Relax. Find a steady rhythm.":"Détends-toi. Trouve un rythme régulier.",
     "Home row words":"Mots de la rangée de base","Home row review":"Révision de la rangée de base","Review":"Révision","Top row words":"Mots de la rangée du haut","All letters":"Toutes les lettres",
     "Capitals":"Majuscules","First sentences":"Premières phrases","More sentences":"Encore des phrases","Numbers 1 to 5":"Chiffres 1 à 5","Numbers 6 to 0":"Chiffres 6 à 0",
-    "Numbers and words":"Chiffres et mots","Top words sprint":"Sprint des mots courants","Flow":"Flow","Boss level":"Niveau boss"}
+    "Numbers and words":"Chiffres et mots","Top words sprint":"Sprint des mots courants","Flow":"Fluidité","Boss level":"Niveau boss"}
 };
 I18N.it = {
   "lang":"Lingua","chapter":"Capitolo","and":"e","space":"spazio","you":"Tu","player":"Giocatore","level":"Livello","lv":"Liv.","key":"Tasto",
@@ -3009,7 +3009,7 @@ const DAILY_SENTENCES = {
 en: [
 "the sun is up and the birds sing","a little frog sat on a log by the pond","we play outside after school today",
 "my robot likes to dance in the kitchen","the cat sleeps on the warm windowsill","quiet hands type fast and true",
-"the rocket flew high over the dark sea","grandma bakes cookies every sunday","we found a shell on the sandy beach",
+"the rocket flew high over the dark sea","grandma bakes biscuits every sunday","we found a shell on the sandy beach",
 "the dog dug a big hole in the garden","a brave knight rode a white horse","my friend tells the best jokes",
 "the moon looks like a silver coin","rain taps softly on the roof","we built a fort out of old boxes",
 "the bus was late, so we ran to school","a happy song makes the day better","the owl hoots in the tall oak tree",
@@ -3044,7 +3044,7 @@ fr: [
 "la fusée vole très haut sur la mer","mamie fait des biscuits chaque dimanche","nous avons trouvé un coquillage sur la plage",
 "le chien creuse un grand trou dans le jardin","un chevalier courageux monte un cheval blanc","mon ami raconte les meilleures blagues",
 "la lune ressemble à une pièce en argent","la pluie tape doucement sur le toit","nous avons construit une cabane avec des cartons",
-"le bus était en retard, alors nous avons couru","une chanson joyeuse rend la journée meilleure","le hibou chante dans le grand chêne",
+"le bus était en retard, alors nous avons couru","une chanson joyeuse rend la journée meilleure","le hibou hulule dans le grand chêne",
 "la soirée pizza est la meilleure soirée","la rivière coule vers la mer","garde les yeux sur ton écran",
 "une petite fourmi porte une grande feuille","le train roule vite dans les collines","nous lisons une histoire de dragon",
 "ma soeur joue de la batterie très fort","le vent a emporté mon chapeau","il a neigé toute la nuit et tout est blanc",
@@ -3145,9 +3145,9 @@ function openRaceLobby(){
   // "Match me" follows the player's WPM, so it has a level. The fixed speeds do not.
   const opts=BOT_SPEEDS.map(o=>Object.assign({},o,{n:t("speeds")[o.k]})); if(avg>0) opts.unshift({n: lv==="normal" ? t("race.match") : `${t("race.match")} · ${levelName(lv)}`, w:Math.max(8,levelWpm(avg,lv)+2), i: levelInfoOf(lv).i});
   $("#raceLv").style.display = avg>0 ? "" : "none";
-  $("#raceLv").innerHTML = LEVELS.map(L=>`<button class="lv-${L.id}${L.id===lv?" on":""}" data-lv="${L.id}" aria-pressed="${L.id===lv}">${L.i} ${levelName(L.id)} · ${Math.max(8,levelWpm(avg,L.id)+2)} WPM</button>`).join("");
+  $("#raceLv").innerHTML = LEVELS.map(L=>`<button class="lv-${L.id}${L.id===lv?" on":""}" data-lv="${L.id}" aria-pressed="${L.id===lv}">${L.i} ${levelName(L.id)} · ${Math.max(8,levelWpm(avg,L.id)+2)} ${t("u.WPM")}</button>`).join("");
   $$("#raceLv button").forEach(b=>b.onclick=()=>{ setLevel("race", b.dataset.lv); openRaceLobby(); });
-  $("#raceChoices").innerHTML=opts.map((o,i)=>`<button class="choice" data-w="${o.w}" data-n="${o.n}"><span style="font-size:28px">${o.i}</span><b>${o.n}</b><span class="muted">${o.w} WPM</span></button>`).join("");
+  $("#raceChoices").innerHTML=opts.map((o,i)=>`<button class="choice" data-w="${o.w}" data-n="${o.n}"><span style="font-size:28px">${o.i}</span><b>${o.n}</b><span class="muted">${o.w} ${t("u.WPM")}</span></button>`).join("");
   $$("#raceChoices .choice").forEach(b=>b.onclick=()=>{ $("#raceLobby").classList.remove("on"); startRace(+b.dataset.w, b.dataset.n); });
   $("#raceLobby").classList.add("on");
 }
@@ -3245,7 +3245,7 @@ function openLevelLobby(game){
   let cur=levelOf(game); if(lock(cur)) cur="normal";
   $("#lvTitle").textContent=G.t();
   $("#lvChoices").innerHTML=LEVELS.map((L,k)=>{ const lk=lock(L.id); return `<button class="choice lv-${L.id}${L.id===cur?" on":""}" data-lv="${L.id}" title="${t("key")} ${k+1}"${lk?" disabled":""}>
-    <span style="font-size:28px">${L.i}</span><b>${levelName(L.id)}</b>${base>0?`<span class="wpm">${levelWpm(base,L.id)} WPM</span>`:""}<small>${G.sub(L.id)}</small><small>${lk?"🔒 "+lk:G.rec(L.id)}</small></button>`; }).join("");
+    <span style="font-size:28px">${L.i}</span><b>${levelName(L.id)}</b>${base>0?`<span class="wpm">${levelWpm(base,L.id)} ${t("u.WPM")}</span>`:""}<small>${G.sub(L.id)}</small><small>${lk?"🔒 "+lk:G.rec(L.id)}</small></button>`; }).join("");
   $$("#lvChoices .choice").forEach(b=>b.onclick=()=>{ $("#levelLobby").classList.remove("on"); setLevel(game, b.dataset.lv); G.go(b.dataset.lv); });
   $("#levelLobby").classList.add("on");
   setTimeout(()=>$(`#lvChoices .choice[data-lv="${cur}"]`)?.focus(),30);
@@ -3391,7 +3391,7 @@ function startLadder(level){
       if(!LW || LW.over || !S || !LW.mStart) return;
       const k=marathonKeebo((performance.now()-LW.mStart)/1000), tot=ladderTotal(), you=ladderDone()+S.pos;
       ladderPlace($("#fBot"), k.c/tot); ladderPlace($("#fYou"), you/tot);
-      $("#fBotLbl").textContent=`Keebo · ${k.wpm} WPM`+(k.ramp?" · "+t("lw.ramp"):"");
+      $("#fBotLbl").textContent=`Keebo · ${k.wpm} ${t("u.WPM")}`+(k.ramp?" · "+t("lw.ramp"):"");
       ladderDanger(k.c>=1 && you-k.c < MARATHON_DANGER);   // Keebo is close behind you
       if(k.c >= you+MARATHON_PASS && !S.locked) ladderOver(false);
     },
@@ -4032,7 +4032,7 @@ function renderHome(){
         : isLetterChapter(l.keys) ? `${t("tile.letters")}: <span class="kk">${ks(l.keys)}</span>` : esc(l.title);
       html+=`<button class="lesson${rv?" review":""} ${un?"":"locked"}${rs?" locked rest":""} ${l.idx===cur&&un?"current":""}" data-i="${l.idx}">
         <div class="n">${chapterWord().toUpperCase()} ${l.idx+1}</div><div class="t">${sub}</div>
-        <div class="muted w">${r?`<span class="k" title="${esc(t("kpi.tileW"))}"><i>⚡</i><b>${r.wpm}</b><small>WPM</small></span><span class="k acc" title="${esc(t("kpi.tileA"))}"><i>🎯</i><b>${r.acc}</b><small>%</small></span>`:""}<span class="k s${st2?"":" none"}" title="${esc(t("kpi.starsCh"))}"><i>⭐</i><b>${st2}</b><small>/ 3</small></span></div></button>`;
+        <div class="muted w">${r?`<span class="k" title="${esc(t("kpi.tileW"))}"><i>⚡</i><b>${r.wpm}</b><small>${t("u.WPM")}</small></span><span class="k acc" title="${esc(t("kpi.tileA"))}"><i>🎯</i><b>${r.acc}</b><small>%</small></span>`:""}<span class="k s${st2?"":" none"}" title="${esc(t("kpi.starsCh"))}"><i>⭐</i><b>${st2}</b><small>/ 3</small></span></div></button>`;
     });
     html+=`</div></div>`;
   });
@@ -4376,9 +4376,9 @@ const TOUR=[
   {el:"#pLevelBox", t:"XP = power ⚡", p:"Every good key gives XP. Fill the bar and level up."},
   {el:"#gBox", t:"10 minutes a day 🎯", p:"Fill the green bar every day. Small steps, big speed."},
   {el:"#home .stats3", t:"Accuracy first 🎯", p:"🎯 shows how many keys you type right. Aim for 96%. Speed (WPM) comes by itself."},
-  {el:"#home .modes", t:"Games 🎮", p:"Race Keebo, stop meteors, climb the word ladder. 🔒 opens later."},
+  {el:"#home .modes", t:"Games 🎮", p:"Race Keebo, stop meteors, run the Word Marathon, guess words in Lingo. 🔒 opens later."},
   {el:"#home .card:has(#badges)", t:"Badges 🏅", p:"Collect them all. Tap one to see how to win it."},
-  {el:"#hSettings", t:"Settings ⚙️", p:"Sound, keyboard, shortcuts. Make Typoo yours."},
+  {el:"#hSettings", t:"Settings ⚙️", p:"Sound, keyboard, language, shortcuts. Make Typoo yours."},
   {el:"#hHelp", t:"Lost? Tap ❓", p:"It starts this tour again. Or press ? on your keyboard."},
   {el:"#rules", t:"Golden rules ⭐", p:"Keebo's tips for typing blind. Tap ‹ › for the next one. ▴ makes it smaller."},
   {el:"#map", t:"Your map 🗺️", p:"Each chapter teaches new keys. 1 star opens the next one."},
