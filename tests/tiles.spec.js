@@ -87,3 +87,19 @@ test("the shine stays inside the tile: its layer is clipped to the tile box", as
   });
   expect(r).toEqual({ disp: "block", inside: true });
 });
+
+test("game tiles open and close smoothly: real text height, close starts at once", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openApp(page, player({ flags: { tour: 1, rev: 1 } }));
+  const tile = page.locator("#mRain"), sm = tile.locator("small");
+  const h = () => sm.evaluate((e) => e.getBoundingClientRect().height);
+  const full = await sm.evaluate((e) => e.scrollHeight);
+  await tile.hover();
+  await expect.poll(h).toBeCloseTo(full, 0);
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(90);
+  const mid = await h();
+  expect(mid, "closing has started after 90 ms (no dead wait)").toBeLessThan(full - 2);
+  expect(mid, "and is not done yet (animated)").toBeGreaterThan(0);
+  await expect.poll(h).toBe(0);
+});
