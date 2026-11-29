@@ -1,6 +1,6 @@
 // Settings: in all 4 languages, all text stays inside its box (buttons, labels, rows), at Chromebook and full HD size.
 const { test, expect } = require("@playwright/test");
-const { player, openApp } = require("./helpers");
+const { player, openApp, typeAll } = require("./helpers");
 
 for (const [w, h] of [[1366, 657], [1920, 1080]]) for (const lang of ["nl", "en", "fr", "it"]) {
   test(`settings text fits its boxes: ${lang} ${w}x${h}`, async ({ page }) => {
@@ -48,4 +48,39 @@ test("settings: no hover shine on the buttons", async ({ page }) => {
   }
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => window.shines)).toBe(0);
+});
+
+// Hover shine is off on ❓, ⚙️, the Golden rules controls and the result screen. The 6 rule tiles keep it.
+const watchShine = (page) => page.evaluate(() => { window.shines = []; new MutationObserver((m) => m.forEach((x) => x.addedNodes.forEach((n) => {
+  if (n.classList && n.classList.contains("fx-shine")) window.shines.push(n.parentElement.closest(".rall") ? "rule" : (n.parentElement.id || n.parentElement.className || "?")); })))
+  .observe(document.body, { childList: true, subtree: true }); });
+const hoverAll = async (page, sel) => { for (const b of await page.locator(sel).all()) if (await b.isVisible()) { await page.mouse.move(0, 0); await b.hover(); } };
+
+test("no hover shine on ❓, ⚙️ and the Golden rules buttons; the 6 rule tiles keep it", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openApp(page, player({ flags: { tour: 1, rev: 1 } }));
+  await watchShine(page);
+  await hoverAll(page, "#hHelp, #hSettings");
+  for (let k = 0; k < 3; k++) {                  // the 3 sizes of the rules box
+    await hoverAll(page, "#rules .rbtn, #rules .dots button");
+    await page.locator('#rules .rbtn[data-r="tip"], #rules .rbtn[data-r="mini"], #rules .rbtn[data-r="all"]').first().click();
+  }
+  const before = await page.evaluate(() => window.shines.slice());
+  expect(before).toEqual([]);
+  while (!(await page.locator("#rules .rall").count())) await page.locator('#rules .rbtn[data-r="tip"], #rules .rbtn[data-r="all"]').last().click();
+  await hoverAll(page, '#rules .rall [data-go="1"]');
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.shines)).toEqual(["rule"]);
+});
+
+test("no hover shine on the result screen buttons", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openApp(page, player({ flags: { tour: 1, rev: 1 } }));
+  await page.click("#mContinue");
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  await watchShine(page);
+  await hoverAll(page, "#result button");
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.shines)).toEqual([]);
 });
