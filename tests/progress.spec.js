@@ -104,3 +104,16 @@ for (const [w, h] of [[1366, 657], [1440, 900], [1920, 1080]]) {
     expect(g).toEqual([20, 20]);
   });
 }
+
+test("home KPIs: from outside the row, the box width animates (no jump from rest)", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 657 });
+  await openApp(page, player({ xp: 300, flags: { tour: 1, rev: 1, days2: 1 } }));
+  const kpi = page.locator("#home .kpis .kW");
+  const w0 = (await kpi.boundingBox()).width;
+  await kpi.hover();
+  await page.waitForTimeout(90);
+  const mid = (await kpi.boundingBox()).width;
+  expect(mid, "growing, not yet at full width").toBeGreaterThan(w0 + 2);
+  await expect.poll(async () => (await kpi.boundingBox()).width).toBeGreaterThan(w0 * 1.4);
+  expect(mid).toBeLessThan((await kpi.boundingBox()).width - 5);
+});
