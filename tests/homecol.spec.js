@@ -72,3 +72,12 @@ test("Word Legend: old saves keep the badge and old Longest Word wins still coun
   await expect(page.locator('#badges .badge[data-id="ladder"]')).toHaveClass(/got/);
   await expect(page.locator("#mLadder")).toHaveCount(0);                 // the Longest Word tile is gone
 });
+
+test("badges: hover scales up, no shine over the badge or on its border", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openApp(page, player({ badges: { first: "2026-11-01" } }));
+  const b = page.locator('#badges .badge[data-id="first"]');
+  await b.hover(); await page.waitForTimeout(250);
+  await expect(b.locator(".fx-shine, .fx-shring")).toHaveCount(0);
+  expect(await b.evaluate((e) => getComputedStyle(e).scale)).toBe("1.2");
+});
