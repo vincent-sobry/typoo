@@ -168,10 +168,12 @@ h1,h2,h3{margin:0}
 @media (hover:hover){
   /* Open and close with the real text height (height: auto with interpolate-size), not a max-height:
      a max-height of 5.4em made the tile open fast then stop, and wait before it closed (jumpy).
-     Open after a short wait (hover intent), so a mouse that passes over the list does not open each tile. Close at once. */
+     Open after a short wait (hover intent), so a mouse that passes over the list does not open each tile.
+     Calm list (2026-11-29, owner): tileOpen() sets .open. When the mouse goes from tile to tile, the old tile closes in the
+     same frame, with the same time and curve, as the new tile opens: the tiles under both do not move. Leave the list: close at once. */
   .modes{interpolate-size:allow-keywords}
   .modes .mode small{display:block;height:0;margin:0;overflow:hidden;opacity:0;transition:height .28s ease-in-out,margin .28s ease-in-out,opacity .18s ease-out}
-  .modes .mode:is(:hover,:focus-visible) small{height:auto;margin:-6px 0 10px;opacity:1;transition-delay:.12s}
+  .modes .mode.open small{height:auto;margin:-6px 0 10px;opacity:1}
   .modes .mode small .tw{display:inline-block;opacity:0;transform:translateX(-6px);animation:twIn .24s ease-out forwards;animation-delay:calc(var(--i) * 45ms + 200ms)}
 }
 @keyframes twIn{100%{opacity:1;transform:none}}
@@ -2256,6 +2258,7 @@ function show(id){
   const behind = id!=="result" ? null : RUN_SCREENS.includes(prev) ? prev : prev==="result" && old ? old.id : null;
   $$(".screen").forEach(s=>{ s.classList.toggle("on", s.id===id); s.classList.toggle("behind", s.id===behind); s.inert = s.id===behind; });
   $("#result").classList.toggle("over", !!behind);
+  if(id!=="home" && window.TILE) tileOpen(null);   // leave home: no tile stays open
   screen=id; document.body.classList.toggle("fx-off", id==="type"||id==="meteor"||id==="lingo"); window.scrollTo(0,0); applyFrame(); }   // fx-off: no hover or press effects during typing runs
 
 /* =========================================================================
@@ -4510,14 +4513,31 @@ function tileWords(sm){
   sm.replaceChildren(...words.map(w=>{ if(!w.trim()) return document.createTextNode(w); const e=document.createElement("span"); e.className="tw"; e.style.setProperty("--i",i++); e.textContent=w; return e; }));
 }
 function tilePlain(sm){ if(sm && sm.querySelector(".tw")) sm.textContent=sm.textContent; }
+/* One open tile at a time. tileOpen(b) closes the open tile and opens b in the same frame (synchronised: the tiles under
+   them stay in place). Hover waits 120 ms (intent); keyboard focus opens at once. While a tile moves (300 ms), a new
+   hover waits, so a tile that slides under a still mouse does not open by itself. */
+var TILE={open:null, t:0, busy:0};   // var: show() can run before this line
+function tileOpen(b){
+  if(b===TILE.open) return;
+  const o=TILE.open; TILE.open=b;
+  if(o){ o.classList.remove("open"); tilePlain(o.querySelector("small")); }
+  if(b){ b.classList.add("open"); tileWords(b.querySelector("small")); tileReveal(b);
+    clearTimeout(TILE.busy); TILE.busy=setTimeout(()=>{ TILE.busy=0; tileHover(); }, 300); }
+}
+function tileHover(){   // after the wait: open the tile that is under the mouse now, if any
+  clearTimeout(TILE.t); TILE.t=0;
+  const h=$(".modes .mode:hover"); if(h && !TILE.busy) tileOpen(h);
+}
+// When a tile opens at the bottom of the scrolling games list, scroll the list so the explainer is in view.
+function tileReveal(b){ setTimeout(()=>{ const m=b.closest(".modes"); if(!m || TILE.open!==b) return;
+  const d=b.getBoundingClientRect().bottom-m.getBoundingClientRect().bottom+12; if(d>0 && m.scrollHeight>m.clientHeight) m.scrollBy({top:d, behavior:FX_RM.matches?"auto":"smooth"}); }, 330); }
 $$(".modes .mode").forEach(b=>{
-  const sm=()=>b.querySelector("small");
-  // When a tile opens at the bottom of the scrolling games list, scroll the list so the explainer is in view.
-  const reveal=()=>setTimeout(()=>{ const m=b.closest(".modes"); if(!m || !b.matches(":hover,:focus-visible")) return;
-    const d=b.getBoundingClientRect().bottom-m.getBoundingClientRect().bottom+12; if(d>0 && m.scrollHeight>m.clientHeight) m.scrollBy({top:d, behavior:FX_RM.matches?"auto":"smooth"}); }, 450);
-  b.addEventListener("mouseenter",()=>{ tileWords(sm()); reveal(); }); b.addEventListener("focus",()=>{ tileWords(sm()); reveal(); });
-  b.addEventListener("mouseleave",()=>{ if(document.activeElement!==b) tilePlain(sm()); });
-  b.addEventListener("blur",()=>{ if(!b.matches(":hover")) tilePlain(sm()); });
+  b.addEventListener("mouseenter",()=>{ clearTimeout(TILE.t); TILE.t=setTimeout(tileHover, 120); });
+  b.addEventListener("focus",()=>{ if(b.matches(":focus-visible")) tileOpen(b); });
+});
+$$(".modes").forEach(m=>{
+  m.addEventListener("mouseleave",()=>{ clearTimeout(TILE.t); const f=document.activeElement; if(!(m.contains(f) && f.matches(":focus-visible"))) tileOpen(null); });
+  m.addEventListener("focusout",e=>{ if(!m.contains(e.relatedTarget) && !m.matches(":hover")) tileOpen(null); });
 });
 function pressFx(btn, x, y){
   if(!btn || btn.disabled || btn.classList.contains("locked") || btn.hasAttribute("data-nofx")) return;
