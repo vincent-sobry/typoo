@@ -28,12 +28,14 @@ test("title only; hover opens the tile and the explainer words come in", async (
   await expect(tile.locator("small")).toHaveText("Beat the bot in a typing race");
 });
 
-test("game tiles have a silver border; warm-up and daily sentence keep their colour", async ({ page }) => {
+test("all game tiles have a silver border, also the warm-up and the daily sentence", async ({ page }) => {
   const q = {}; for (let i = 0; i < 3; i++) q[i] = { stars: 1, wpm: 15, acc: 95 };
   await openApp(page, player({ lessons: { qwerty: q, azerty: {} } }));
   const c = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).borderTopColor);
   expect(await c("#mRace")).toBe("rgba(170, 177, 194, 0.5)");
-  expect(await c("#mWarm")).toBe("rgb(31, 184, 107)");
+  expect(await c("#mWarm")).toBe("rgba(170, 177, 194, 0.5)");
+  await page.locator("#mDaily").evaluate((e) => e.classList.remove("locked"));
+  expect(await c("#mDaily")).toBe("rgba(170, 177, 194, 0.5)");
 });
 
 test("a locked tile is as high as an open tile (the lock sits on the icon)", async ({ page }) => {
@@ -42,4 +44,34 @@ test("a locked tile is as high as an open tile (the lock sits on the icon)", asy
   const hw = await page.locator("#mWarm").evaluate((e) => e.getBoundingClientRect().height);
   const hr = await page.locator("#mRain").evaluate((e) => e.getBoundingClientRect().height);
   expect(Math.abs(hw - hr)).toBeLessThan(2);
+});
+
+test("open tile: same white space under the explainer as above the title; explainer starts under the title", async ({ page }) => {
+  await openApp(page, player());
+  await page.hover("#mRace");
+  await page.waitForTimeout(600);
+  const g = await page.locator("#mRace").evaluate((t) => {
+    const r = t.getBoundingClientRect(), b = t.querySelector("b").getBoundingClientRect(), s = t.querySelector("small");
+    const range = document.createRange(); range.selectNodeContents(t.querySelector("b")); const bt = range.getBoundingClientRect();
+    range.selectNodeContents(s); const st = range.getBoundingClientRect();
+    return { above: bt.top - r.top, below: r.bottom - st.bottom, left: st.left - bt.left };
+  });
+  expect(Math.abs(g.above - g.below)).toBeLessThanOrEqual(3);
+  expect(Math.abs(g.left)).toBeLessThanOrEqual(1);
+});
+
+test("the warm-up tile hides after the warm-up today and comes back on a new day", async ({ page }) => {
+  const q = {}; for (let i = 0; i < 3; i++) q[i] = { stars: 1, wpm: 15, acc: 95 };
+  const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  await openApp(page, player({ lessons: { qwerty: q, azerty: {} }, warmup: { last: today, count: 1 } }));
+  await expect(page.locator("#mWarm")).toBeHidden();
+  await page.evaluate(() => { state.warmup.last = "2020-01-01"; renderHome(); });
+  await expect(page.locator("#mWarm")).toBeVisible();
+});
+
+test("a Games title above the games, after Continue", async ({ page }) => {
+  await openApp(page, player());
+  await expect(page.locator("#home .modes .mhead")).toHaveText("Games");
+  const after = await page.locator("#home .modes .mhead").evaluate((h) => h.previousElementSibling.id);
+  expect(after).toBe("mContinue");
 });
