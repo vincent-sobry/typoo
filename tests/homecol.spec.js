@@ -26,7 +26,7 @@ for (const [w, h] of [[1366, 780], [1440, 900], [1920, 1080]]) {
     expect(r.modesH).toBeGreaterThanOrEqual(170);
     expect(r.scrolls).toBe(true);
     await page.locator("#home .modes").evaluate((m) => { m.scrollTop = m.scrollHeight; });
-    await expect(page.locator("#mBoost")).toBeInViewport();
+    await expect(page.locator("#home .modes .mode:last-child")).toBeInViewport();   // the last game tile
   });
 }
 

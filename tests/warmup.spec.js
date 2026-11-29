@@ -31,14 +31,10 @@ test("locked for a new player who did not pass chapter 1", async ({ page }) => {
   await expect(page.locator("#toast")).toContainText("after chapter 1");
 });
 
-test("locked when the warm-up is done today: it says it unlocks tomorrow", async ({ page }) => {
+test("hidden when the warm-up is done today (owner, 2026-11-29)", async ({ page }) => {
   await openApp(page, withChapters(4, { warmup: { last: today(), count: 3 } }));
-  await expect(page.locator("#mWarm")).toBeVisible();
-  await expect(page.locator("#mWarm")).toHaveClass(/locked/);
-  await expect(page.locator("#mWarmText")).toHaveText("Done today ✓ · unlocks again tomorrow");
-  await page.click("#mWarm");
-  await expect(page.locator("#home")).toBeVisible();
-  await expect(page.locator("#toast")).toContainText("tomorrow");
+  await expect(page.locator("#mContinue")).toBeVisible();
+  await expect(page.locator("#mWarm")).toBeHidden();
 });
 
 test("shows on a new day and Keebo suggests it", async ({ page }) => {
