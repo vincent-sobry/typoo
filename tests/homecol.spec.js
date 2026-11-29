@@ -46,12 +46,15 @@ test("short screen (under 780 px high, Chromebook): the whole page scrolls, the 
   expect(r.page).toBe(true);
 });
 
-test("badges: 24 badges in a full grid of 4 rows of 6", async ({ page }) => {
+test("badges: 24 badges in a full grid of 3 rows of 8", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await openApp(page, player());
   const rows = await page.evaluate(() => { const t = [...document.querySelectorAll("#badges .badge")].map((b) => Math.round(b.getBoundingClientRect().top));
     const r = {}; t.forEach((y) => (r[y] = (r[y] || 0) + 1)); return Object.values(r); });
-  expect(rows).toEqual([6, 6, 6, 6]);
+  expect(rows).toEqual([8, 8, 8]);
+  // No boxes: no background, no glow ring.
+  const bg = await page.locator("#badges .badge").first().evaluate((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b, "::before").display]);
+  expect(bg).toEqual(["rgba(0, 0, 0, 0)", "none"]);
   await expect(page.locator("#badges .badge").last()).toBeInViewport();
 });
 

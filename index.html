@@ -81,8 +81,7 @@ h1,h2,h3{margin:0}
     -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
   #home aside .modes.end{-webkit-mask-image:none;mask-image:none}
   #home aside>.card:last-child{flex:none;padding:12px 16px}
-  #home aside .badges{display:grid;grid-template-columns:repeat(6,40px);justify-content:space-between;gap:6px;margin-top:8px}
-  #home aside .badge{width:40px;height:40px;font-size:20px}
+  #home aside .badges{margin-top:8px}
 }
 /* Wide screens 780-900 px high: a smaller top part gives the games list more room. */
 @media (min-width:901px) and (min-height:780px) and (max-height:900px){
@@ -197,10 +196,14 @@ h1,h2,h3{margin:0}
 .lesson.locked::after{content:"🔒";position:absolute;right:10px;top:10px}
 .lesson.current{border-color:var(--accent);box-shadow:0 0 0 2px #7c5cff55,0 0 24px #7c5cff44}
 .lesson.current::after{content:"▶";position:absolute;right:12px;top:10px;color:var(--accent)}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.badge{width:44px;height:44px;border-radius:12px;background:var(--bg2);display:grid;place-items:center;font-size:22px;filter:grayscale(1);opacity:.35;position:relative}
-.badge.got{filter:none;opacity:1;background:#2c2560;box-shadow:inset 0 0 0 1px #7c5cff}
-button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,scale .2s ease-out}
+/* Badges on home: small icons on the card, no boxes. 3 rows of 8. Locked = faint grey, earned = colour with a soft glow. */
+.badges{display:grid;grid-template-columns:repeat(8,28px);justify-content:space-between;gap:8px 0;margin-top:10px}
+.badge{width:28px;height:28px;border:0;padding:0;border-radius:50%;background:none;display:grid;place-items:center;font-size:18px;line-height:1;filter:grayscale(1);opacity:.18;position:relative}
+.badge.got{filter:drop-shadow(0 0 4px #7c5cff99);opacity:1}
+button.badge{cursor:pointer;transition:transform .1s,translate .16s ease-out,scale .2s ease-out,opacity .2s}
+button.badge::before,button.badge::after{display:none}
+button.badge:hover,button.badge:focus-visible{scale:1.2;opacity:1}
+button.badge:not(.got):hover,button.badge:not(.got):focus-visible{opacity:.55}
 /* Badge card */
 .bcard .bic{font-size:64px;line-height:1;margin:4px 0 8px}
 .bcard .bic.off{filter:grayscale(1);opacity:.45}
