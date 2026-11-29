@@ -141,6 +141,9 @@ h1,h2,h3{margin:0}
    The open box grows 8 px into it. The freeze text under the streak shows in the space above (see #skBox), so the boxes do not move. */
 #home aside .stats3.kpis+.modes{margin-top:12px}
 #home .stats3.kpis{--kE:cubic-bezier(.22,1,.36,1);padding:5px 0;margin:12px 0 0;transition:grid-template-columns .45s var(--kE)}
+/* Rest columns as a plain list of 3 tracks, like the open states: Chrome only animates between track lists of the same form.
+   With repeat(3,...) at rest the columns jumped from rest to open (no animation from outside the row). */
+#home .stats3.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
 #home .stats3.kpis[data-on=kW]{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
 #home .stats3.kpis[data-on=kA]{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
 #home .stats3.kpis[data-on=kS]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
