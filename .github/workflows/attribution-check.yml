@@ -2,6 +2,7 @@ name: Attribution check
 
 # Fails when a commit has a Claude Co-Authored-By or Claude-Session trailer,
 # or when the PR description has the Claude Code footer or a session URL.
+# The project thread link (claude.ai/code/project/...) is allowed.
 
 on:
   pull_request:
