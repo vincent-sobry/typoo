@@ -116,7 +116,7 @@ h1,h2,h3{margin:0}
 .accrec{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#3ee0891f;border:1px solid #3ee08955;color:var(--good);font-weight:700;font-size:14px}
 .accrec[hidden]{display:none}
 .lesson .w .acc{color:var(--good)}
-.modes{display:grid;gap:10px;margin-top:14px}
+.modes{display:grid;gap:10px;margin-top:14px;padding-bottom:4px}   /* room for the hidden hover ring of the last tile */
 .mode{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;transition:transform .1s,border-color .1s,translate .16s ease-out,scale .2s ease-out}
 .mode:hover{border-color:var(--accent)}
 .mode .ic{font-size:28px;width:44px;text-align:center}
@@ -141,6 +141,8 @@ h1,h2,h3{margin:0}
 .modes{--fx:#e3e7f0;--fxg:#cfd4e05c;--fxs:#ffffff40;--fxb:#ffffff;--fxr:#e6e9f2}
 .modes .mode{border-color:#aab1c280;display:grid;grid-template-columns:44px 1fr;align-items:center;column-gap:12px;row-gap:0}
 .modes .mode>span:not(.ic){display:contents}
+.modes .mode.locked .ic{position:relative}
+.modes .mode.locked .ic::after{position:absolute;left:auto;top:auto;right:0;bottom:0;line-height:1}   /* lock on the icon corner: no extra row */
 .modes .mode small{grid-column:1/-1;margin-top:6px}
 .modes .mode:hover{border-color:#e3e7f0}
 @media (hover:hover){

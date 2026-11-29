@@ -35,3 +35,11 @@ test("game tiles have a silver border; warm-up and daily sentence keep their col
   expect(await c("#mRace")).toBe("rgba(170, 177, 194, 0.5)");
   expect(await c("#mWarm")).toBe("rgb(31, 184, 107)");
 });
+
+test("a locked tile is as high as an open tile (the lock sits on the icon)", async ({ page }) => {
+  await openApp(page, player());
+  await expect(page.locator("#mWarm")).toHaveClass(/locked/);
+  const hw = await page.locator("#mWarm").evaluate((e) => e.getBoundingClientRect().height);
+  const hr = await page.locator("#mRain").evaluate((e) => e.getBoundingClientRect().height);
+  expect(Math.abs(hw - hr)).toBeLessThan(2);
+});
