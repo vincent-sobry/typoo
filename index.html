@@ -4661,6 +4661,7 @@ document.addEventListener("pointerover", e=>{
   if(btn.closest("#settings") || btn.matches("#hHelp,#hSettings")) return;   // Settings menu, ❓ and ⚙️: no shine (Vincent, 2026-11-30)
   if(btn.closest(".rules") && !btn.closest(".rall")) return;                 // Golden rules: only the 6 rule tiles shine
   if(btn.closest("#result")) return;                                         // chapter summary (result screen): no shine
+  if(btn.closest("#tour")) return;                                          // tour card: no shine
   if(btn.classList.contains("lesson")) return;  // chapter tiles: cyan border and ring, no moving shine (Vincent 2026-11-30)
   if(btn.querySelector(":scope>.fx-shine")) return;
   const sh=document.createElement("span"); sh.className="fx-shine"; sh.innerHTML="<i></i>";
