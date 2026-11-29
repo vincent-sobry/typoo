@@ -53,6 +53,10 @@ h1,h2,h3{margin:0}
 .pbx:hover .pvw>.pv,.pbx:focus-within .pvw>.pv{translate:0 -7px}
 .pbx:hover .hov,.pbx:focus-within .hov{opacity:1;translate:0 0;transition-delay:.05s}
 /* Streak: the freeze text is wider than the value column. On hover the day letters under it fade out (.wd.cov, set in JS). */
+#skBox .hov{white-space:pre-line}   /* the freeze text has a line break (\n in the text) */
+#skBox:is(:hover,:focus-within) .pv.risk{translate:0 -14px}
+#skBox .pdx{transition:translate .3s cubic-bezier(.22,1,.36,1)}
+#skBox:is(:hover,:focus-within) .pv.risk+.pdx{translate:0 -7px}   /* 2-line value ("at risk"): up 1 line, so the 2 freeze lines stay above the KPI boxes */
 .week .wd small{transition:opacity .2s}
 .week .wd.cov small{opacity:0}
 @media (prefers-reduced-motion:reduce){.pbx .hov,.pvw>.pv{transition:none}.pbx .hov{translate:none}}
@@ -1379,7 +1383,7 @@ I18N.en = {
   "hi.goal":"Goal reached, {n}! 🌙 See you tomorrow. The games stay open, new chapters wait until tomorrow.","dw.h":"Hi {n}!","dw.warm":"Ready to warm up? One minute of easy words gets your fingers loose. Then all games open.","dw.ch1":"Ready for chapter 1? Put your fingers on F and J, and let's go.","dw.go":"Warm up","dw.goCh1":"Start chapter 1","dw.skip":"Skip","soft.cont":"🌙 Opens tomorrow","soft.toast":"New chapters open tomorrow. Replay a chapter or play a game!","soft.xp":"XP · 25%","hi.quiet":"It's late, {n}! 🌙 Quiet hours until 5:00: no XP, no stars. Time to sleep?","qh.say":"It's late{name}. 🌙 Sleep makes your fingers faster. No XP or stars now. See you tomorrow!","qh.xp":"XP · 🌙 quiet","qh.toast":"Quiet hours (23:00 to 5:00): no XP, stars or goal time. Sleep well! 🌙","qh.lock":"Quiet hours: new chapters open again after 5:00. 🌙","qh.cont":"🌙 Opens after 5:00","set.goalToast":"Today's goal is reached. New chapters wait until tomorrow.","hi.frozen":"Welcome back, {n}! Reach today's goal to save your streak. ❄️",
   "hi.broken":"Welcome back, {n}! Let's start a new streak today. 🔥",
   "sk.risk":"at risk","sk.wd":["S","M","T","W","T","F","S"],"sk.tip":{goal:"Goal reached",saved:"Frozen, then saved",frozen:"Frozen",miss:"Missed",today:"Today"},
-  "sk.ready":"❄️ Freeze ready","sk.back":"❄️ Freeze back in {d}",
+  "sk.ready":"❄️ Freeze ready","sk.back":"❄️ Freeze back\nin {d}",
   /* rules */
   "rules.h":"Keebo's golden rules","rules.tap":"Tap a rule to see why","rules.prev":"Previous rule","rules.next":"Next rule","rules.more":"Show more",
   "rules.all":"All","rules.allT":"Show all rules","rules.smaller":"Make smaller","rules.rule":"Rule",
@@ -1504,7 +1508,7 @@ I18N.nl = {
   "hi.goal":"Doel gehaald, {n}! 🌙 Tot morgen. De spellen blijven open, nieuwe hoofdstukken wachten tot morgen.","dw.h":"Hoi {n}!","dw.warm":"Klaar om op te warmen? Eén minuut makkelijke woorden maakt je vingers los. Daarna gaan alle spellen open.","dw.ch1":"Klaar voor hoofdstuk 1? Zet je vingers op F en J, en we gaan.","dw.go":"Opwarmen","dw.goCh1":"Start hoofdstuk 1","dw.skip":"Overslaan","soft.cont":"🌙 Morgen open","soft.toast":"Nieuwe hoofdstukken gaan morgen open. Speel een hoofdstuk opnieuw of speel een spel!","soft.xp":"XP · 25%","hi.quiet":"Het is laat, {n}! 🌙 Stille uren tot 5:00: geen XP, geen sterren. Tijd om te slapen?","qh.say":"Het is laat{name}. 🌙 Slaap maakt je vingers sneller. Nu geen XP of sterren. Tot morgen!","qh.xp":"XP · 🌙 stil","qh.toast":"Stille uren (23:00 tot 5:00): geen XP, sterren of doeltijd. Slaap lekker! 🌙","qh.lock":"Stille uren: nieuwe hoofdstukken gaan weer open na 5:00. 🌙","qh.cont":"🌙 Open na 5:00","set.goalToast":"Het doel van vandaag is gehaald. Nieuwe hoofdstukken wachten tot morgen.","hi.frozen":"Welkom terug, {n}! Haal het doel van vandaag om je reeks te redden. ❄️",
   "hi.broken":"Welkom terug, {n}! Start vandaag een nieuwe reeks. 🔥",
   "sk.risk":"in gevaar","sk.wd":["Z","M","D","W","D","V","Z"],"sk.tip":{goal:"Doel gehaald",saved:"Bevroren, dan gered",frozen:"Bevroren",miss:"Gemist",today:"Vandaag"},
-  "sk.ready":"❄️ IJsjoker klaar","sk.back":"❄️ IJsjoker terug over {d}",
+  "sk.ready":"❄️ IJsjoker klaar","sk.back":"❄️ IJsjoker terug\nover {d}",
   "rules.h":"Keebo's gouden regels","rules.tap":"Tik op een regel om te zien waarom","rules.prev":"Vorige regel","rules.next":"Volgende regel","rules.more":"Toon meer",
   "rules.all":"Alle","rules.allT":"Toon alle regels","rules.smaller":"Kleiner maken","rules.rule":"Regel",
   "t.blindT":"Kies hoeveel van het toetsenbord je ziet","t.blind":["👀 Toetsen: aan","🙈 Toetsen: blind","😎 Toetsen: weg"],"t.caps":"⚠️ Caps Lock staat AAN. Zet hem uit.",
@@ -1647,7 +1651,7 @@ I18N.fr = {
   "hi.goal":"Objectif atteint, {n} ! 🌙 À demain. Les jeux restent ouverts, les nouveaux chapitres attendent demain.","dw.h":"Salut {n} !","dw.warm":"On s'échauffe ? Une minute de mots faciles pour délier tes doigts. Ensuite, tous les jeux s'ouvrent.","dw.ch1":"Chapitre 1, on y va ? Mets tes doigts sur F et J, et c'est parti.","dw.go":"S'échauffer","dw.goCh1":"Commencer le chapitre 1","dw.skip":"Passer","soft.cont":"🌙 Ouvre demain","soft.toast":"Les nouveaux chapitres s'ouvrent demain. Rejoue un chapitre ou joue à un jeu !","soft.xp":"XP · 25 %","hi.quiet":"Il est tard, {n} ! 🌙 Heures calmes jusqu'à 5:00 : pas d'XP, pas d'étoiles. C'est l'heure de dormir ?","qh.say":"Il est tard{name}. 🌙 Le sommeil rend tes doigts plus rapides. Pas d'XP ni d'étoiles maintenant. À demain !","qh.xp":"XP · 🌙 calme","qh.toast":"Heures calmes (23:00 à 5:00) : pas d'XP, d'étoiles ni de temps pour l'objectif. Dors bien ! 🌙","qh.lock":"Heures calmes : les nouveaux chapitres rouvrent après 5:00. 🌙","qh.cont":"🌙 Ouvre après 5:00","set.goalToast":"L'objectif du jour est atteint. Les nouveaux chapitres attendent demain.","hi.frozen":"Re-bonjour, {n} ! Atteins l'objectif du jour pour sauver ta série. ❄️",
   "hi.broken":"Re-bonjour, {n} ! On commence une nouvelle série aujourd'hui. 🔥",
   "sk.risk":"en danger","sk.wd":["D","L","M","M","J","V","S"],"sk.tip":{goal:"Objectif atteint",saved:"Gelé, puis sauvé",frozen:"Gelé",miss:"Manqué",today:"Aujourd'hui"},
-  "sk.ready":"❄️ Gel prêt","sk.back":"❄️ Gel de retour dans {d}",
+  "sk.ready":"❄️ Gel prêt","sk.back":"❄️ Gel de retour\ndans {d}",
   "rules.h":"Les règles d'or de Keebo","rules.tap":"Touche une règle pour voir pourquoi","rules.prev":"Règle précédente","rules.next":"Règle suivante","rules.more":"Voir plus",
   "rules.all":"Toutes","rules.allT":"Voir toutes les règles","rules.smaller":"Réduire","rules.rule":"Règle",
   "t.blindT":"Choisis combien du clavier tu vois","t.blind":["👀 Touches : affichées","🙈 Touches : à l'aveugle","😎 Touches : cachées"],"t.caps":"⚠️ Verr. Maj est ACTIVÉ. Désactive-le.",
@@ -1790,7 +1794,7 @@ I18N.it = {
   "hi.goal":"Obiettivo raggiunto, {n}! 🌙 A domani. I giochi restano aperti, i nuovi capitoli aspettano domani.","dw.h":"Ciao {n}!","dw.warm":"Pronto per il riscaldamento? Un minuto di parole facili scioglie le dita. Poi si aprono tutti i giochi.","dw.ch1":"Pronto per il capitolo 1? Metti le dita su F e J, e via.","dw.go":"Riscaldamento","dw.goCh1":"Inizia il capitolo 1","dw.skip":"Salta","soft.cont":"🌙 Apre domani","soft.toast":"I nuovi capitoli si aprono domani. Rigioca un capitolo o fai un gioco!","soft.xp":"XP · 25%","hi.quiet":"È tardi, {n}! 🌙 Ore tranquille fino alle 5:00: niente XP, niente stelle. Ora di dormire?","qh.say":"È tardi{name}. 🌙 Il sonno rende le dita più veloci. Ora niente XP né stelle. A domani!","qh.xp":"XP · 🌙 tranquillo","qh.toast":"Ore tranquille (23:00-5:00): niente XP, stelle o tempo per l'obiettivo. Dormi bene! 🌙","qh.lock":"Ore tranquille: i nuovi capitoli si riaprono dopo le 5:00. 🌙","qh.cont":"🌙 Apre dopo le 5:00","set.goalToast":"L'obiettivo di oggi è raggiunto. I nuovi capitoli aspettano domani.","hi.frozen":"Bentornato, {n}! Raggiungi l'obiettivo di oggi per salvare la serie. ❄️",
   "hi.broken":"Bentornato, {n}! Oggi iniziamo una nuova serie. 🔥",
   "sk.risk":"a rischio","sk.wd":["D","L","M","M","G","V","S"],"sk.tip":{goal:"Obiettivo raggiunto",saved:"Congelato, poi salvato",frozen:"Congelato",miss:"Mancato",today:"Oggi"},
-  "sk.ready":"❄️ Congelamento pronto","sk.back":"❄️ Congelamento di nuovo tra {d}",
+  "sk.ready":"❄️ Congelamento pronto","sk.back":"❄️ Congelamento\ndi nuovo tra {d}",
   "rules.h":"Le regole d'oro di Keebo","rules.tap":"Tocca una regola per vedere perché","rules.prev":"Regola precedente","rules.next":"Regola successiva","rules.more":"Mostra di più",
   "rules.all":"Tutte","rules.allT":"Mostra tutte le regole","rules.smaller":"Rimpicciolisci","rules.rule":"Regola",
   "t.blindT":"Scegli quanta tastiera vedi","t.blind":["👀 Tasti: sì","🙈 Tasti: alla cieca","😎 Tasti: nascosti"],"t.caps":"⚠️ Bloc Maiusc è ATTIVO. Disattivalo.",
