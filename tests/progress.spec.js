@@ -25,9 +25,11 @@ test("home: bars end where the week strip ends, details show on hover", async ({
   await expect.poll(() => op("#wFreeze")).toBe("0");
   await page.hover("#pLevelBox");
   await expect.poll(() => op("#pNext")).toBe("1");
-  // Under the bar: the XP text is left of the level line; the streak row opens for the freeze text.
+  // The value slides up half a line; the detail text slides down from under it.
   const pos = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left) }; });
-  expect((await pos("#pNext")).top).toBeGreaterThanOrEqual((await pos("#pLevelBox .bar")).bottom);
+  await page.waitForTimeout(400);
+  expect((await pos("#pNext")).top).toBeGreaterThanOrEqual((await pos("#pXp")).bottom - 1);
+  expect((await pos("#pNext")).top - (await pos("#pXp")).bottom).toBeLessThanOrEqual(2);
 
   await page.hover("#skBox");
   await expect.poll(() => op("#wFreeze")).toBe("1");
@@ -39,12 +41,14 @@ test("home: bars end where the week strip ends, details show on hover", async ({
   const kt = await page.locator("#home .kpis .kW").evaluate((e) => e.getBoundingClientRect().top + parseFloat(getComputedStyle(e, "::before").top));
   expect(fb).toBeLessThanOrEqual(kt);
   expect((await pos("#wFreeze")).top).toBeGreaterThanOrEqual((await pos("#wDays")).bottom);
-  // Today's goal opens too, with the minutes still to go.
-  await expect(page.locator("#gLeft")).toHaveText("10 min to today's goal");
+  // Today's goal: the minutes still to go show under the value; the row does not grow.
+  await expect(page.locator("#gLeft")).toHaveText("10 min to goal");
   const g0 = await page.locator("#gGoalBox").evaluate((e) => e.offsetHeight);
   await page.hover("#gGoalBox");
   await expect.poll(() => op("#gLeft")).toBe("1");
-  await expect.poll(() => page.locator("#gGoalBox").evaluate((e) => e.offsetHeight)).toBeGreaterThan(g0 + 10);
+  await page.waitForTimeout(400);
+  expect(await page.locator("#gGoalBox").evaluate((e) => e.offsetHeight)).toBe(g0);
+  expect((await pos("#gLeft")).top - (await pos("#gTxt")).bottom).toBeLessThanOrEqual(2);
   await expect.poll(() => op("#pNext")).toBe("0");
 });
 
