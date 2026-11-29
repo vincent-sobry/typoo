@@ -4604,6 +4604,7 @@ document.addEventListener("pointerover", e=>{
   if(e.pointerType!=="mouse" || FX_RM.matches) return;
   const btn=e.target.closest("button");
   if(!btn || btn.contains(e.relatedTarget) || btn.disabled || btn.classList.contains("locked") || btn.hasAttribute("data-nofx") || btn.closest(".fx-off")) return;
+  if(btn.classList.contains("badge")) return;   // badges: only the scale up, no shine
   if(btn.querySelector(":scope>.fx-shine")) return;
   const sh=document.createElement("span"); sh.className="fx-shine"; sh.innerHTML="<i></i>";
   const rg=document.createElement("span"); rg.className="fx-shring"; rg.innerHTML="<i></i>"; btn.appendChild(rg); setTimeout(()=>rg.remove(), 600);
