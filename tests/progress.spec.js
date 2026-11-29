@@ -40,7 +40,13 @@ test("home: bars end where the week strip ends, details show on hover", async ({
   const fb = await page.locator("#wFreeze").evaluate((e) => e.getBoundingClientRect().bottom);
   const kt = await page.locator("#home .kpis .kW").evaluate((e) => e.getBoundingClientRect().top + parseFloat(getComputedStyle(e, "::before").top));
   expect(fb).toBeLessThanOrEqual(kt);
-  expect((await pos("#wFreeze")).top).toBeGreaterThanOrEqual((await pos("#wDays")).bottom);
+  // As close to the streak as the XP and minutes details; the day letters under the text fade out.
+  const gap = (await pos("#wFreeze")).top - (await pos("#hStreak")).bottom;
+  expect(gap).toBeGreaterThanOrEqual(-1); expect(gap).toBeLessThanOrEqual(2);
+  const covered = await page.evaluate(() => { const f = document.querySelector("#wFreeze").getBoundingClientRect();
+    return [...document.querySelectorAll("#wDays .wd")].filter((d) => d.querySelector("small").getBoundingClientRect().right > f.left - 3)
+      .every((d) => getComputedStyle(d.querySelector("small")).opacity === "0"); });
+  expect(covered).toBe(true);
   // Today's goal: the minutes still to go show under the value; the row does not grow.
   await expect(page.locator("#gLeft")).toHaveText("10 min to goal");
   const g0 = await page.locator("#gGoalBox").evaluate((e) => e.offsetHeight);
@@ -114,10 +120,11 @@ test("home KPIs: from outside the row, the box width animates (no jump from rest
   await openApp(page, player({ xp: 300, flags: { tour: 1, rev: 1, days2: 1 } }));
   const kpi = page.locator("#home .kpis .kW");
   const w0 = (await kpi.boundingBox()).width;
-  await kpi.hover();
-  await page.waitForTimeout(90);
-  const mid = (await kpi.boundingBox()).width;
-  expect(mid, "growing, not yet at full width").toBeGreaterThan(w0 + 2);
-  await expect.poll(async () => (await kpi.boundingBox()).width).toBeGreaterThan(w0 * 1.4);
-  expect(mid).toBeLessThan((await kpi.boundingBox()).width - 5);
+  // Open from rest and sample the width each frame: it must pass through values between rest and open.
+  const ws = await kpi.evaluate((e) => new Promise((res) => { const out = [], t0 = performance.now();
+    e.dispatchEvent(new PointerEvent("pointerenter"));
+    const f = () => { out.push(e.getBoundingClientRect().width); if (performance.now() - t0 < 700) requestAnimationFrame(f); else res(out); }; requestAnimationFrame(f); }));
+  const end = ws[ws.length - 1];
+  expect(end).toBeGreaterThan(w0 * 1.4);
+  expect(ws.filter((w) => w > w0 + 2 && w < end - 5).length, "growing over several frames").toBeGreaterThanOrEqual(3);
 });

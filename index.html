@@ -52,9 +52,9 @@ h1,h2,h3{margin:0}
 .pbx .hov{display:block;font-size:12px;line-height:14px;color:var(--muted);white-space:nowrap;text-align:right;opacity:0;translate:0 -100%;transition:opacity .2s,translate .3s cubic-bezier(.22,1,.36,1)}
 .pbx:hover .pvw>.pv,.pbx:focus-within .pvw>.pv{translate:0 -7px}
 .pbx:hover .hov,.pbx:focus-within .hov{opacity:1;translate:0 0;transition-delay:.05s}
-/* Streak: the freeze text is wider than the value column, so it shows under the day letters (in the white space above the KPI boxes). */
-#skBox .pvw{align-self:stretch;justify-content:center}
-#skBox .pdx{top:100%}
+/* Streak: the freeze text is wider than the value column. On hover the day letters under it fade out (.wd.cov, set in JS). */
+.week .wd small{transition:opacity .2s}
+.week .wd.cov small{opacity:0}
 @media (prefers-reduced-motion:reduce){.pbx .hov,.pvw>.pv{transition:none}.pbx .hov{translate:none}}
 .prow{display:grid;grid-template-columns:172px 1fr;gap:2px 10px;align-items:center;margin-top:6px}
 .prow .bar{margin-top:0}
@@ -4073,6 +4073,15 @@ function nextRuleVisit(){ state.ruleI=ruleIdx()+1; ruleFade=true; }
   row.querySelectorAll(".stat").forEach(e=>{ e.addEventListener("pointerenter",()=>set(e)); e.addEventListener("focus",()=>set(e)); });
   row.addEventListener("pointerleave",()=>{ clearTimeout(tm); if(row.contains(document.activeElement)) return; tm=setTimeout(()=>set(null),150); });
   row.addEventListener("focusout",(ev)=>{ if(!row.contains(ev.relatedTarget) && !row.matches(":hover")) set(null); });
+})();
+/* Streak hover: fade out the day letters that the freeze text covers (its width changes with the language and the text). */
+(function(){
+  const box=$("#skBox"); if(!box) return;
+  const on=()=>{ const f=$("#wFreeze").getBoundingClientRect();
+    box.querySelectorAll(".wd").forEach(d=>{ const r=d.querySelector("small").getBoundingClientRect(); d.classList.toggle("cov", r.right>f.left-3); }); };
+  const off=()=>{ if(box.matches(":hover")||box.contains(document.activeElement)) return; box.querySelectorAll(".wd.cov").forEach(d=>d.classList.remove("cov")); };
+  box.addEventListener("pointerenter",on); box.addEventListener("focusin",on);
+  box.addEventListener("pointerleave",()=>setTimeout(off)); box.addEventListener("focusout",()=>setTimeout(off));
 })();
 function modesEnd(){ const m=$("#home .modes"); if(m) m.classList.toggle("end", m.scrollTop+m.clientHeight>=m.scrollHeight-4); }
 $("#home .modes").addEventListener("scroll", modesEnd, {passive:true});
