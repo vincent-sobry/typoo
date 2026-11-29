@@ -29,10 +29,15 @@ test("home: bars end where the week strip ends, details show on hover", async ({
   const pos = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left) }; });
   expect((await pos("#pNext")).top).toBeGreaterThanOrEqual((await pos("#pLevelBox .bar")).bottom);
 
-  const h0 = await page.locator("#skBox").evaluate((e) => e.offsetHeight);
   await page.hover("#skBox");
   await expect.poll(() => op("#wFreeze")).toBe("1");
-  await expect.poll(() => page.locator("#skBox").evaluate((e) => e.offsetHeight)).toBeGreaterThan(h0 + 10);
+  // The freeze text shows in the white space: the KPI boxes do not move, and the text stays above them.
+  const k0 = await page.locator("#home .kpis").evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  await page.waitForTimeout(400);
+  expect(await page.locator("#home .kpis").evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(k0);
+  const fb = await page.locator("#wFreeze").evaluate((e) => e.getBoundingClientRect().bottom);
+  const kt = await page.locator("#home .kpis .kW").evaluate((e) => e.getBoundingClientRect().top + parseFloat(getComputedStyle(e, "::before").top));
+  expect(fb).toBeLessThanOrEqual(kt);
   expect((await pos("#wFreeze")).top).toBeGreaterThanOrEqual((await pos("#wDays")).bottom);
   // Today's goal opens too, with the minutes still to go.
   await expect(page.locator("#gLeft")).toHaveText("10 min to today's goal");
@@ -85,3 +90,17 @@ test("home KPIs: icon and value only; hover grows the box and shows the name, no
   const fit = await name.evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
   expect(fit).toBe(true);
 });
+
+for (const [w, h] of [[1366, 657], [1440, 900], [1920, 1080]]) {
+  test(`home KPIs: 16 px white space above and below the boxes (${w}x${h})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await openApp(page, player({ xp: 300, flags: { tour: 1, rev: 1, days2: 1 } }));
+    const g = await page.evaluate(() => {
+      const k = document.querySelector("#home .kpis .kW"), kb = k.getBoundingClientRect(), pre = getComputedStyle(k, "::before");
+      const top = kb.top + parseFloat(pre.top), bot = kb.bottom - parseFloat(pre.bottom);
+      const m = [...document.querySelectorAll("#home .modes > *")].find((e) => e.getBoundingClientRect().height > 0);
+      return [Math.round(top - document.querySelector("#skBox .prow").getBoundingClientRect().bottom), Math.round(m.getBoundingClientRect().top - bot)];
+    });
+    expect(g).toEqual([16, 16]);
+  });
+}
