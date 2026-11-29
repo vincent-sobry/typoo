@@ -356,3 +356,50 @@ test("XP bar: it grows from 0 first; each burst glow starts at the left end and 
   for (let i = 1; i < 3; i++) expect(rec.ends[i]).toBeGreaterThan(rec.ends[i - 1]);   // and stops at the next front
   expect(Math.abs(rec.ends[2] - rec.front)).toBeLessThan(2);                 // the last one at the end of the new bar
 });
+
+test("XP bursts crescendo (dev switch): each burst faster and brighter, the last one ends in a flash", async ({ page }) => {
+  await openApp(page, player({ xp: 30 }), { reveal: true });
+  expect(await page.evaluate("REVEAL.cresc")).toBe(false);                  // off outside the dev menu
+  await page.evaluate(() => { REVEAL.cresc = true; });
+  await page.click("#mContinue");
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  const rec = await page.evaluate(() => new Promise((ok) => {
+    const g = $("#rLvlBurst"), bar = $("#rLvl .bar"), seen = new Set(), runs = [], flash = new Set(), t0 = performance.now();
+    const f = () => {
+      g.getAnimations().forEach((a) => { if (!seen.has(a)) { seen.add(a); runs.push({ d: a.effect.getTiming().duration, light: parseFloat(g.style.filter.slice(11)) || 1, w: g.offsetWidth }); } });
+      bar.getAnimations().forEach((a) => flash.add(a));
+      if (!$("#rLvlNew").classList.contains("on") && performance.now() - t0 < 20000) requestAnimationFrame(f);
+      else ok({ runs, flash: flash.size, filter: g.style.filter });
+    };
+    f();
+  }));
+  expect(rec.runs.length).toBe(3);
+  for (let i = 1; i < 3; i++) {
+    expect(rec.runs[i].d).toBeLessThan(rec.runs[i - 1].d);                  // faster
+    expect(rec.runs[i].light).toBeGreaterThan(rec.runs[i - 1].light);        // brighter
+    expect(rec.runs[i].w).toBeGreaterThan(rec.runs[i - 1].w);                // longer glow
+  }
+  expect(rec.flash).toBe(1);                                                // one flash, after the last burst
+  expect(rec.filter).toBe("");                                              // reset after the bursts
+});
+
+test("cyan afterburn off (dev switch): the bursts still step, no cyan run to the end of the bar", async ({ page }) => {
+  await openApp(page, player({ xp: 30 }), { reveal: true });
+  expect(await page.evaluate("REVEAL.after")).toBe(true);                   // on outside the dev menu
+  await page.evaluate(() => { REVEAL.after = false; });
+  await page.click("#mContinue");
+  await typeAll(page);
+  await expect(page.locator("#result")).toBeVisible();
+  const rec = await page.evaluate(() => new Promise((ok) => {
+    const g = $("#rLvlBurst"), seen = new Set(), t0 = performance.now(); let after = 0;
+    const f = () => {
+      g.getAnimations().forEach((a) => seen.add(a));
+      after += $("#rLvlAfter").getAnimations().length;
+      if (!$("#rLvlNew").classList.contains("on") && performance.now() - t0 < 20000) requestAnimationFrame(f); else ok({ runs: seen.size, after });
+    };
+    f();
+  }));
+  expect(rec.runs).toBe(3);
+  expect(rec.after).toBe(0);
+});
