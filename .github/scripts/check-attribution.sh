@@ -18,9 +18,11 @@ for c in $(git rev-list "$@"); do
 done
 
 # Match the real footer ("🤖 Generated with [Claude Code](...)") and real session
-# URLs, not prose that only mentions them.
+# URLs (claude.ai/code/session_...), not prose that only mentions them.
+# The project thread link (claude.ai/code/project/...) is allowed: each PR from a
+# project thread must carry it.
 if [ -n "${PR_BODY:-}" ] && printf '%s' "$PR_BODY" \
-  | grep -qiE '🤖 *generated with \[?claude code|generated with \[claude code\]\(|https?://claude\.ai/code/[a-z0-9_-]'; then
+  | grep -qiE '🤖 *generated with \[?claude code|generated with \[claude code\]\(|https?://claude\.ai/code/session_'; then
   echo "::error::The pull request description contains Claude attribution."
   bad=1
 fi
