@@ -44,24 +44,21 @@ h1,h2,h3{margin:0}
 .pbx{margin-top:12px;border-radius:10px;outline:none}
 .pbx:focus-visible{outline:2px solid var(--line);outline-offset:4px}
 .pbx .ph b{font-size:14px}
-/* Details under a bar show on hover or focus (tap), right-aligned under the value. XP: the line under the bar has room (level line at the left), the text slides in.
-   Today's goal and streak: the row opens (grid rows 0fr -> 1fr), then the text slides in. */
-.pbx .hov{display:block;font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap;opacity:0;translate:0 -6px;transition:opacity .25s,translate .25s}
-.pbx:hover .hov,.pbx:focus-within .hov{opacity:1;translate:0 0;transition-delay:.08s}
-.pmore{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease-out}
-.pmore>div{min-height:0;overflow:hidden}
-.pmore>div>.hov{padding-top:4px}
-.pbx:hover .pmore,.pbx:focus-within .pmore{grid-template-rows:1fr}
-/* Streak: the freeze text shows in the white space above the KPI boxes, over nothing: the row does not grow, nothing under it moves. */
-#skBox{position:relative}
-#skBox .pmore{position:absolute;right:0;top:100%;width:max-content;max-width:100%}
-#skBox .pmore>div>.hov{padding-top:3px;line-height:1.2}
-.pmore.in{display:flex;justify-content:flex-end;align-self:start;min-width:0}   /* flex end: a long text grows to the left */
-.pmore .hov{text-align:right}
-@media (prefers-reduced-motion:reduce){.pbx .hov,.pmore{transition:none}.pbx .hov{translate:none}}
+/* Details show on hover or focus (tap): the value slides up half a line, and the detail text slides down from under it.
+   Value and detail sit in one cell (.pvw) at the right; the rows do not grow, nothing under them moves. */
+.pvw{position:relative;justify-self:end;display:flex;flex-direction:column;align-items:flex-end}
+.pvw>.pv{transition:translate .3s cubic-bezier(.22,1,.36,1)}
+.pdx{position:absolute;right:0;top:calc(100% - 7px);overflow:hidden;width:max-content;pointer-events:none}
+.pbx .hov{display:block;font-size:12px;line-height:14px;color:var(--muted);white-space:nowrap;text-align:right;opacity:0;translate:0 -100%;transition:opacity .2s,translate .3s cubic-bezier(.22,1,.36,1)}
+.pbx:hover .pvw>.pv,.pbx:focus-within .pvw>.pv{translate:0 -7px}
+.pbx:hover .hov,.pbx:focus-within .hov{opacity:1;translate:0 0;transition-delay:.05s}
+/* Streak: the freeze text is wider than the value column, so it shows under the day letters (in the white space above the KPI boxes). */
+#skBox .pvw{align-self:stretch;justify-content:center}
+#skBox .pdx{top:100%}
+@media (prefers-reduced-motion:reduce){.pbx .hov,.pvw>.pv{transition:none}.pbx .hov{translate:none}}
 .prow{display:grid;grid-template-columns:172px 1fr;gap:2px 10px;align-items:center;margin-top:6px}
 .prow .bar{margin-top:0}
-.prow .pv{justify-self:end;text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.prow .pv{text-align:right;line-height:16px;font-size:13px;color:var(--muted);white-space:nowrap}
 .prow .pv.sk.risk{color:var(--warn)}
 .profile .pbx .lvl{justify-self:start;margin-top:0;white-space:nowrap}
 /* Streak week strip (UX-26) */
@@ -138,7 +135,7 @@ h1,h2,h3{margin:0}
    The open box is set in JS (data-on on the row, from pointer and focus), with a short wait on leave: moving over a gap
    or an edge does not close and open again. One soft curve for all moves. */
 /* White space around the KPI boxes: 20 px above and below the visible box at rest (12 margin + 5 padding + 3 inset).
-   The open box grows 8 px into it. The freeze text under the streak shows in the space above (see #skBox), so the boxes do not move. */
+   The open box grows 8 px into it. Hover texts in the progress block do not change its height, so the boxes do not move. */
 #home aside .stats3.kpis+.modes{margin-top:12px}
 #home .stats3.kpis{--kE:cubic-bezier(.22,1,.36,1);padding:5px 0;margin:12px 0 0;transition:grid-template-columns .45s var(--kE)}
 /* Rest columns as a plain list of 3 tracks, like the open states: Chrome only animates between track lists of the same form.
@@ -801,19 +798,17 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
           </div>
           <div class="pbx" id="pLevelBox" tabindex="0">
             <div class="row ph"><b data-t="h.xpl">XP level</b></div>
-            <div class="prow"><div class="bar"><i id="pBar" style="width:0"></i></div><span class="pv" id="pXp">0 XP</span>
-              <div class="lvl" id="pTitle">1 Key Rookie</div><div class="pmore in"><span class="hov" id="pNext"></span></div></div>
+            <div class="prow"><div class="bar"><i id="pBar" style="width:0"></i></div><span class="pvw"><span class="pv" id="pXp">0 XP</span><span class="pdx"><span class="hov" id="pNext"></span></span></span>
+              <div class="lvl" id="pTitle">1 Key Rookie</div></div>
           </div>
           <div id="gBox">
             <div class="pbx" id="gGoalBox" tabindex="0">
               <div class="row ph"><b data-t="goal">Today's goal</b></div>
-              <div class="prow"><div class="bar green"><i id="gBar" style="width:0"></i></div><span class="pv" id="gTxt">0 / 10 min</span></div>
-              <div class="pmore"><div><span class="hov" id="gLeft"></span></div></div>
+              <div class="prow"><div class="bar green"><i id="gBar" style="width:0"></i></div><span class="pvw"><span class="pv" id="gTxt">0 / 10 min</span><span class="pdx"><span class="hov" id="gLeft"></span></span></span></div>
             </div>
             <div class="pbx" id="skBox" tabindex="0">
               <div class="row ph"><b data-t="sk.h">Streak</b></div>
-              <div class="prow week" id="week" aria-label="Streak: last 7 days" data-ta="aria-label=h.week"><div class="days" id="wDays"></div><span class="pv sk" id="hStreak" title="Streak: days in a row with today's goal reached" data-ta="title=h.streakT">🔥 0</span></div>
-              <div class="pmore"><div><span class="hov frz" id="wFreeze"></span></div></div>
+              <div class="prow week" id="week" aria-label="Streak: last 7 days" data-ta="aria-label=h.week"><div class="days" id="wDays"></div><span class="pvw"><span class="pv sk" id="hStreak" title="Streak: days in a row with today's goal reached" data-ta="title=h.streakT">🔥 0</span><span class="pdx"><span class="hov frz" id="wFreeze"></span></span></span></div>
             </div>
             <div class="wsave" id="wSave" data-t="h.wsave" hidden>Reach today's goal to save your streak</div>
           </div>
@@ -1364,7 +1359,7 @@ I18N.en = {
   "ob.detect":"I think you have {g}. Change it if I'm wrong.","ob.go":"Let's go! →","kb.us":"Dutch","kb.uk":"British","kb.it":"Italian","kb.be":"Belgian","kb.fr":"French","kb.name":"{k} {f}",
   /* home */
   "h.streakT":"Streak: days in a row with today's goal reached","h.tourT":"Tour (?)","h.tourA":"Start the tour","h.week":"Streak: last 7 days",
-  "h.wsave":"Reach today's goal to save your streak","h.xpl":"XP level","h.goalLeft":"{n} min to today's goal","h.goalDone":"Today's goal reached ✅","h.toLv":"{x} XP to level {n}",
+  "h.wsave":"Reach today's goal to save your streak","h.xpl":"XP level","h.goalLeft":"{n} min to goal","h.goalDone":"Goal reached ✅","h.toLv":"{x} XP to level {n}",
   "tile.letters":"Letters","tile.review":"Review","kpi.tileW":"Your best run: speed in words per minute","kpi.tileA":"Your best run: keys typed right","kpi.timeRun":"Time of this run","kpi.wpmBest":"Best speed in one run, in words per minute","kpi.wpmNow":"Speed now, in words per minute","kpi.wpmRun":"Speed in this run, in words per minute","kpi.accAvg":"Keys typed right: average of your last 10 runs","kpi.accRun":"Keys typed right in this run","kpi.starsAll":"All stars you earned on the chapters","kpi.starsRun":"Stars: 90% accuracy = 1, 96% = 2, 98% and the target speed = 3","kpi.starsCh":"Stars on this chapter: 90% = 1, 96% = 2, 98% and the target speed = 3",
   "st.best":"Best WPM","st.acc":"Accuracy","st.stars":"Stars",
   "m.warm":"Daily warm-up","m.warmS":"1\u00a0minute · easy\u00a0words · no\u00a0score","m.daily":"Daily sentence","m.dailyS":"One new sentence each day",
@@ -1489,7 +1484,7 @@ I18N.nl = {
   "ob.name":"Hoe heet je?","ob.namePh":"Je naam","ob.kb":"Welk toetsenbord heb je?","ob.kbHint":"Kijk naar de eerste letters op de bovenste rij.",
   "ob.detect":"Ik denk dat je {g} hebt. Pas het aan als ik me vergis.","ob.go":"Daar gaan we! →","kb.us":"Nederlands","kb.uk":"Brits","kb.it":"Italiaans","kb.be":"Belgisch","kb.fr":"Frans","kb.name":"{k} {f}",
   "h.streakT":"Reeks: dagen na elkaar met je doel gehaald","h.tourT":"Rondleiding (?)","h.tourA":"Start de rondleiding","h.week":"Reeks: laatste 7 dagen",
-  "h.wsave":"Haal het doel van vandaag om je reeks te redden","h.xpl":"XP-niveau","h.goalLeft":"nog {n} min tot je doel","h.goalDone":"Doel van vandaag gehaald ✅","h.toLv":"{x} XP tot niveau {n}",
+  "h.wsave":"Haal het doel van vandaag om je reeks te redden","h.xpl":"XP-niveau","h.goalLeft":"{n} min tot doel","h.goalDone":"Doel gehaald ✅","h.toLv":"{x} XP tot niveau {n}",
   "tile.letters":"Letters","tile.review":"Herhaling","kpi.tileW":"Je beste ronde: snelheid in woorden per minuut","kpi.tileA":"Je beste ronde: precisie (juist getypte toetsen)","kpi.timeRun":"Tijd van deze ronde","kpi.wpmBest":"Beste snelheid in één ronde, in woorden per minuut","kpi.wpmNow":"Snelheid nu, in woorden per minuut","kpi.wpmRun":"Snelheid in deze ronde, in woorden per minuut","kpi.accAvg":"Precisie: gemiddelde van je laatste 10 rondes","kpi.accRun":"Precisie in deze ronde","kpi.starsAll":"Alle sterren die je in de hoofdstukken haalde","kpi.starsRun":"Sterren: 90% precisie = 1, 96% = 2, 98% en de doelsnelheid = 3","kpi.starsCh":"Sterren voor dit hoofdstuk: 90% = 1, 96% = 2, 98% en de doelsnelheid = 3",
   "st.best":"Beste WPM","st.acc":"Precisie","st.stars":"Sterren",
   "m.warm":"Dagelijkse opwarming","m.warmS":"1\u00a0minuut · makkelijke\u00a0woorden · geen\u00a0score","m.daily":"Zin van de dag","m.dailyS":"Elke dag een nieuwe zin",
@@ -1632,7 +1627,7 @@ I18N.fr = {
   "ob.name":"Comment tu t'appelles ?","ob.namePh":"Ton prénom","ob.kb":"Quel clavier as-tu ?","ob.kbHint":"Regarde les premières lettres de la rangée du haut.",
   "ob.detect":"Je pense que tu as un {g}. Change-le si je me trompe.","ob.go":"C'est parti ! →","kb.us":"néerlandais","kb.uk":"britannique","kb.it":"italien","kb.be":"belge","kb.fr":"français","kb.name":"{f} {k}",
   "h.streakT":"Série : jours d'affilée avec l'objectif atteint","h.tourT":"Visite (?)","h.tourA":"Lancer la visite","h.week":"Série : 7 derniers jours",
-  "h.wsave":"Atteins l'objectif du jour pour sauver ta série","h.xpl":"Niveau XP","h.goalLeft":"encore {n} min pour l'objectif","h.goalDone":"Objectif du jour atteint ✅","h.toLv":"{x} XP avant niv. {n}",
+  "h.wsave":"Atteins l'objectif du jour pour sauver ta série","h.xpl":"Niveau XP","h.goalLeft":"{n} min avant l'objectif","h.goalDone":"Objectif atteint ✅","h.toLv":"{x} XP avant niv. {n}",
   "tile.letters":"Lettres","tile.review":"Révision","kpi.tileW":"Ta meilleure partie : vitesse en mots par minute","kpi.tileA":"Ta meilleure partie : touches justes","kpi.timeRun":"Temps de cette partie","kpi.wpmBest":"Meilleure vitesse en une partie, en mots par minute","kpi.wpmNow":"Vitesse actuelle, en mots par minute","kpi.wpmRun":"Vitesse de cette partie, en mots par minute","kpi.accAvg":"Touches justes : moyenne de tes 10 dernières parties","kpi.accRun":"Touches justes dans cette partie","kpi.starsAll":"Toutes les étoiles gagnées dans les chapitres","kpi.starsRun":"Étoiles : 90 % de précision = 1, 96 % = 2, 98 % et la vitesse cible = 3","kpi.starsCh":"Étoiles de ce chapitre : 90 % = 1, 96 % = 2, 98 % et la vitesse cible = 3",
   "st.best":"Meilleur MPM","st.acc":"Précision","st.stars":"Étoiles",
   "m.warm":"Échauffement du jour","m.warmS":"1\u00a0minute · mots\u00a0faciles · sans\u00a0score","m.daily":"Phrase du jour","m.dailyS":"Une nouvelle phrase chaque jour",
@@ -1775,7 +1770,7 @@ I18N.it = {
   "ob.name":"Come ti chiami?","ob.namePh":"Il tuo nome","ob.kb":"Che tastiera hai?","ob.kbHint":"Guarda le prime lettere della fila in alto.",
   "ob.detect":"Penso che tu abbia una {g}. Cambiala se sbaglio.","ob.go":"Andiamo! →","kb.us":"olandese","kb.uk":"britannica","kb.it":"italiana","kb.be":"belga","kb.fr":"francese","kb.name":"{f} {k}",
   "h.streakT":"Serie: giorni di fila con l'obiettivo raggiunto","h.tourT":"Tour (?)","h.tourA":"Avvia il tour","h.week":"Serie: ultimi 7 giorni",
-  "h.wsave":"Raggiungi l'obiettivo di oggi per salvare la serie","h.xpl":"Livello XP","h.goalLeft":"ancora {n} min all'obiettivo","h.goalDone":"Obiettivo di oggi raggiunto ✅","h.toLv":"{x} XP al liv. {n}",
+  "h.wsave":"Raggiungi l'obiettivo di oggi per salvare la serie","h.xpl":"Livello XP","h.goalLeft":"{n} min all'obiettivo","h.goalDone":"Obiettivo raggiunto ✅","h.toLv":"{x} XP al liv. {n}",
   "tile.letters":"Lettere","tile.review":"Ripasso","kpi.tileW":"La tua partita migliore: velocità in parole al minuto","kpi.tileA":"La tua partita migliore: tasti giusti","kpi.timeRun":"Tempo di questa partita","kpi.wpmBest":"Velocità migliore in una partita, in parole al minuto","kpi.wpmNow":"Velocità adesso, in parole al minuto","kpi.wpmRun":"Velocità in questa partita, in parole al minuto","kpi.accAvg":"Tasti giusti: media delle tue ultime 10 partite","kpi.accRun":"Tasti giusti in questa partita","kpi.starsAll":"Tutte le stelle vinte nei capitoli","kpi.starsRun":"Stelle: 90% di precisione = 1, 96% = 2, 98% e la velocità obiettivo = 3","kpi.starsCh":"Stelle di questo capitolo: 90% = 1, 96% = 2, 98% e la velocità obiettivo = 3",
   "st.best":"WPM migliore","st.acc":"Precisione","st.stars":"Stelle",
   "m.warm":"Riscaldamento del giorno","m.warmS":"1\u00a0minuto · parole\u00a0facili · senza\u00a0punteggio","m.daily":"Frase del giorno","m.dailyS":"Una frase nuova ogni giorno",
