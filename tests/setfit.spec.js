@@ -84,3 +84,15 @@ test("no hover shine on the result screen buttons", async ({ page }) => {
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => window.shines)).toEqual([]);
 });
+
+test("no hover shine on the tour card buttons", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openApp(page, player({ flags: { tour: 1, rev: 1 } }));
+  await page.click("#hHelp");
+  await expect(page.locator("#tour")).toBeVisible();
+  await page.click("#tourNext");                 // Back is on
+  await watchShine(page);
+  await hoverAll(page, "#tourCard button");
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.shines)).toEqual([]);
+});
