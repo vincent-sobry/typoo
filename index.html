@@ -1093,6 +1093,8 @@ button.fx-press::before{animation:fxBurst .3s ease-out}
     </div>
     <div class="dmRow dmNav"><button id="dmBack" title="Back 1 step: close pop-up. Result: the run again. Run: the result before it (or home). No score is undone">⏮ Back</button><button id="dmRestart" title="Restart this phase: a run starts again (new text, no score). Result: the reveal plays again">↺ Restart</button><button id="dmSkip" title="Next step: close pop-up, end reveal, next run. In a run: leave it (no score). Home: Continue">⏭ Skip</button><button id="dmHome" title="Home" style="flex:0 0 28px">🏠</button></div>
     <div class="dmRow"><select id="dmReveal" aria-label="Result reveal"><option value="on">Reveal: normal</option><option value="slow">Reveal: slow ×3</option><option value="off">Reveal: off</option></select></div>
+    <div class="dmRow"><select id="dmCresc" aria-label="XP bursts"><option value="on">XP bursts: crescendo</option><option value="off">XP bursts: even</option></select></div>
+    <div class="dmRow"><select id="dmAfter" aria-label="Cyan afterburn"><option value="off">Afterburn: off</option><option value="on">Afterburn: on</option></select></div>
     <div class="dmLbl">Day</div>
     <div class="dmRow"><button id="setNewDayGo" title="Move saved dates back 1 day">🌅 New day</button><button id="setGoalGo" title="Set today to 10 minutes">🎯 Goal</button></div>
     <div class="dmRow"><select id="dmQuiet" aria-label="Quiet hours"><option value="0">Quiet hours: auto</option><option value="1">Quiet hours: on</option></select></div>
@@ -2642,7 +2644,10 @@ function showResult(o){
    time, WPM, accuracy (counts up), the stars, the XP bar with the XP before this run, then the gain slides out
    while +XP and the XP total count up; 3 yellow bursts push the bar over the gain (confetti). Then the record chip and the buttons (glow).
    Any key or tap ends it at once. Reduced motion (or tests, TYPOO_REVEAL=false): all at once. */
-const REVEAL = {on:false, timers:[], rafs:[], end:null, k:1};   // k: time factor (the dev menu can slow it down)
+const REVEAL = {on:false, timers:[], rafs:[], end:null, k:1, cresc:false, after:true};   // k: time factor (the dev menu can slow it down)
+// cresc: XP bursts as a crescendo (idea B): each burst is faster, brighter and higher; the last one ends in a flash.
+// after: the cyan afterburn from the new front to the end of the bar. Only the dev menu switches it off, for now.
+// Only the dev menu switches cresc on, for now.
 function revealStop(){ REVEAL.timers.forEach(clearTimeout); REVEAL.timers=[]; REVEAL.rafs.forEach(cancelAnimationFrame); REVEAL.rafs=[]; }
 function countUp(el, from, to, dur, fmt){
   const t0=performance.now(), slot=REVEAL.rafs.length;
@@ -2807,7 +2812,8 @@ function lvlGrow(){
 }
 /* A burst runs from the left end to its new front: a longer way takes a bit longer, so the glow speed stays even. */
 const lvlBurstFront=k=>LVL.bp+(LVL.np-LVL.bp)*k/3;
-const lvlBurstDur=k=>Math.round(300+340*lvlBurstFront(k)/100);
+const LVL_CRESC={t:[1,.8,.62], light:[1,1.3,1.65], w:[80,105,135], hz:[660,880,1175], vol:[.025,.035,.05]};
+const lvlBurstDur=k=>Math.round((300+340*lvlBurstFront(k)/100)*(REVEAL.cresc ? LVL_CRESC.t[k-1] : 1));
 /* Burst k of 3: the glow starts at the left end of the bar and runs to the new front f1. When its head passes the
    old front f0, it pushes the bar with it (clip-path, every frame), and the XP total follows the front.
    At f1 the glow fades and a cyan afterburn runs on to the end of the bar. */
@@ -2817,6 +2823,8 @@ function lvlBurst(k, dur){
   const np=LVL.np, bp=LVL.bp, f0=lvlBurstFront(k-1), f1=lvlBurstFront(k), D=(dur||lvlBurstDur(k))*REVEAL.k;
   const b=LVL.before, to= LVL.up ? b.need : LVL.now.into, xpEl=$("#rLvlXp");
   if(k===1){ n.style.clipPath=lvlClip(f0); n.classList.add("burn"); }
+  const C=REVEAL.cresc;
+  g.style.width= C ? LVL_CRESC.w[k-1]+"px" : ""; g.style.filter= C ? `brightness(${LVL_CRESC.light[k-1]})` : "";
   const head=.75*g.offsetWidth, x1=f1/100*w;      // head: the bright part of the glow
   const run=g.animate([{transform:`translateX(${-head}px)`,opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:`translateX(${x1-head}px)`,opacity:0}],
     {duration:D, easing:"cubic-bezier(.45,0,.25,1)"});
@@ -2827,17 +2835,22 @@ function lvlBurst(k, dur){
     const p=run.effect.getComputedTiming().progress, f=p===null ? f1 : Math.min(f1, Math.max(f0, p*f1));
     if(f>last){ last=f; n.style.clipPath=lvlClip(f); if(np>bp) xpEl.textContent=`${Math.round(b.into+(to-b.into)*(f-bp)/(np-bp))} / ${b.need} XP`; }
     if(p!==null && run.playState==="running") LVL.rafs.push(requestAnimationFrame(step));
-    else lvlBurstLand(f1);
+    else lvlBurstLand(f1, C && k===3);
   };
   LVL.rafs.push(requestAnimationFrame(step));
-  beep(520+k*110, 0.08, "sine", 0.025);
+  if(C) beep(LVL_CRESC.hz[k-1], 0.1, "sine", LVL_CRESC.vol[k-1]); else beep(520+k*110, 0.08, "sine", 0.025);
 }
 const lvlClip=f=>`inset(0 ${LVL.np>0 ? (1-f/LVL.np)*100 : 0}% 0 0 round 99px)`;
-function lvlBurstLand(f1){
+function lvlBurstLand(f1, flash){
   if(LVL.phase>=3) return;
   const a=$("#rLvlAfter");
   $("#rLvlNew").style.clipPath=lvlClip(f1);
-  if(f1>=99.5) return;
+  if(flash){   // crescendo: the last burst ends in a gold flash and a small pop of the whole bar
+    LVL.anims.push($("#rLvl .bar").animate([{boxShadow:"0 0 0 0 #ffe06600",transform:"scaleY(1)"},{boxShadow:"0 0 16px 4px #ffe066cc",transform:"scaleY(1.5)",offset:.3},{boxShadow:"0 0 0 0 #ffe06600",transform:"scaleY(1)"}],
+      {duration:520*REVEAL.k, easing:"ease-out"}));
+    beep(1568, 0.18, "sine", 0.04);
+  }
+  if(f1>=99.5 || !REVEAL.after) return;
   a.style.left=f1+"%";
   LVL.anims.push(a.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1)",opacity:.8,offset:.55},{transform:"scaleX(1)",opacity:0}],
     {duration:380*REVEAL.k, easing:"ease-out"}));
@@ -2845,6 +2858,7 @@ function lvlBurstLand(f1){
 function lvlBurstStop(){
   (LVL.anims||[]).forEach(a=>a.cancel()); LVL.anims=[]; (LVL.timers||[]).forEach(clearTimeout); LVL.timers=[];
   (LVL.rafs||[]).forEach(cancelAnimationFrame); LVL.rafs=[]; $("#rLvlGain").style.opacity="";
+  const g=$("#rLvlBurst"); g.style.width=""; g.style.filter="";
   const n=$("#rLvlNew"); n.classList.remove("burn"); n.style.clipPath="";
 }
 function lvlPhase3(){
@@ -4329,6 +4343,8 @@ const DEV_ACC=[85,92,97,99], DEV_PACE=[0.6,0.8,0.9,1.15];
 const DEV_KEY="typo.dev.tools";
 const devPrefs=(()=>{ try{ return JSON.parse(localStorage.getItem(DEV_KEY))||{}; }catch(e){ return {}; } })();
 const devSave=()=>{ try{ localStorage.setItem(DEV_KEY, JSON.stringify(devPrefs)); }catch(e){} };
+function devCresc(v){ devPrefs.cresc=v; devSave(); REVEAL.cresc = v==="on"; }
+function devAfter(v){ devPrefs.after=v; devSave(); REVEAL.after = v==="on"; }
 function devReveal(v){ devPrefs.reveal=v; devSave(); window.TYPOO_REVEAL = v==="off" ? false : undefined; REVEAL.k = v==="slow" ? 3 : 1; }
 /* Stop what runs now (no score), close pop-ups. */
 function devStop(){
@@ -4453,9 +4469,13 @@ if(IS_DEV){
   $("#dmRestart").onclick=()=>{ devRestart(); devStatus(); };
   $("#dmHome").onclick=()=>{ devStop(); goHome(); };
   $("#dmReveal").value=devPrefs.reveal||"on"; devReveal($("#dmReveal").value);
+  $("#dmCresc").value=devPrefs.cresc||"on"; devCresc($("#dmCresc").value);
+  $("#dmAfter").value=devPrefs.after||"off"; devAfter($("#dmAfter").value);
   $("#dmQuiet").value=state.quietTest===1?"1":"0";
   $$("#devMenu select").forEach(sel=>sel.addEventListener("change", ()=>sel.blur()));
   $("#dmReveal").onchange=e=>devReveal(e.target.value);
+  $("#dmCresc").onchange=e=>devCresc(e.target.value);
+  $("#dmAfter").onchange=e=>devAfter(e.target.value);
   $("#dmQuiet").onchange=e=>{ state.quietTest=+e.target.value; save(); if(screen==="home") renderHome(); };
   renderChapterCodes();
   devStatus(); setInterval(devStatus, 400);
