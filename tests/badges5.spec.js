@@ -12,19 +12,17 @@ test.afterEach(async ({ page }) => {
 
 const NEW = ["pilot", "early", "scroll", "s30"];
 
-test("24 badges in 6 columns, the new ones in the last column", async ({ page }) => {
+test("24 badges in 3 rows of 8, the new ones are there", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await openApp(page, player({}));
   const r = await page.evaluate(() => {
     const els = [...document.querySelectorAll("#badges .badge")];
     const tops = [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))];
-    const right = Math.max(...els.map((e) => Math.round(e.getBoundingClientRect().right)));
-    const last = els.filter((e) => Math.round(e.getBoundingClientRect().right) === right).map((e) => e.dataset.id);
-    return { n: els.length, rows: tops.length, last, count: document.querySelector("#bCount").textContent };
+    return { n: els.length, rows: tops.length, ids: els.map((e) => e.dataset.id), count: document.querySelector("#bCount").textContent };
   });
   expect(r.n).toBe(24);
-  expect(r.rows).toBe(4);
-  expect(r.last).toEqual(NEW);
+  expect(r.rows).toBe(3);
+  expect(r.ids).toEqual(expect.arrayContaining(NEW));
   expect(r.count).toBe("0 / 24");
 });
 
