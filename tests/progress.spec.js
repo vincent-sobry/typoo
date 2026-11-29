@@ -12,8 +12,12 @@ test("home: bars end where the week strip ends, details show on hover", async ({
   expect(await right("#pLevelBox .bar")).toBe(week);
   expect(await right("#gBox .bar")).toBe(week);
   // Value column: XP, level line, minutes and streak end at the same right edge.
-  const edges = await Promise.all(["#pXp", "#pTitle", "#gTxt", "#hStreak"].map(right));
+  const edges = await Promise.all(["#pXp", "#pNext", "#gTxt", "#gLeft", "#hStreak", "#wFreeze"].map(right));
   expect(new Set(edges).size).toBe(1);
+  // Level line at the left, under the bar.
+  const left = (sel) => page.locator(sel).evaluate((e) => Math.round(e.getBoundingClientRect().left));
+  expect(await left("#pTitle")).toBe(await left("#pLevelBox .bar"));
+  await expect(page.locator("#pTitle")).toHaveText(/^\d+ \S/);
   // Hidden until hover: XP to next level and the freeze state.
   const op = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).opacity);
   await expect(page.locator("#pNext")).toHaveText(/^\d+ XP to level \d+$/);
@@ -24,12 +28,18 @@ test("home: bars end where the week strip ends, details show on hover", async ({
   // Under the bar: the XP text is left of the level line; the streak row opens for the freeze text.
   const pos = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left) }; });
   expect((await pos("#pNext")).top).toBeGreaterThanOrEqual((await pos("#pLevelBox .bar")).bottom);
-  expect((await pos("#pNext")).left).toBe((await pos("#pLevelBox .bar")).left);
+
   const h0 = await page.locator("#skBox").evaluate((e) => e.offsetHeight);
   await page.hover("#skBox");
   await expect.poll(() => op("#wFreeze")).toBe("1");
   await expect.poll(() => page.locator("#skBox").evaluate((e) => e.offsetHeight)).toBeGreaterThan(h0 + 10);
   expect((await pos("#wFreeze")).top).toBeGreaterThanOrEqual((await pos("#wDays")).bottom);
+  // Today's goal opens too, with the minutes still to go.
+  await expect(page.locator("#gLeft")).toHaveText("10 min to today's goal");
+  const g0 = await page.locator("#gGoalBox").evaluate((e) => e.offsetHeight);
+  await page.hover("#gGoalBox");
+  await expect.poll(() => op("#gLeft")).toBe("1");
+  await expect.poll(() => page.locator("#gGoalBox").evaluate((e) => e.offsetHeight)).toBeGreaterThan(g0 + 10);
   await expect.poll(() => op("#pNext")).toBe("0");
 });
 
@@ -37,12 +47,31 @@ for (const lang of ["nl", "en", "fr", "it"]) {
   test(`home: hover texts fit on one line under the bar (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 657 });
     await openApp(page, player({ lang, xp: 99999, flags: { tour: 1, rev: 1, days2: 1 }, days: [] }));
-    for (const [box, sel, other] of [["#pLevelBox", "#pNext", "#pTitle"], ["#skBox", "#wFreeze", null]]) {
+    for (const [box, sel, other] of [["#pLevelBox", "#pNext", "#pTitle"], ["#skBox", "#wFreeze", null], ["#gGoalBox", "#gLeft", null]]) {
       await page.hover(box); await page.waitForTimeout(400);
       const fit = await page.evaluate(([box, sel, other]) => { const r = document.querySelector(box).getBoundingClientRect(), q = document.querySelector(sel).getBoundingClientRect();
         const o = other && document.querySelector(other).getBoundingClientRect();
-        return q.left >= r.left - 1 && q.right <= r.right + 1 && q.height < 24 && (!o || q.right <= o.left - 4); }, [box, sel, other]);
+        return q.left >= r.left - 1 && q.right <= r.right + 1 && q.height < 24 && (!o || q.left >= o.right + 4); }, [box, sel, other]);
       expect(fit, sel).toBe(true);
     }
   });
 }
+
+test("home KPIs: icon and value only; hover grows the box and shows the name, nothing moves", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 657 });
+  await openApp(page, player({ xp: 300, bestWpm: 30, flags: { tour: 1, rev: 1, days2: 1 } }));
+  const kpi = page.locator("#home .kpis .kW"), name = kpi.locator("small");
+  const op = () => name.evaluate((e) => getComputedStyle(e).opacity);
+  const box = (l) => l.evaluate((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
+  expect(await op()).toBe("0");
+  const b0 = await box(kpi), o0 = await box(page.locator("#home .kpis .kS")), m0 = await page.locator("#home .modes").evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  await kpi.hover();
+  await expect.poll(op).toBe("1");
+  await expect.poll(async () => (await box(kpi)).w).toBeGreaterThan(b0.w + 20);
+  expect((await box(page.locator("#home .kpis .kS"))).w).toBeLessThan(o0.w - 10);
+  expect((await box(kpi)).h).toBe(b0.h);
+  expect(await page.locator("#home .modes").evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(m0);
+  // The name fits on one line in the big box.
+  const fit = await name.evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
+  expect(fit).toBe(true);
+});

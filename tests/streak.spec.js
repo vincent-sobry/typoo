@@ -97,7 +97,7 @@ test("home: week strip shows the last 7 days, the frozen day and the freeze stat
   await expect(cells.nth(5)).toHaveClass(/frozen/);
   await expect(cells.nth(6)).toHaveClass(/today/);
   await expect(cells.nth(6)).toHaveClass(/now/);
-  await expect(page.locator("#wFreeze")).toHaveText("❄ Freeze back in 4 days");
+  await expect(page.locator("#wFreeze")).toHaveText("❄️ Freeze back in 4 days");
   await expect(page.locator("#wSave")).toBeVisible();
   await expect(page.locator("#wSave")).toHaveText("Reach today's goal to save your streak");
   await expect(page.locator("#homeBubble")).toContainText("save your streak");
@@ -113,7 +113,7 @@ test("home: freeze ready, no 'at risk' without a streak", async ({ page }) => {
   await openApp(page, player({ flags: migrated }));
   await expect(page.locator("#hStreak")).toHaveText("🔥 0 days");
   await expect(page.locator("#hStreak")).not.toHaveClass(/risk/);
-  await expect(page.locator("#wFreeze")).toHaveText("❄ Freeze ready");
+  await expect(page.locator("#wFreeze")).toHaveText("❄️ Freeze ready");
   await expect(page.locator("#wSave")).toBeHidden();
 });
 
