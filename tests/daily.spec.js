@@ -54,10 +54,10 @@ test("the unlock chapter differs per language and keyboard", async ({ page }) =>
                       "azerty/en": 23, "azerty/nl": 23, "azerty/fr": 21, "azerty/it": 21 });
 });
 
-test("games are in the order they open: Daily sentence after Lingo, before Word Marathon", async ({ page }) => {
+test("Smart Practice under Continue; games in the order they open: Daily sentence after Lingo, before Word Marathon", async ({ page }) => {
   await openApp(page, withChapters(14));
   const ids = await page.$$eval("#home .modes .mode", (b) => b.map((e) => e.id));
-  expect(ids).toEqual(["mWarm", "mContinue", "mRace", "mRain", "mSmart", "mCustom", "mBoost", "mLingo", "mDaily", "mMarathon"]);
+  expect(ids).toEqual(["mWarm", "mContinue", "mSmart", "mRace", "mRain", "mCustom", "mBoost", "mLingo", "mDaily", "mMarathon"]);
 });
 
 test("locked when done today: shows the score and 'back tomorrow'", async ({ page }) => {

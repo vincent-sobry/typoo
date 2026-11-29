@@ -69,15 +69,16 @@ test("the warm-up tile hides after the warm-up today and comes back on a new day
   await expect(page.locator("#mWarm")).toBeVisible();
 });
 
-test("a Games title above the games, after Continue", async ({ page }) => {
+test("a Games title above the games, after Continue and Smart Practice", async ({ page }) => {
   await openApp(page, player());
   await expect(page.locator("#home .modes .mhead")).toHaveText("Games");
   const after = await page.locator("#home .modes .mhead").evaluate((h) => h.previousElementSibling.id);
-  expect(after).toBe("mContinue");
+  expect(after).toBe("mSmart");   // Smart Practice is practice, not a game (owner, 2026-11-29)
 });
 
 test("the shine stays inside the tile: its layer is clipped to the tile box", async ({ page }) => {
   await openApp(page, player());
+  await page.locator("#mRace").scrollIntoViewIfNeeded();   // the list can be taller than the test window
   const bb = await page.locator("#mRace").boundingBox();
   await page.mouse.move(bb.x + bb.width - 30, bb.y + bb.height / 2);
   const r = await page.locator("#mRace").evaluate((t) => {
