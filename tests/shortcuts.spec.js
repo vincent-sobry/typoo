@@ -31,7 +31,7 @@ test("number keys open the tiles in screen order", async ({ page }) => {
   // 1-4 picks a speed in the lobby
   await page.keyboard.press("1");
   await expect(page.locator("#type")).toBeVisible();
-  await expect(page.locator("#tTitle")).toContainText("Race vs Keebo");
+  await expect(page.locator("#tTitle")).toContainText("Race Keebo (");
 });
 
 test("number keys work by key position (AZERTY: no Shift)", async ({ page }) => {
