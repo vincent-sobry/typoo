@@ -70,6 +70,16 @@ test("home KPIs: icon and value only; hover grows the box and shows the name, no
   await expect.poll(async () => (await box(kpi)).w).toBeGreaterThan(b0.w + 20);
   expect((await box(page.locator("#home .kpis .kS"))).w).toBeLessThan(o0.w - 10);
   expect((await box(kpi)).h).toBe(b0.h);
+  // The visible box grows in height too (into the white space), and the value scales up.
+  const bg = () => kpi.evaluate((e) => getComputedStyle(e, "::before").top);
+  await expect.poll(bg).toBe("-5px");
+  expect(await kpi.locator(".kv").evaluate((e) => getComputedStyle(e).scale)).toBe("1.25");
+  // Over the gap between two boxes the open box stays open (no close and open again).
+  const g = await page.evaluate(() => { const a = document.querySelector("#home .kpis .kW").getBoundingClientRect(); return { x: a.right + 3, y: a.top + a.height / 2 }; });
+  await page.mouse.move(g.x, g.y); await page.waitForTimeout(250);
+  expect(await page.locator("#home .kpis").getAttribute("data-on")).toBe("kW");
+  await page.mouse.move(5, 5);
+  await expect.poll(op).toBe("0");
   expect(await page.locator("#home .modes").evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(m0);
   // The name fits on one line in the big box.
   const fit = await name.evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
