@@ -135,6 +135,21 @@ h1,h2,h3{margin:0}
 .mode.daily:not(.locked){border-color:#f5b83d;box-shadow:0 0 0 1px #f5b83d55,0 0 18px #f5b83d33}
 .mode.daily:not(.locked):hover{border-color:#ffe2a3}
 .mode[hidden]{display:none}
+/* Game tiles on home (2026-11-29): silver border and silver hover ring. The daily warm-up and daily sentence keep green and gold.
+   Only the title shows. Hover or keyboard focus opens the tile down, and the explainer comes in word by word, in reading
+   direction (see tileWords). Screens without hover (touch) always show the explainer. Reduced motion: no move. */
+.modes{--fx:#e3e7f0;--fxg:#cfd4e05c;--fxs:#ffffff40;--fxb:#ffffff;--fxr:#e6e9f2}
+.modes .mode{border-color:#aab1c280;display:grid;grid-template-columns:44px 1fr;align-items:center;column-gap:12px;row-gap:0}
+.modes .mode>span:not(.ic){display:contents}
+.modes .mode small{grid-column:1/-1;margin-top:6px}
+.modes .mode:hover{border-color:#e3e7f0}
+@media (hover:hover){
+  .modes .mode small{display:block;max-height:0;margin-top:0;overflow:hidden;opacity:0;transition:max-height .3s ease-out,margin-top .3s ease-out,opacity .15s ease-out}
+  .modes .mode:is(:hover,:focus-visible) small{max-height:5.4em;margin-top:6px;opacity:1}
+  .modes .mode small .tw{display:inline-block;opacity:0;transform:translateX(-6px);animation:twIn .24s ease-out forwards;animation-delay:calc(var(--i) * 45ms + 80ms)}
+}
+@keyframes twIn{100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.modes .mode small{transition:none}.modes .mode small .tw{animation:none;opacity:1;transform:none}}
 #type.wumode .live > .pill{display:none}
 /* Warm-up clock: calm time left, no score. Same colours to the end: no red, no flashing, no sound. */
 #type .live > .pill.wuclock{display:none;align-items:center;gap:8px;color:var(--muted)}
@@ -4450,6 +4465,19 @@ function ringRadius(e){
 }
 document.addEventListener("pointerover", ringRadius, true);
 document.addEventListener("focusin", ringRadius, true);
+/* Game tiles: wrap the explainer words in spans on hover or focus, so they come in one by one (CSS .tw). Back to plain text on leave. */
+function tileWords(sm){
+  if(!sm || sm.querySelector(".tw") || FX_RM.matches) return;
+  const words=sm.textContent.split(/(\s+)/); let i=0;
+  sm.replaceChildren(...words.map(w=>{ if(!w.trim()) return document.createTextNode(w); const e=document.createElement("span"); e.className="tw"; e.style.setProperty("--i",i++); e.textContent=w; return e; }));
+}
+function tilePlain(sm){ if(sm && sm.querySelector(".tw")) sm.textContent=sm.textContent; }
+$$(".modes .mode").forEach(b=>{
+  const sm=()=>b.querySelector("small");
+  b.addEventListener("mouseenter",()=>tileWords(sm())); b.addEventListener("focus",()=>tileWords(sm()));
+  b.addEventListener("mouseleave",()=>{ if(document.activeElement!==b) tilePlain(sm()); });
+  b.addEventListener("blur",()=>{ if(!b.matches(":hover")) tilePlain(sm()); });
+});
 function pressFx(btn, x, y){
   if(!btn || btn.disabled || btn.classList.contains("locked") || btn.hasAttribute("data-nofx")) return;
   if(screen==="type" || screen==="meteor" || screen==="lingo") return; // never during typing runs
