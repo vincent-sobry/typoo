@@ -51,3 +51,7 @@ The tests cover onboarding, saved progress from older versions, chapters, all ga
 1. **Size budget:** `node tests/size.js` fails when `index.html` is over 1 MB. It prints the raw and gzip size.
 2. **Low-end CPU:** `tests/perf.spec.js` slows the CPU down 4x and types in a chapter, with sliding text and in Word Marathon. Limits: key latency p95 100 ms and max 250 ms, longest task 200 ms, longest frame gap 400 ms. Set `PERF_CPU=6` to test with a 6x slower CPU.
 
+
+## Licence
+
+Copyright © 2026 Vincent Sobry. All rights reserved. You can read the code and use the app. You need written permission to copy, change or distribute it. See [LICENSE](LICENSE).
