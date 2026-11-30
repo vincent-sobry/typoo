@@ -3,7 +3,7 @@
 All releases of Typoo. The newest release is at the top.
 The version in the app is in Settings, at the bottom.
 
-## v2.0 (not released yet)
+## v2.0 (2026-11-30)
 
 Saved progress from v1.1 stays. The app moves it to the new chapter numbers at the first start.
 
