@@ -1,6 +1,7 @@
 {
   "name": "typoo",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Typoo app tests. The app itself is index.html and needs no build.",
   "scripts": {
     "test": "node tests/size.js && playwright test"

@@ -165,7 +165,7 @@ test("Esc during the game goes home without a result", async ({ page }) => {
   await expect(page.locator("#home")).toBeVisible();
   await page.waitForTimeout(3000);
   await expect(page.locator("#home")).toBeVisible();
-  await expect(page.locator("#countdown")).toBeHidden();
+  await expect(page.locator("#lights")).toBeHidden();
   expect((await saved(page)).marathon?.played || 0).toBe(0);
 });
 

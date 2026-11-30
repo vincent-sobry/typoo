@@ -6,7 +6,7 @@ It is one file (`index.html`). It needs no install, no account and no server.
 ## Features
 
 - **38 chapters in 6 stages**: Home Row → Top Row → Bottom Row → Capitals & Sentences → Numbers → Speed Lab. A review chapter follows each chapter with new letters.
-- **Five keyboards**: US, UK and Italian (QWERTY), Belgian and French (AZERTY). QWERTY and AZERTY each have their own chapter order. The app detects the keyboard.
+- **Five keyboards**: Belgian and French (AZERTY), Dutch, Italian and British (QWERTY). "Dutch" is the US QWERTY layout, the common keyboard in the Netherlands. QWERTY and AZERTY each have their own chapter order. The app detects the keyboard.
 - **Four languages: Dutch, English, French and Italian.** The player picks the language at the first start, and can change it in Settings. One language for all screens, Keebo and all typing texts. A letter with an accent (é, à, ç) also takes its base letter, so French and Italian texts work on every keyboard.
 - **Keebo the robot coach** gives tips, cheers and corrections.
 - **Accuracy first**: a chapter passes at 90% accuracy. The stars are at 90%, 96% and 98% plus the target speed.
@@ -51,3 +51,7 @@ The tests cover onboarding, saved progress from older versions, chapters, all ga
 1. **Size budget:** `node tests/size.js` fails when `index.html` is over 1 MB. It prints the raw and gzip size.
 2. **Low-end CPU:** `tests/perf.spec.js` slows the CPU down 4x and types in a chapter, with sliding text and in Word Marathon. Limits: key latency p95 100 ms and max 250 ms, longest task 200 ms, longest frame gap 400 ms. Set `PERF_CPU=6` to test with a 6x slower CPU.
 
+
+## Licence
+
+Copyright © 2026 Vincent Sobry. All rights reserved. You can read the code and use the app. You need written permission to copy, change or distribute it. See [LICENSE](LICENSE).
